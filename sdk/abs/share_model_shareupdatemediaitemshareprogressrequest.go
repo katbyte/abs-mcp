@@ -4,5 +4,5 @@ package abs
 
 // ShareUpdateMediaItemShareProgressRequest is an object the document declares inline.
 type ShareUpdateMediaItemShareProgressRequest struct {
-	CurrentTime any `json:"currentTime,omitempty"`
+	CurrentTime float64 `json:"currentTime,omitempty"`
 }

@@ -4,9 +4,9 @@ package abs
 
 // LibraryItemStartEpisodePlaybackSessionRequest is an object the document declares inline.
 type LibraryItemStartEpisodePlaybackSessionRequest struct {
-	DeviceInfo         any `json:"deviceInfo,omitempty"`
-	ForceDirectPlay    any `json:"forceDirectPlay,omitempty"`
-	ForceTranscode     any `json:"forceTranscode,omitempty"`
-	MediaPlayer        any `json:"mediaPlayer,omitempty"`
-	SupportedMimeTypes any `json:"supportedMimeTypes,omitempty"`
+	DeviceInfo         any    `json:"deviceInfo,omitempty"`
+	ForceDirectPlay    *bool  `json:"forceDirectPlay,omitempty"`
+	ForceTranscode     any    `json:"forceTranscode,omitempty"`
+	MediaPlayer        string `json:"mediaPlayer,omitempty"`
+	SupportedMimeTypes any    `json:"supportedMimeTypes,omitempty"`
 }

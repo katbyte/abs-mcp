@@ -562,6 +562,19 @@ func (s *scope) owner(name string) *scope {
 	return s
 }
 
+// holdsExchange is whether s, or a scope around it, holds the request or the response by name.
+func (s *scope) holdsExchange() bool {
+	for sc := s; sc != nil; sc = sc.parent {
+		for _, b := range sc.vars {
+			if b.done && b.typ != nil && (b.typ.kind == requestKind || b.typ.kind == responseKind) {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
 func (s *scope) bindType(name string, t *jsType) {
 	s.vars[name] = &binding{typ: t, done: true}
 }
@@ -821,7 +834,8 @@ func (e *evaluator) exports(f *jsFile) *jsType {
 	}
 
 	if len(f.exported) > 0 {
-		if t.kind != objectKind {
+		// module.exports = new PodcastController() and then module.exports.helper = helper: the instance keeps its methods, the routes' handlers
+		if t.kind != objectKind && t.kind != instanceKind && t.kind != classKind {
 			t = &jsType{kind: objectKind}
 		}
 		for _, n := range sortedKeys(f.exported) {
@@ -1082,8 +1096,9 @@ func (e *evaluator) invoke(fn *jsFunc, args []*jsType) *jsType {
 		return fn.builtin(e, fn.this, args)
 	}
 
-	// a call that is given the request or the response writes the answer, so it is followed every time and its result is not kept
-	keep := true
+	// a call that is given the request or the response writes the answer, so it is followed every time and its result is not kept; so is a
+	// callback made where one of them is in reach, such as a promise's inside a helper that is given the response
+	keep := !fn.scope.holdsExchange()
 	sig := make([]string, 0, len(args))
 	for _, a := range args {
 		if a.kind == requestKind || a.kind == responseKind {

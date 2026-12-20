@@ -29,6 +29,8 @@ func TestReadRoutes(t *testing.T) {
 		"post /api/libraries/order LibraryController.order",
 		"get /api/items/:id/play/:episodeId? ItemController.play",
 		"get /api/items/:id/download ItemController.download",
+		"get /api/items/:id/zip ItemController.zip",
+		"post /api/items/zip ItemController.zipMany",
 		"get /status inline",
 		"get /healthcheck inline",
 	}

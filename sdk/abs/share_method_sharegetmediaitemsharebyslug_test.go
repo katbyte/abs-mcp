@@ -15,7 +15,7 @@ func TestOperationShareGetMediaItemShareBySlug(t *testing.T) {
 
 	c, s := newOperationServer(t, 200, "application/json", "{}")
 	result, err := c.ShareGetMediaItemShareBySlug(t.Context(), "p/slug", ShareGetMediaItemShareBySlugOptions{
-		T: new(7),
+		T: "v-T",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -23,7 +23,7 @@ func TestOperationShareGetMediaItemShareBySlug(t *testing.T) {
 	r, body := s.only(t)
 	_ = body
 	expectRequest(t, r, http.MethodGet, "/public/share/p%2Fslug")
-	expectQuery(t, r, "t", "7")
+	expectQuery(t, r, "t", "v-T")
 	if result.HttpResponse == nil || result.HttpResponse.StatusCode != http.StatusOK {
 		t.Fatalf("HttpResponse = %+v", result.HttpResponse)
 	}
@@ -40,7 +40,7 @@ func TestOperationShareGetMediaItemShareBySlug(t *testing.T) {
 	// an answer that does not decode is an error, with the response
 	c, _ = newOperationServer(t, 200, "application/json", "<html>")
 	result, err = c.ShareGetMediaItemShareBySlug(t.Context(), "p/slug", ShareGetMediaItemShareBySlugOptions{
-		T: new(7),
+		T: "v-T",
 	})
 	if err == nil || client.StatusCode(err) != 0 || result.HttpResponse == nil {
 		t.Errorf("an answer that does not decode = %v", err)
@@ -49,7 +49,7 @@ func TestOperationShareGetMediaItemShareBySlug(t *testing.T) {
 	// a status the operation does not document is an error, with the response
 	c, _ = newOperationServer(t, 418, "text/plain", "no")
 	result, err = c.ShareGetMediaItemShareBySlug(t.Context(), "p/slug", ShareGetMediaItemShareBySlugOptions{
-		T: new(7),
+		T: "v-T",
 	})
 	if client.StatusCode(err) != 418 || result.HttpResponse == nil {
 		t.Errorf("an undocumented status = %v, %+v", err, result.HttpResponse)

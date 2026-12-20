@@ -1,0 +1,15 @@
+{
+  "operation": "PodcastBatchDownloadEpisodes",
+  "method": "POST",
+  "path": "/api/podcasts/episodes/batch/download",
+  "sent": [
+    {
+      "episodes": [
+        {
+          "episodeId": "7d65736a-3ffe-4705-9e27-ccffb434696d",
+          "libraryItemId": "70edc876-5791-4be2-9a24-f5488dc91feb"
+        }
+      ]
+    }
+  ]
+}

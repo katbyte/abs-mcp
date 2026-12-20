@@ -175,6 +175,16 @@ func TestAnalyze(t *testing.T) {
 		}
 	})
 
+	t.Run("a file sent by a helper two routes share", func(t *testing.T) {
+		t.Parallel()
+
+		for _, at := range []string{"get /api/items/:id/zip", "post /api/items/zip"} {
+			if r := routes[at]; !r.ans.file {
+				t.Errorf("%s answer: %+v, want a file", at, r.ans)
+			}
+		}
+	})
+
 	t.Run("an upload of files by any name", func(t *testing.T) {
 		t.Parallel()
 

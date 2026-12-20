@@ -321,7 +321,7 @@ func registerPodcastTools(r *registry) {
 		}
 
 		out := episodeEditOut{Podcast: it.Title(), Changed: []string{}}
-		var upd abs.PodcastUpdateEpisodeRequest
+		var upd abs.EpisodeUpdate
 		for _, f := range []struct {
 			name, now, want string
 			to              *string

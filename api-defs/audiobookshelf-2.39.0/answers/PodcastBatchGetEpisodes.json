@@ -1,0 +1,122 @@
+{
+  "operation": "PodcastBatchGetEpisodes",
+  "method": "POST",
+  "path": "/api/podcasts/episodes/batch/get",
+  "sent": [
+    {
+      "episodes": [
+        {
+          "episodeId": "7d65736a-3ffe-4705-9e27-ccffb434696d",
+          "libraryItemId": "70edc876-5791-4be2-9a24-f5488dc91feb"
+        }
+      ]
+    }
+  ],
+  "answers": {
+    "200": [
+      {
+        "episodes": [
+          {
+            "addedAt": 1797751415139,
+            "audioFile": {
+              "addedAt": 1797751415135,
+              "bitRate": 32000,
+              "channelLayout": "mono",
+              "channels": 1,
+              "chapters": [],
+              "codec": "mp3",
+              "discNumFromFilename": null,
+              "discNumFromMeta": null,
+              "duration": 1,
+              "embeddedCoverArt": null,
+              "error": null,
+              "exclude": false,
+              "format": "MP2/3 (MPEG audio layer 2/3)",
+              "index": 1,
+              "ino": "469503",
+              "language": null,
+              "manuallyVerified": false,
+              "metaTags": {
+                "tagEncoder": "Lavf63.1.102"
+              },
+              "metadata": {
+                "birthtimeMs": 1797751397556,
+                "ctimeMs": 1797751397618,
+                "ext": ".mp3",
+                "filename": "Episode 2.mp3",
+                "mtimeMs": 1797751397557,
+                "path": "/podcasts/Well There's Your Problem/Episode 2.mp3",
+                "relPath": "Episode 2.mp3",
+                "size": 4386
+              },
+              "mimeType": "audio/mpeg",
+              "timeBase": "1/14112000",
+              "trackNumFromFilename": null,
+              "trackNumFromMeta": null,
+              "updatedAt": 1797751415135
+            },
+            "audioTrack": {
+              "addedAt": 1797751415135,
+              "bitRate": 32000,
+              "channelLayout": "mono",
+              "channels": 1,
+              "chapters": [],
+              "codec": "mp3",
+              "contentUrl": "/api/items/70edc876-5791-4be2-9a24-f5488dc91feb/file/469503",
+              "discNumFromFilename": null,
+              "discNumFromMeta": null,
+              "duration": 1,
+              "embeddedCoverArt": null,
+              "error": null,
+              "exclude": false,
+              "format": "MP2/3 (MPEG audio layer 2/3)",
+              "index": 1,
+              "ino": "469503",
+              "language": null,
+              "manuallyVerified": false,
+              "metaTags": {
+                "tagEncoder": "Lavf63.1.102"
+              },
+              "metadata": {
+                "birthtimeMs": 1797751397556,
+                "ctimeMs": 1797751397618,
+                "ext": ".mp3",
+                "filename": "Episode 2.mp3",
+                "mtimeMs": 1797751397557,
+                "path": "/podcasts/Well There's Your Problem/Episode 2.mp3",
+                "relPath": "Episode 2.mp3",
+                "size": 4386
+              },
+              "mimeType": "audio/mpeg",
+              "startOffset": 0,
+              "timeBase": "1/14112000",
+              "title": "Episode 2.mp3",
+              "trackNumFromFilename": null,
+              "trackNumFromMeta": null,
+              "updatedAt": 1797751415135
+            },
+            "chapters": [],
+            "description": null,
+            "duration": 1,
+            "enclosure": null,
+            "episode": null,
+            "episodeType": null,
+            "guid": null,
+            "id": "7d65736a-3ffe-4705-9e27-ccffb434696d",
+            "index": null,
+            "libraryItemId": "70edc876-5791-4be2-9a24-f5488dc91feb",
+            "oldEpisodeId": null,
+            "podcastId": "049cb69f-f90f-4d47-8b78-6307d1504fb0",
+            "pubDate": null,
+            "publishedAt": null,
+            "season": null,
+            "size": 4386,
+            "subtitle": null,
+            "title": "Episode 2",
+            "updatedAt": 1797751415139
+          }
+        ]
+      }
+    ]
+  }
+}

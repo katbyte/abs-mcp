@@ -7,5 +7,6 @@ type SessionSyncLocalSessionsAnswerResults struct {
 	Error          string `json:"error,omitempty"`
 	Id             any    `json:"id,omitempty"`
 	ProgressSynced bool   `json:"progressSynced"`
+	StatusCode     int    `json:"statusCode,omitempty"`
 	Success        bool   `json:"success"`
 }

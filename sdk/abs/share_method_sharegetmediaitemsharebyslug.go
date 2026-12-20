@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
 
 	"github.com/katbyte/pandorest/client"
 )
@@ -42,7 +41,7 @@ func (r ShareGetMediaItemShareBySlugResponse) Record() (MediaItemShareForClient,
 
 // ShareGetMediaItemShareBySlugOptions holds the query and header parameters of ShareGetMediaItemShareBySlug.
 type ShareGetMediaItemShareBySlugOptions struct {
-	T *int
+	T string
 }
 
 // ToHeaders returns the header parameters the options set.
@@ -53,8 +52,8 @@ func (o ShareGetMediaItemShareBySlugOptions) ToHeaders() *client.Headers {
 // ToQuery returns the query parameters the options set.
 func (o ShareGetMediaItemShareBySlugOptions) ToQuery() *client.QueryParams {
 	out := client.QueryParams{}
-	if o.T != nil {
-		out.Append("t", strconv.Itoa(*o.T))
+	if o.T != "" {
+		out.Append("t", o.T)
 	}
 	return &out
 }

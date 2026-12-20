@@ -1,0 +1,10 @@
+{
+  "operation": "ShareUpdateMediaItemShareProgress",
+  "method": "PATCH",
+  "path": "/public/share/{slug}/progress",
+  "sent": [
+    {
+      "currentTime": 1
+    }
+  ]
+}

@@ -18,6 +18,11 @@ type valueAt struct {
 // valuesAt are the values the source sets through something the scan cannot follow: a typedef, a list of keys it loops over, a value it only
 // ever writes as null, or a field it fills from another object. Each says where in the source it comes from.
 var valuesAt = []valueAt{
+	// PodcastController validateEpisodeBatchEntries: each entry's libraryItemId and episodeId are text, and both must be there
+	{"EpisodeRef .libraryItemId", "string"},
+	{"EpisodeRef .episodeId", "string"},
+	{"EpisodeChange .libraryItemId", "string"},
+	{"EpisodeChange .episodeId", "string"},
 	// libraryItemsBookFilters.getFilteredLibraryItems: a collapsed series' id and name, from the Series model
 	{"LibraryItemMinified .collapsedSeries.id", "string"},
 	{"LibraryItemMinified .collapsedSeries.name", "string"},
@@ -35,7 +40,7 @@ var valuesAt = []valueAt{
 	{"LibraryFilterData .languages[]", "string"},
 	{"LibraryFilterData .publishedDecades[]", "string"},
 	{"LibraryFilterData .publishers[]", "string"},
-	// objects/PodcastEpisodeDownload.js: finishedAt is Date.now() once done; startedAt is never set in 2.37.1, so is always null, and is
+	// objects/PodcastEpisodeDownload.js: finishedAt is Date.now() once done; startedAt is never set in 2.39.0, so is always null, and is
 	// the time it names
 	{"PodcastEpisodeDownload .finishedAt", "integer?"},
 	{"PodcastEpisodeDownload .startedAt", "integer?"},

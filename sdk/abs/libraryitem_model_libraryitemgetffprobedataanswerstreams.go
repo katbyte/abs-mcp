@@ -36,6 +36,7 @@ type LibraryItemGetFFprobeDataAnswerStreams struct {
 	SampleAspectRatio  string                                             `json:"sample_aspect_ratio,omitempty"`
 	SampleFmt          string                                             `json:"sample_fmt,omitempty"`
 	SampleRate         string                                             `json:"sample_rate,omitempty"`
+	SeekPreroll        float64                                            `json:"seek_preroll,omitempty"`
 	StartPts           float64                                            `json:"start_pts,omitempty"`
 	StartTime          string                                             `json:"start_time,omitempty"`
 	Tags               *LibraryItemGetFFprobeDataAnswerStreamsTags        `json:"tags,omitempty"`

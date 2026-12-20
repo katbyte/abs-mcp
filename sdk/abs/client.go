@@ -12,13 +12,13 @@ import (
 // APIVersion is the version of the API document this package was generated
 // from (Audiobookshelf API, as the document names itself); a server of another version may
 // answer differently.
-const APIVersion = "2.37.1"
+const APIVersion = "2.39.0"
 
 // DocumentVersion is the version the document's file is named by: the
 // release of the server it was taken from, which is the one to compare with a
 // running server's where the document's own version names the API and does not
 // move from release to release.
-const DocumentVersion = "2.37.1"
+const DocumentVersion = "2.39.0"
 
 // Client is a client for Audiobookshelf API; each of its operations is a method.
 // Requests go through Client.Client, the shared base client.

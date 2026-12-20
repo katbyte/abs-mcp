@@ -69,6 +69,9 @@ var textAt = []string{
 	// MeController.updatePassword: JSON with fresh tokens only for a request carrying x-refresh-token, which a client signed in with an API key
 	// does not send; res.sendStatus(200) otherwise
 	"PATCH /api/me/password",
+	// MiscController.handleUpload: JSON only for an upload path it refuses, at the refusal's own status, which the scan cannot read, so it
+	// lands on the 200; res.sendStatus(200) once the files are written
+	"POST /api/upload",
 }
 
 // applyText states each route's 200 as text, and returns the routes the document does not have, or has with no 200.

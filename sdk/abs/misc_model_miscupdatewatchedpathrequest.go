@@ -6,6 +6,6 @@ package abs
 type MiscUpdateWatchedPathRequest struct {
 	LibraryId LibraryID `json:"libraryId,omitempty"`
 	OldPath   any       `json:"oldPath,omitempty"`
-	Path      any       `json:"path,omitempty"`
-	Type      any       `json:"type,omitempty"`
+	Path      string    `json:"path,omitempty"`
+	Type      string    `json:"type,omitempty"`
 }

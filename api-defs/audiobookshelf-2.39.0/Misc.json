@@ -1,0 +1,3211 @@
+{
+  "Name": "Misc",
+  "Tag": "Misc",
+  "Operations": [
+    {
+      "Name": "MiscAuthorize",
+      "OperationId": "MiscAuthorize",
+      "Method": "POST",
+      "Path": "/api/authorize",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscAuthorizeAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscDeleteGenre",
+      "OperationId": "MiscDeleteGenre",
+      "Method": "DELETE",
+      "Path": "/api/genres/{genre}",
+      "PathParameters": [
+        {
+          "Name": "genre",
+          "Argument": "genre",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscDeleteGenreAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscDeleteTag",
+      "OperationId": "MiscDeleteTag",
+      "Method": "DELETE",
+      "Path": "/api/tags/{tag}",
+      "PathParameters": [
+        {
+          "Name": "tag",
+          "Argument": "tag",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscDeleteTagAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscGetAllGenres",
+      "OperationId": "MiscGetAllGenres",
+      "Method": "GET",
+      "Path": "/api/genres",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscGetAllGenresAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscGetAllTags",
+      "OperationId": "MiscGetAllTags",
+      "Method": "GET",
+      "Path": "/api/tags",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscGetAllTagsAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscGetAuthSettings",
+      "OperationId": "MiscGetAuthSettings",
+      "Method": "GET",
+      "Path": "/api/auth-settings",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscGetAuthSettingsAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscGetLoggerData",
+      "OperationId": "MiscGetLoggerData",
+      "Method": "GET",
+      "Path": "/api/logger-data",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscGetLoggerDataAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscGetTasks",
+      "OperationId": "MiscGetTasks",
+      "Method": "GET",
+      "Path": "/api/tasks",
+      "Options": [
+        {
+          "Name": "include",
+          "Field": "Include",
+          "In": "Query",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscGetTasksAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscHandleUpload",
+      "OperationId": "MiscHandleUpload",
+      "Method": "POST",
+      "Path": "/api/upload",
+      "Request": {
+        "ContentType": "multipart/form-data",
+        "Type": {
+          "Type": "RawFile"
+        }
+      },
+      "Response": {
+        "ContentType": "text/plain",
+        "Type": {
+          "Type": "String"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscRenameGenre",
+      "OperationId": "MiscRenameGenre",
+      "Method": "POST",
+      "Path": "/api/genres/rename",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscRenameGenreRequest"
+        }
+      },
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscRenameGenreAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscRenameTag",
+      "OperationId": "MiscRenameTag",
+      "Method": "POST",
+      "Path": "/api/tags/rename",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscRenameTagRequest"
+        }
+      },
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscRenameTagAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscUpdateAuthSettings",
+      "OperationId": "MiscUpdateAuthSettings",
+      "Method": "PATCH",
+      "Path": "/api/auth-settings",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscUpdateAuthSettingsRequest"
+        }
+      },
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscUpdateAuthSettingsAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscUpdateServerSettings",
+      "OperationId": "MiscUpdateServerSettings",
+      "Method": "PATCH",
+      "Path": "/api/settings",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscUpdateServerSettingsRequest"
+        }
+      },
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscUpdateServerSettingsAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscUpdateSortingPrefixes",
+      "OperationId": "MiscUpdateSortingPrefixes",
+      "Method": "PATCH",
+      "Path": "/api/sorting-prefixes",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscUpdateSortingPrefixesRequest"
+        }
+      },
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscUpdateSortingPrefixesAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscUpdateWatchedPath",
+      "OperationId": "MiscUpdateWatchedPath",
+      "Method": "POST",
+      "Path": "/api/watcher/update",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscUpdateWatchedPathRequest"
+        }
+      },
+      "Response": {
+        "ContentType": "text/plain",
+        "Type": {
+          "Type": "String"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "MiscValidateCronExpression",
+      "OperationId": "MiscValidateCronExpression",
+      "Method": "POST",
+      "Path": "/api/validate-cron",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "MiscValidateCronExpressionRequest"
+        }
+      },
+      "Response": {
+        "ContentType": "text/plain",
+        "Type": {
+          "Type": "String"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "MiscAuthorizeAnswer",
+      "Fields": [
+        {
+          "Name": "Source",
+          "JsonName": "Source",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "EreaderDevices",
+          "JsonName": "ereaderDevices",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "EreaderDevice"
+            }
+          }
+        },
+        {
+          "Name": "ServerSettings",
+          "JsonName": "serverSettings",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ServerSettings"
+          }
+        },
+        {
+          "Name": "User",
+          "JsonName": "user",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "UserForBrowser"
+          }
+        },
+        {
+          "Name": "UserDefaultLibraryId",
+          "JsonName": "userDefaultLibraryId",
+          "Type": {
+            "Type": "ID",
+            "ReferenceName": "LibraryID"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "MiscDeleteGenreAnswer",
+      "Fields": [
+        {
+          "Name": "NumItemsUpdated",
+          "JsonName": "numItemsUpdated",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscDeleteTagAnswer",
+      "Fields": [
+        {
+          "Name": "NumItemsUpdated",
+          "JsonName": "numItemsUpdated",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetAllGenresAnswer",
+      "Fields": [
+        {
+          "Name": "Genres",
+          "JsonName": "genres",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetAllTagsAnswer",
+      "Fields": [
+        {
+          "Name": "Tags",
+          "JsonName": "tags",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetAuthSettingsAnswer",
+      "Fields": [
+        {
+          "Name": "AuthActiveAuthMethods",
+          "JsonName": "authActiveAuthMethods",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "AuthLoginCustomMessage",
+          "JsonName": "authLoginCustomMessage",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDAdvancedPermsClaim",
+          "JsonName": "authOpenIDAdvancedPermsClaim",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AuthOpenIDAuthorizationURL",
+          "JsonName": "authOpenIDAuthorizationURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDAutoLaunch",
+          "JsonName": "authOpenIDAutoLaunch",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "AuthOpenIDAutoRegister",
+          "JsonName": "authOpenIDAutoRegister",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "AuthOpenIDButtonText",
+          "JsonName": "authOpenIDButtonText",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AuthOpenIDClientID",
+          "JsonName": "authOpenIDClientID",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDClientSecret",
+          "JsonName": "authOpenIDClientSecret",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDGroupClaim",
+          "JsonName": "authOpenIDGroupClaim",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AuthOpenIDIssuerURL",
+          "JsonName": "authOpenIDIssuerURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDJwksURL",
+          "JsonName": "authOpenIDJwksURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDLogoutURL",
+          "JsonName": "authOpenIDLogoutURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDMatchExistingBy",
+          "JsonName": "authOpenIDMatchExistingBy",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDMobileRedirectURIs",
+          "JsonName": "authOpenIDMobileRedirectURIs",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "AuthOpenIDSamplePermissions",
+          "JsonName": "authOpenIDSamplePermissions",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AuthOpenIDSubfolderForRedirectURLs",
+          "JsonName": "authOpenIDSubfolderForRedirectURLs",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDTokenSigningAlgorithm",
+          "JsonName": "authOpenIDTokenSigningAlgorithm",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AuthOpenIDTokenURL",
+          "JsonName": "authOpenIDTokenURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDUserInfoURL",
+          "JsonName": "authOpenIDUserInfoURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetLoggerDataAnswer",
+      "Fields": [
+        {
+          "Name": "CurrentDailyLogs",
+          "JsonName": "currentDailyLogs",
+          "Type": {
+            "Type": "Named",
+            "GoType": "ListOrEmpty[MiscGetLoggerDataAnswerCurrentDailyLogs]"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswer",
+      "Fields": [
+        {
+          "Name": "QueuedTaskData",
+          "JsonName": "queuedTaskData",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerQueuedTaskData"
+          }
+        },
+        {
+          "Name": "Tasks",
+          "JsonName": "tasks",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "MiscGetTasksAnswerTasks"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerQueuedTaskData",
+      "Fields": [
+        {
+          "Name": "EmbedMetadata",
+          "JsonName": "embedMetadata",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "MiscGetTasksAnswerQueuedTaskDataEmbedMetadata"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerQueuedTaskDataEmbedMetadata",
+      "Fields": [
+        {
+          "Name": "LibraryItemId",
+          "JsonName": "libraryItemId",
+          "Type": {
+            "Type": "ID",
+            "ReferenceName": "LibraryItemID"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasks",
+      "Fields": [
+        {
+          "Name": "Action",
+          "JsonName": "action",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Data",
+          "JsonName": "data",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksData"
+          }
+        },
+        {
+          "Name": "Description",
+          "JsonName": "description",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "DescriptionKey",
+          "JsonName": "descriptionKey",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "DescriptionSubs",
+          "JsonName": "descriptionSubs",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Error",
+          "JsonName": "error",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ErrorKey",
+          "JsonName": "errorKey",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "ErrorSubs",
+          "JsonName": "errorSubs",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "FinishedAt",
+          "JsonName": "finishedAt",
+          "Type": {
+            "Type": "UnixMillis"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "IsFailed",
+          "JsonName": "isFailed",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "IsFinished",
+          "JsonName": "isFinished",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ShowSuccess",
+          "JsonName": "showSuccess",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "StartedAt",
+          "JsonName": "startedAt",
+          "Type": {
+            "Type": "UnixMillis"
+          }
+        },
+        {
+          "Name": "Title",
+          "JsonName": "title",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TitleKey",
+          "JsonName": "titleKey",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TitleSubs",
+          "JsonName": "titleSubs",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          },
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksData",
+      "Fields": [
+        {
+          "Name": "AudioFiles",
+          "JsonName": "audioFiles",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "MiscGetTasksAnswerTasksDataAudioFiles"
+            }
+          }
+        },
+        {
+          "Name": "Chapters",
+          "JsonName": "chapters",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "MiscGetTasksAnswerTasksDataChapters"
+            }
+          }
+        },
+        {
+          "Name": "CoverPath",
+          "JsonName": "coverPath",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Duration",
+          "JsonName": "duration",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "EncodeOptions",
+          "JsonName": "encodeOptions",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataEncodeOptions"
+          }
+        },
+        {
+          "Name": "FfmetadataObject",
+          "JsonName": "ffmetadataObject",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmetadataObject"
+          }
+        },
+        {
+          "Name": "FfmetadataPath",
+          "JsonName": "ffmetadataPath",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Ffmpeg",
+          "JsonName": "ffmpeg",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpeg"
+          }
+        },
+        {
+          "Name": "Inos",
+          "JsonName": "inos",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "ItemCachePath",
+          "JsonName": "itemCachePath",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "LibraryId",
+          "JsonName": "libraryId",
+          "Type": {
+            "Type": "ID",
+            "ReferenceName": "LibraryID"
+          }
+        },
+        {
+          "Name": "LibraryItemDir",
+          "JsonName": "libraryItemDir",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "LibraryItemId",
+          "JsonName": "libraryItemId",
+          "Type": {
+            "Type": "ID",
+            "ReferenceName": "LibraryItemID"
+          }
+        },
+        {
+          "Name": "LibraryMediaType",
+          "JsonName": "libraryMediaType",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "LibraryName",
+          "JsonName": "libraryName",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "MetadataObject",
+          "JsonName": "metadataObject",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataMetadataObject"
+          }
+        },
+        {
+          "Name": "MimeType",
+          "JsonName": "mimeType",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Options",
+          "JsonName": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataOptions"
+          }
+        },
+        {
+          "Name": "OriginalTrackPaths",
+          "JsonName": "originalTrackPaths",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "TargetFilename",
+          "JsonName": "targetFilename",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TargetFilepath",
+          "JsonName": "targetFilepath",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TempFilepath",
+          "JsonName": "tempFilepath",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "UserId",
+          "JsonName": "userId",
+          "Type": {
+            "Type": "ID",
+            "ReferenceName": "UserID"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataAudioFiles",
+      "Fields": [
+        {
+          "Name": "CachePath",
+          "JsonName": "cachePath",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Duration",
+          "JsonName": "duration",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Filename",
+          "JsonName": "filename",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Index",
+          "JsonName": "index",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Ino",
+          "JsonName": "ino",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataChapters",
+      "Fields": [
+        {
+          "Name": "End",
+          "JsonName": "end",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "Start",
+          "JsonName": "start",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Title",
+          "JsonName": "title",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataEncodeOptions",
+      "Fields": [
+        {
+          "Name": "Bitrate",
+          "JsonName": "bitrate",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Channels",
+          "JsonName": "channels",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmetadataObject",
+      "Fields": [
+        {
+          "Name": "TRACKTOTAL",
+          "JsonName": "TRACKTOTAL",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Album",
+          "JsonName": "album",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AlbumArtist",
+          "JsonName": "album_artist",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Artist",
+          "JsonName": "artist",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Title",
+          "JsonName": "title",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpeg",
+      "Fields": [
+        {
+          "Name": "FfmpegProc",
+          "JsonName": "ffmpegProc",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProc"
+          }
+        },
+        {
+          "Name": "Logger",
+          "JsonName": "logger",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Options",
+          "JsonName": "options",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegOptions"
+          }
+        },
+        {
+          "Name": "CurrentInput",
+          "JsonName": "_currentInput",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegCurrentInput"
+          }
+        },
+        {
+          "Name": "CurrentOutput",
+          "JsonName": "_currentOutput",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegCurrentOutput"
+          }
+        },
+        {
+          "Name": "Events",
+          "JsonName": "_events",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "EventsCount",
+          "JsonName": "_eventsCount",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Inputs",
+          "JsonName": "_inputs",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegInputs"
+            }
+          }
+        },
+        {
+          "Name": "Outputs",
+          "JsonName": "_outputs",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegOutputs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegCurrentInput",
+      "Fields": [
+        {
+          "Name": "IsFile",
+          "JsonName": "isFile",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "IsStream",
+          "JsonName": "isStream",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegCurrentOutput",
+      "Fields": [
+        {
+          "Name": "Flags",
+          "JsonName": "flags",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "IsFile",
+          "JsonName": "isFile",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Pipeopts",
+          "JsonName": "pipeopts",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Target",
+          "JsonName": "target",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProc",
+      "Fields": [
+        {
+          "Name": "Connected",
+          "JsonName": "connected",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ExitCode",
+          "JsonName": "exitCode",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Killed",
+          "JsonName": "killed",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Pid",
+          "JsonName": "pid",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "SignalCode",
+          "JsonName": "signalCode",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Spawnargs",
+          "JsonName": "spawnargs",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Spawnfile",
+          "JsonName": "spawnfile",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Stderr",
+          "JsonName": "stderr",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStderr"
+          }
+        },
+        {
+          "Name": "Stdin",
+          "JsonName": "stdin",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdin"
+          }
+        },
+        {
+          "Name": "Stdio",
+          "JsonName": "stdio",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdio"
+            }
+          }
+        },
+        {
+          "Name": "Stdout",
+          "JsonName": "stdout",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdout"
+          }
+        },
+        {
+          "Name": "ClosesGot",
+          "JsonName": "_closesGot",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "ClosesNeeded",
+          "JsonName": "_closesNeeded",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Events",
+          "JsonName": "_events",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "EventsCount",
+          "JsonName": "_eventsCount",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Handle",
+          "JsonName": "_handle",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcHandle"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcHandle",
+      "Fields": [
+        {
+          "Name": "Pid",
+          "JsonName": "pid",
+          "Type": {
+            "Type": "Double"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStderr",
+      "Fields": [
+        {
+          "Name": "AllowHalfOpen",
+          "JsonName": "allowHalfOpen",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Connecting",
+          "JsonName": "connecting",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Server",
+          "JsonName": "server",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "CloseAfterHandlingError",
+          "JsonName": "_closeAfterHandlingError",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Events",
+          "JsonName": "_events",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStderrEvents"
+          }
+        },
+        {
+          "Name": "EventsCount",
+          "JsonName": "_eventsCount",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HadError",
+          "JsonName": "_hadError",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Host",
+          "JsonName": "_host",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Parent",
+          "JsonName": "_parent",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "PendingData",
+          "JsonName": "_pendingData",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "PendingEncoding",
+          "JsonName": "_pendingEncoding",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ReadableState",
+          "JsonName": "_readableState",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStderrReadableState"
+          }
+        },
+        {
+          "Name": "UnderscoreServer",
+          "JsonName": "_server",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Sockname",
+          "JsonName": "_sockname",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "WritableState",
+          "JsonName": "_writableState",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStderrWritableState"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStderrEvents",
+      "Fields": [
+        {
+          "Name": "Close",
+          "JsonName": "close",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStderrReadableState",
+      "Fields": [
+        {
+          "Name": "AwaitDrainWriters",
+          "JsonName": "awaitDrainWriters",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Buffer",
+          "JsonName": "buffer",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "BufferIndex",
+          "JsonName": "bufferIndex",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HighWaterMark",
+          "JsonName": "highWaterMark",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Length",
+          "JsonName": "length",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Pipes",
+          "JsonName": "pipes",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStderrWritableState",
+      "Fields": [
+        {
+          "Name": "BufferedIndex",
+          "JsonName": "bufferedIndex",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Corked",
+          "JsonName": "corked",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HighWaterMark",
+          "JsonName": "highWaterMark",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Length",
+          "JsonName": "length",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Pendingcb",
+          "JsonName": "pendingcb",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Writelen",
+          "JsonName": "writelen",
+          "Type": {
+            "Type": "Double"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdin",
+      "Fields": [
+        {
+          "Name": "AllowHalfOpen",
+          "JsonName": "allowHalfOpen",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Connecting",
+          "JsonName": "connecting",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Server",
+          "JsonName": "server",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "CloseAfterHandlingError",
+          "JsonName": "_closeAfterHandlingError",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Events",
+          "JsonName": "_events",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "EventsCount",
+          "JsonName": "_eventsCount",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HadError",
+          "JsonName": "_hadError",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Host",
+          "JsonName": "_host",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Parent",
+          "JsonName": "_parent",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "PendingData",
+          "JsonName": "_pendingData",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "PendingEncoding",
+          "JsonName": "_pendingEncoding",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ReadableState",
+          "JsonName": "_readableState",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdinReadableState"
+          }
+        },
+        {
+          "Name": "UnderscoreServer",
+          "JsonName": "_server",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Sockname",
+          "JsonName": "_sockname",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "WritableState",
+          "JsonName": "_writableState",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdinWritableState"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdinReadableState",
+      "Fields": [
+        {
+          "Name": "AwaitDrainWriters",
+          "JsonName": "awaitDrainWriters",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Buffer",
+          "JsonName": "buffer",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "BufferIndex",
+          "JsonName": "bufferIndex",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HighWaterMark",
+          "JsonName": "highWaterMark",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Length",
+          "JsonName": "length",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Pipes",
+          "JsonName": "pipes",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Readable",
+          "JsonName": "readable",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdinWritableState",
+      "Fields": [
+        {
+          "Name": "BufferedIndex",
+          "JsonName": "bufferedIndex",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Corked",
+          "JsonName": "corked",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HighWaterMark",
+          "JsonName": "highWaterMark",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Length",
+          "JsonName": "length",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Pendingcb",
+          "JsonName": "pendingcb",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Writelen",
+          "JsonName": "writelen",
+          "Type": {
+            "Type": "Double"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdio",
+      "Fields": [
+        {
+          "Name": "AllowHalfOpen",
+          "JsonName": "allowHalfOpen",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Connecting",
+          "JsonName": "connecting",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Server",
+          "JsonName": "server",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "CloseAfterHandlingError",
+          "JsonName": "_closeAfterHandlingError",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Events",
+          "JsonName": "_events",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdioEvents"
+          }
+        },
+        {
+          "Name": "EventsCount",
+          "JsonName": "_eventsCount",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HadError",
+          "JsonName": "_hadError",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Host",
+          "JsonName": "_host",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Parent",
+          "JsonName": "_parent",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "PendingData",
+          "JsonName": "_pendingData",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "PendingEncoding",
+          "JsonName": "_pendingEncoding",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ReadableState",
+          "JsonName": "_readableState",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdioReadableState"
+          }
+        },
+        {
+          "Name": "UnderscoreServer",
+          "JsonName": "_server",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Sockname",
+          "JsonName": "_sockname",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "WritableState",
+          "JsonName": "_writableState",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdioWritableState"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdioEvents",
+      "Fields": [
+        {
+          "Name": "Close",
+          "JsonName": "close",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdioReadableState",
+      "Fields": [
+        {
+          "Name": "AwaitDrainWriters",
+          "JsonName": "awaitDrainWriters",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Buffer",
+          "JsonName": "buffer",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "BufferIndex",
+          "JsonName": "bufferIndex",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HighWaterMark",
+          "JsonName": "highWaterMark",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Length",
+          "JsonName": "length",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Pipes",
+          "JsonName": "pipes",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Readable",
+          "JsonName": "readable",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdioWritableState",
+      "Fields": [
+        {
+          "Name": "BufferedIndex",
+          "JsonName": "bufferedIndex",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Corked",
+          "JsonName": "corked",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HighWaterMark",
+          "JsonName": "highWaterMark",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Length",
+          "JsonName": "length",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Pendingcb",
+          "JsonName": "pendingcb",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Writelen",
+          "JsonName": "writelen",
+          "Type": {
+            "Type": "Double"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdout",
+      "Fields": [
+        {
+          "Name": "AllowHalfOpen",
+          "JsonName": "allowHalfOpen",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Connecting",
+          "JsonName": "connecting",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Server",
+          "JsonName": "server",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "CloseAfterHandlingError",
+          "JsonName": "_closeAfterHandlingError",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Events",
+          "JsonName": "_events",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdoutEvents"
+          }
+        },
+        {
+          "Name": "EventsCount",
+          "JsonName": "_eventsCount",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HadError",
+          "JsonName": "_hadError",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Host",
+          "JsonName": "_host",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Parent",
+          "JsonName": "_parent",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "PendingData",
+          "JsonName": "_pendingData",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "PendingEncoding",
+          "JsonName": "_pendingEncoding",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ReadableState",
+          "JsonName": "_readableState",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdoutReadableState"
+          }
+        },
+        {
+          "Name": "UnderscoreServer",
+          "JsonName": "_server",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Sockname",
+          "JsonName": "_sockname",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "WritableState",
+          "JsonName": "_writableState",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdoutWritableState"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdoutEvents",
+      "Fields": [
+        {
+          "Name": "Close",
+          "JsonName": "close",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdoutReadableState",
+      "Fields": [
+        {
+          "Name": "AwaitDrainWriters",
+          "JsonName": "awaitDrainWriters",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Buffer",
+          "JsonName": "buffer",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "BufferIndex",
+          "JsonName": "bufferIndex",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HighWaterMark",
+          "JsonName": "highWaterMark",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Length",
+          "JsonName": "length",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Pipes",
+          "JsonName": "pipes",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegFfmpegProcStdoutWritableState",
+      "Fields": [
+        {
+          "Name": "BufferedIndex",
+          "JsonName": "bufferedIndex",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Corked",
+          "JsonName": "corked",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "HighWaterMark",
+          "JsonName": "highWaterMark",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Length",
+          "JsonName": "length",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Pendingcb",
+          "JsonName": "pendingcb",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Writelen",
+          "JsonName": "writelen",
+          "Type": {
+            "Type": "Double"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegInputs",
+      "Fields": [
+        {
+          "Name": "IsFile",
+          "JsonName": "isFile",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "IsStream",
+          "JsonName": "isStream",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Source",
+          "JsonName": "source",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegOptions",
+      "Fields": [
+        {
+          "Name": "Niceness",
+          "JsonName": "niceness",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Presets",
+          "JsonName": "presets",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "StdoutLines",
+          "JsonName": "stdoutLines",
+          "Type": {
+            "Type": "Double"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataFfmpegOutputs",
+      "Fields": [
+        {
+          "Name": "Flags",
+          "JsonName": "flags",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "IsFile",
+          "JsonName": "isFile",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "Pipeopts",
+          "JsonName": "pipeopts",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Target",
+          "JsonName": "target",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataMetadataObject",
+      "Fields": [
+        {
+          "Name": "TIT3",
+          "JsonName": "TIT3",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TRACKTOTAL",
+          "JsonName": "TRACKTOTAL",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Album",
+          "JsonName": "album",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AlbumArtist",
+          "JsonName": "album_artist",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Artist",
+          "JsonName": "artist",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Comment",
+          "JsonName": "comment",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Composer",
+          "JsonName": "composer",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Copyright",
+          "JsonName": "copyright",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Date",
+          "JsonName": "date",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Description",
+          "JsonName": "description",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Genre",
+          "JsonName": "genre",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Grouping",
+          "JsonName": "grouping",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Publisher",
+          "JsonName": "publisher",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Title",
+          "JsonName": "title",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscGetTasksAnswerTasksDataOptions",
+      "Fields": [
+        {
+          "Name": "BackupFiles",
+          "JsonName": "backupFiles",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ForceEmbedChapters",
+          "JsonName": "forceEmbedChapters",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscRenameGenreAnswer",
+      "Fields": [
+        {
+          "Name": "GenreMerged",
+          "JsonName": "genreMerged",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "NumItemsUpdated",
+          "JsonName": "numItemsUpdated",
+          "Type": {
+            "Type": "Integer"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscRenameGenreRequest",
+      "Fields": [
+        {
+          "Name": "Genre",
+          "JsonName": "genre",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "NewGenre",
+          "JsonName": "newGenre",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscRenameTagAnswer",
+      "Fields": [
+        {
+          "Name": "NumItemsUpdated",
+          "JsonName": "numItemsUpdated",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "TagMerged",
+          "JsonName": "tagMerged",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscRenameTagRequest",
+      "Fields": [
+        {
+          "Name": "NewTag",
+          "JsonName": "newTag",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Tag",
+          "JsonName": "tag",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscUpdateAuthSettingsAnswer",
+      "Fields": [
+        {
+          "Name": "ServerSettings",
+          "JsonName": "serverSettings",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ServerSettings"
+          }
+        },
+        {
+          "Name": "Updated",
+          "JsonName": "updated",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscUpdateAuthSettingsRequest",
+      "Fields": [
+        {
+          "Name": "AuthActiveAuthMethods",
+          "JsonName": "authActiveAuthMethods",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscUpdateServerSettingsAnswer",
+      "Fields": [
+        {
+          "Name": "ServerSettings",
+          "JsonName": "serverSettings",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ServerSettings"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscUpdateServerSettingsRequest",
+      "Fields": [
+        {
+          "Name": "AllowIframe",
+          "JsonName": "allowIframe",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "ScannerFindCovers",
+          "JsonName": "scannerFindCovers",
+          "Type": {
+            "Type": "Boolean"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscUpdateSortingPrefixesAnswer",
+      "Fields": [
+        {
+          "Name": "RowsUpdated",
+          "JsonName": "rowsUpdated",
+          "Type": {
+            "Type": "Integer"
+          }
+        },
+        {
+          "Name": "ServerSettings",
+          "JsonName": "serverSettings",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "ServerSettings"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscUpdateSortingPrefixesRequest",
+      "Fields": [
+        {
+          "Name": "SortingPrefixes",
+          "JsonName": "sortingPrefixes",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscUpdateWatchedPathRequest",
+      "Fields": [
+        {
+          "Name": "LibraryId",
+          "JsonName": "libraryId",
+          "Type": {
+            "Type": "ID",
+            "ReferenceName": "LibraryID"
+          }
+        },
+        {
+          "Name": "OldPath",
+          "JsonName": "oldPath",
+          "Type": {
+            "Type": "Any"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "MiscValidateCronExpressionRequest",
+      "Fields": [
+        {
+          "Name": "Expression",
+          "JsonName": "expression",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "ServerSettings",
+      "SchemaName": "ServerSettings",
+      "Fields": [
+        {
+          "Name": "AllowIframe",
+          "JsonName": "allowIframe",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "AllowedOrigins",
+          "JsonName": "allowedOrigins",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "AuthActiveAuthMethods",
+          "JsonName": "authActiveAuthMethods",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "AuthLoginCustomMessage",
+          "JsonName": "authLoginCustomMessage",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDAdvancedPermsClaim",
+          "JsonName": "authOpenIDAdvancedPermsClaim",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AuthOpenIDAuthorizationURL",
+          "JsonName": "authOpenIDAuthorizationURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDAutoLaunch",
+          "JsonName": "authOpenIDAutoLaunch",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "AuthOpenIDAutoRegister",
+          "JsonName": "authOpenIDAutoRegister",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "AuthOpenIDButtonText",
+          "JsonName": "authOpenIDButtonText",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AuthOpenIDClientID",
+          "JsonName": "authOpenIDClientID",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDClientSecret",
+          "JsonName": "authOpenIDClientSecret",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDGroupClaim",
+          "JsonName": "authOpenIDGroupClaim",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AuthOpenIDIssuerURL",
+          "JsonName": "authOpenIDIssuerURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDJwksURL",
+          "JsonName": "authOpenIDJwksURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDLogoutURL",
+          "JsonName": "authOpenIDLogoutURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDMatchExistingBy",
+          "JsonName": "authOpenIDMatchExistingBy",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDMobileRedirectURIs",
+          "JsonName": "authOpenIDMobileRedirectURIs",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "AuthOpenIDSubfolderForRedirectURLs",
+          "JsonName": "authOpenIDSubfolderForRedirectURLs",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDTokenSigningAlgorithm",
+          "JsonName": "authOpenIDTokenSigningAlgorithm",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "AuthOpenIDTokenURL",
+          "JsonName": "authOpenIDTokenURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "AuthOpenIDUserInfoURL",
+          "JsonName": "authOpenIDUserInfoURL",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "BackupPath",
+          "JsonName": "backupPath",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "BackupSchedule",
+          "JsonName": "backupSchedule",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "BackupsToKeep",
+          "JsonName": "backupsToKeep",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "BookshelfView",
+          "JsonName": "bookshelfView",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "BuildNumber",
+          "JsonName": "buildNumber",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "ChromecastEnabled",
+          "JsonName": "chromecastEnabled",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "DateFormat",
+          "JsonName": "dateFormat",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "HomeBookshelfView",
+          "JsonName": "homeBookshelfView",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Language",
+          "JsonName": "language",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "LogLevel",
+          "JsonName": "logLevel",
+          "Type": {
+            "Type": "Double"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "LoggerDailyLogsToKeep",
+          "JsonName": "loggerDailyLogsToKeep",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "LoggerScannerLogsToKeep",
+          "JsonName": "loggerScannerLogsToKeep",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "MaxBackupSize",
+          "JsonName": "maxBackupSize",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "MetadataFileFormat",
+          "JsonName": "metadataFileFormat",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "PodcastEpisodeSchedule",
+          "JsonName": "podcastEpisodeSchedule",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "RateLimitLoginRequests",
+          "JsonName": "rateLimitLoginRequests",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "RateLimitLoginWindow",
+          "JsonName": "rateLimitLoginWindow",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "ScannerCoverProvider",
+          "JsonName": "scannerCoverProvider",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ScannerDisableWatcher",
+          "JsonName": "scannerDisableWatcher",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ScannerFindCovers",
+          "JsonName": "scannerFindCovers",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ScannerParseSubtitle",
+          "JsonName": "scannerParseSubtitle",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "ScannerPreferMatchedMetadata",
+          "JsonName": "scannerPreferMatchedMetadata",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "SortingIgnorePrefix",
+          "JsonName": "sortingIgnorePrefix",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "SortingPrefixes",
+          "JsonName": "sortingPrefixes",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "StoreCoverWithItem",
+          "JsonName": "storeCoverWithItem",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "StoreMetadataWithItem",
+          "JsonName": "storeMetadataWithItem",
+          "Type": {
+            "Type": "Boolean"
+          }
+        },
+        {
+          "Name": "TimeFormat",
+          "JsonName": "timeFormat",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TimeZone",
+          "JsonName": "timeZone",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TokenSecret",
+          "JsonName": "tokenSecret",
+          "Type": {
+            "Type": "Any"
+          },
+          "Nullable": true
+        },
+        {
+          "Name": "Version",
+          "JsonName": "version",
+          "Type": {
+            "Type": "String"
+          },
+          "Nullable": true
+        }
+      ]
+    }
+  ]
+}

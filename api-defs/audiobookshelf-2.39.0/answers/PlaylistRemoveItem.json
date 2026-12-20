@@ -1,0 +1,171 @@
+{
+  "operation": "PlaylistRemoveItem",
+  "method": "DELETE",
+  "path": "/api/playlists/{id}/item/{libraryItemId}/{episodeId}",
+  "answers": {
+    "200": [
+      {
+        "createdAt": 1797750343552,
+        "description": null,
+        "id": "a9268737-aa31-4f7d-9d29-dcdabb0ad87a",
+        "items": [
+          {
+            "episode": {
+              "addedAt": 1797750343521,
+              "audioFile": {
+                "addedAt": 1797750343520,
+                "bitRate": 32000,
+                "channelLayout": "mono",
+                "channels": 1,
+                "chapters": [],
+                "codec": "mp3",
+                "discNumFromFilename": null,
+                "discNumFromMeta": null,
+                "duration": 1,
+                "embeddedCoverArt": null,
+                "error": null,
+                "exclude": false,
+                "format": "MP2/3 (MPEG audio layer 2/3)",
+                "index": 1,
+                "ino": "462577",
+                "language": null,
+                "manuallyVerified": false,
+                "metaTags": {
+                  "tagEncoder": "Lavf63.1.102"
+                },
+                "metadata": {
+                  "birthtimeMs": 1797750322763,
+                  "ctimeMs": 1797750322873,
+                  "ext": ".mp3",
+                  "filename": "Episode 1.mp3",
+                  "mtimeMs": 1797750322764,
+                  "path": "/podcasts/Well There's Your Problem/Episode 1.mp3",
+                  "relPath": "Episode 1.mp3",
+                  "size": 4386
+                },
+                "mimeType": "audio/mpeg",
+                "timeBase": "1/14112000",
+                "trackNumFromFilename": null,
+                "trackNumFromMeta": null,
+                "updatedAt": 1797750343520
+              },
+              "audioTrack": {
+                "addedAt": 1797750343520,
+                "bitRate": 32000,
+                "channelLayout": "mono",
+                "channels": 1,
+                "chapters": [],
+                "codec": "mp3",
+                "contentUrl": "/api/items/0fb9d61c-3a93-442b-a181-8da4843618d3/file/462577",
+                "discNumFromFilename": null,
+                "discNumFromMeta": null,
+                "duration": 1,
+                "embeddedCoverArt": null,
+                "error": null,
+                "exclude": false,
+                "format": "MP2/3 (MPEG audio layer 2/3)",
+                "index": 1,
+                "ino": "462577",
+                "language": null,
+                "manuallyVerified": false,
+                "metaTags": {
+                  "tagEncoder": "Lavf63.1.102"
+                },
+                "metadata": {
+                  "birthtimeMs": 1797750322763,
+                  "ctimeMs": 1797750322873,
+                  "ext": ".mp3",
+                  "filename": "Episode 1.mp3",
+                  "mtimeMs": 1797750322764,
+                  "path": "/podcasts/Well There's Your Problem/Episode 1.mp3",
+                  "relPath": "Episode 1.mp3",
+                  "size": 4386
+                },
+                "mimeType": "audio/mpeg",
+                "startOffset": 0,
+                "timeBase": "1/14112000",
+                "title": "Episode 1.mp3",
+                "trackNumFromFilename": null,
+                "trackNumFromMeta": null,
+                "updatedAt": 1797750343520
+              },
+              "chapters": [],
+              "description": null,
+              "duration": 1,
+              "enclosure": null,
+              "episode": null,
+              "episodeType": null,
+              "guid": null,
+              "id": "544dcc15-b415-4bab-96d7-ca45e665e3d3",
+              "index": null,
+              "libraryItemId": "0fb9d61c-3a93-442b-a181-8da4843618d3",
+              "oldEpisodeId": null,
+              "podcastId": "816041be-da2b-469b-abe6-0dc255357926",
+              "pubDate": null,
+              "publishedAt": null,
+              "season": null,
+              "size": 4386,
+              "subtitle": null,
+              "title": "Episode 1",
+              "updatedAt": 1797750343521
+            },
+            "episodeId": "544dcc15-b415-4bab-96d7-ca45e665e3d3",
+            "libraryItem": {
+              "addedAt": 1797750341231,
+              "birthtimeMs": 1797750322739,
+              "ctimeMs": 1797750322873,
+              "folderId": "bd9e7097-51f1-4cd7-9b28-c2e687112d34",
+              "id": "0fb9d61c-3a93-442b-a181-8da4843618d3",
+              "ino": "462574",
+              "isFile": false,
+              "isInvalid": false,
+              "isMissing": false,
+              "libraryId": "b34d59d8-8126-4995-9763-b1bd2f51e2ef",
+              "media": {
+                "autoDownloadEpisodes": false,
+                "autoDownloadSchedule": "0 * * * *",
+                "coverPath": null,
+                "id": "816041be-da2b-469b-abe6-0dc255357926",
+                "lastEpisodeCheck": null,
+                "maxEpisodesToKeep": 0,
+                "maxNewEpisodesToDownload": 3,
+                "metadata": {
+                  "author": null,
+                  "description": null,
+                  "explicit": false,
+                  "feedUrl": null,
+                  "genres": [],
+                  "imageUrl": null,
+                  "itunesArtistId": null,
+                  "itunesId": null,
+                  "itunesPageUrl": null,
+                  "language": null,
+                  "releaseDate": null,
+                  "title": "Well There's Your Problem",
+                  "titleIgnorePrefix": "Well There's Your Problem",
+                  "type": "episodic"
+                },
+                "numEpisodes": 0,
+                "size": 0,
+                "tags": []
+              },
+              "mediaType": "podcast",
+              "mtimeMs": 1797750322794,
+              "numFiles": 2,
+              "oldLibraryItemId": null,
+              "path": "/podcasts/Well There's Your Problem",
+              "relPath": "Well There's Your Problem",
+              "size": 8772,
+              "updatedAt": 1797750343490
+            },
+            "libraryItemId": "0fb9d61c-3a93-442b-a181-8da4843618d3"
+          }
+        ],
+        "lastUpdate": 1797750343552,
+        "libraryId": "b34d59d8-8126-4995-9763-b1bd2f51e2ef",
+        "name": "SDK Episodes",
+        "userId": "11b09e44-af2e-4252-a2e3-94dbc2c385de"
+      }
+    ]
+  }
+}

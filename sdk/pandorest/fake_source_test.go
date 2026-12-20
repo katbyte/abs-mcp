@@ -59,6 +59,8 @@ class ApiRouter {
     this.router.get('/items/:id/play/:episodeId?', ItemController.play.bind(this))
     this.router.get('/items/:id/download', ItemController.download.bind(this))
     this.router.get('/files/*', ItemController.download.bind(this))
+    this.router.get('/items/:id/zip', ItemController.zip.bind(this))
+    this.router.post('/items/zip', ItemController.zipMany.bind(this))
   }
 }
 module.exports = ApiRouter
@@ -181,7 +183,18 @@ class LibraryController {
 module.exports = new LibraryController()
 `)},
 
+	"server/utils/zipHelpers.js": {Data: []byte(`
+module.exports.zipPipe = (paths, filename, res) => {
+  return new Promise((resolve, reject) => {
+    res.attachment(filename)
+    resolve()
+  })
+}
+`)},
+
 	"server/controllers/ItemController.js": {Data: []byte(`
+const zipHelpers = require('../utils/zipHelpers')
+
 class ItemController {
   play(req, res) {
     return this.playbackManager.start(req, res, req.params.episodeId)
@@ -193,6 +206,14 @@ class ItemController {
     } = req
     if (inline) res.set('Content-Disposition', 'inline')
     res.download('/tmp/book.m4b')
+  }
+
+  zip(req, res) {
+    return zipHelpers.zipPipe(['/tmp/book'], 'book.zip', res)
+  }
+
+  zipMany(req, res) {
+    return zipHelpers.zipPipe(req.body.paths, 'books.zip', res)
   }
 }
 module.exports = new ItemController()

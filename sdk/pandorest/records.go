@@ -125,6 +125,15 @@ var recordsAt = []recordAt{
 	{"POST /api/podcasts/{id}/download-episodes body .[]", "RssPodcastEpisode"},
 	{"RssPodcastEpisode .enclosure", "PodcastEpisodeEnclosure"},
 	{"PodcastEpisode .enclosure", "PodcastEpisodeEnclosure"},
+	// PodcastController's batch calls name each episode by its show and its own id, and validateEpisodeBatchEntries checks them; an update
+	// gives each the fields buildEpisodeUpdatePayload takes, as one episode's update does, and the episodes got are toOldJSONExpanded
+	{"POST /api/podcasts/episodes/batch/get body .episodes[]", "EpisodeRef"},
+	{"POST /api/podcasts/episodes/batch/delete body .episodes[]", "EpisodeRef"},
+	{"POST /api/podcasts/episodes/batch/download body .episodes[]", "EpisodeRef"},
+	{"PATCH /api/podcasts/{id}/episode/{episodeId} body .", "EpisodeUpdate"},
+	{"POST /api/podcasts/episodes/batch/update body .[]", "EpisodeChange"},
+	{"EpisodeChange .payload", "EpisodeUpdate"},
+	{"POST /api/podcasts/episodes/batch/get 200 .episodes[]", "PodcastEpisode"},
 	// the server's backups, listed, and as they are once one is made, uploaded or deleted
 	{"GET /api/backups 200 .backups[]", "Backup"},
 	{"POST /api/backups 200 .backups[]", "Backup"},
@@ -205,8 +214,9 @@ var storedRecords = []string{
 	// objects/PodcastEpisodeDownload.js, held by PodcastManager where the scan cannot see it, a library's filter data, which a cache holds,
 	// and a search's book or podcast found
 	"PodcastEpisodeDownload", "LibraryFilterData", "LibrarySearchMatch",
-	// what an item's media is changed with, one item or many
-	"MediaUpdate",
+	// what an item's media is changed with, one item or many; an episode named by its show and its own id, and what it is changed with,
+	// one or many
+	"MediaUpdate", "EpisodeRef", "EpisodeChange", "EpisodeUpdate",
 }
 
 // applyRecordsAt points each place at its record, making the place when the scan did not see the field, and returns the places it could not

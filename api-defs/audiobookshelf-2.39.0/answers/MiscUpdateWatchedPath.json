@@ -1,0 +1,12 @@
+{
+  "operation": "MiscUpdateWatchedPath",
+  "method": "POST",
+  "path": "/api/watcher/update",
+  "sent": [
+    {
+      "libraryId": "no-such-library",
+      "path": "/fiction/sdk-watched",
+      "type": "add"
+    }
+  ]
+}

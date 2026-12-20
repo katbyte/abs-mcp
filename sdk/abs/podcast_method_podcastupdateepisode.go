@@ -39,7 +39,7 @@ func (r PodcastUpdateEpisodeResponse) Record() (LibraryItemExpanded, error) {
 }
 
 // PodcastUpdateEpisode calls PATCH /api/podcasts/{id}/episode/{episodeId}.
-func (c Client) PodcastUpdateEpisode(ctx context.Context, id LibraryItemID, episodeId EpisodeID, input PodcastUpdateEpisodeRequest) (result PodcastUpdateEpisodeResponse, err error) {
+func (c Client) PodcastUpdateEpisode(ctx context.Context, id LibraryItemID, episodeId EpisodeID, input EpisodeUpdate) (result PodcastUpdateEpisodeResponse, err error) {
 	result.LibraryItemExpanded = &LibraryItemExpanded{}
 	opts := client.RequestOptions{
 		ContentType: "application/json",
