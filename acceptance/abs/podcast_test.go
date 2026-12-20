@@ -66,11 +66,27 @@ func TestDeleteEpisode(t *testing.T) {
 	if err := errorOf(client.PodcastRemoveEpisode(ctx, show.Id, show.Media.Episodes[0].Id)); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = errorOf(client.LibraryScan(afterwards(t), id)) })
+	t.Cleanup(func() { rescan(t, id, show) })
 
 	if after := whole(ctx, show.Id); len(after.Media.Episodes) != len(show.Media.Episodes)-1 {
 		t.Errorf("episodes = %d, want one fewer than %d", len(after.Media.Episodes), len(show.Media.Episodes))
 	}
+}
+
+// rescan scans a library again and waits until the show holds every episode it did, as a scan answers before it runs and the tests after a
+// delete read the show whole.
+func rescan(t *testing.T, lib abs.LibraryID, show *abs.LibraryItemExpanded) {
+	t.Helper()
+	ctx := afterwards(t)
+
+	_ = errorOf(client.LibraryScan(ctx, lib))
+	for range 60 {
+		if len(whole(ctx, show.Id).Media.Episodes) == len(show.Media.Episodes) {
+			return
+		}
+		time.Sleep(time.Second)
+	}
+	t.Errorf("the rescan did not bring back the deleted episode of %s", show.Title())
 }
 
 // An episode plays as its show with the episode named, which a book's session leaves out.
@@ -159,8 +175,7 @@ func TestEpisodeBatch(t *testing.T) {
 	}
 }
 
-// Deleting episodes in a batch leaves their files unless hard is asked for, so a rescan brings them back; it is waited for, as a scan answers
-// before it runs and the tests after this one read the show whole.
+// Deleting episodes in a batch leaves their files unless hard is asked for, so a rescan brings them back.
 func TestEpisodeBatchDelete(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := podcastLibrary(t)
@@ -171,17 +186,7 @@ func TestEpisodeBatchDelete(t *testing.T) {
 	}
 
 	gone := must(client.PodcastBatchDeleteEpisodes(ctx, abs.PodcastBatchDeleteEpisodesRequest{Episodes: []abs.EpisodeRef{{LibraryItemId: show.Id, EpisodeId: show.Media.Episodes[0].Id}}}))
-	t.Cleanup(func() {
-		later := afterwards(t)
-		_ = errorOf(client.LibraryScan(later, id))
-		for range 60 {
-			if len(whole(later, show.Id).Media.Episodes) == len(show.Media.Episodes) {
-				return
-			}
-			time.Sleep(time.Second)
-		}
-		t.Errorf("the rescan did not bring back the deleted episode of %s", show.Title())
-	})
+	t.Cleanup(func() { rescan(t, id, show) })
 	if !gone.Success || gone.Removed != 1 {
 		t.Errorf("the delete answered %+v, want one episode removed", gone)
 	}
