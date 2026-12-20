@@ -108,11 +108,12 @@ func SplitExt(name string) (stem, ext string) {
 // Problems is what is wrong with the spaces in one text, in ProblemOrder; nothing for a text whose spaces are all in place.
 func Problems(name string, k Text) []string {
 	var out []string
+	// an odd space is out of place where an ordinary one would be, too
+	plain := name
 	if strings.ContainsFunc(name, k.odd) {
 		out = append(out, OddSpace)
+		plain = k.plain(name)
 	}
-	// an odd space is out of place where an ordinary one would be, too
-	plain := k.plain(name)
 	if strings.Contains(plain, "  ") {
 		out = append(out, DoubleSpace)
 	}
@@ -125,7 +126,7 @@ func Problems(name string, k Text) []string {
 			out = append(out, BeforeExtension)
 		}
 	}
-	if k != Foreign && colon.MatchString(plain) {
+	if k != Foreign && (strings.Contains(plain, " :") || strings.Contains(plain, " ꞉")) {
 		out = append(out, BeforeColon)
 	}
 

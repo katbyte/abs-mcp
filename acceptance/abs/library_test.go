@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	pclient "github.com/katbyte/pandorest/client"
 )
 
 // --- the library lifecycle ----------------------------------------------
@@ -72,7 +73,7 @@ func library(t *testing.T) abs.LibraryID {
 	}
 	deadline := time.Now().Add(2 * time.Minute)
 	for time.Now().Before(deadline) {
-		res, err := record(client.LibraryGetLibraryItems(ctx, fiction, abs.LibraryGetLibraryItemsOptions{Limit: new(100), Minified: "1"}))
+		res, err := pclient.Record(client.LibraryGetLibraryItems(ctx, fiction, abs.LibraryGetLibraryItemsOptions{Limit: new(100), Minified: "1"}))
 		if err == nil && res.Total == 7 {
 			seedMetadata(t)
 			return fiction
@@ -108,7 +109,7 @@ func podcastLibrary(t *testing.T) abs.LibraryID {
 	}
 	deadline := time.Now().Add(2 * time.Minute)
 	for time.Now().Before(deadline) {
-		res, err := record(client.LibraryGetLibraryItems(ctx, podcasts, abs.LibraryGetLibraryItemsOptions{Limit: new(100), Minified: "1"}))
+		res, err := pclient.Record(client.LibraryGetLibraryItems(ctx, podcasts, abs.LibraryGetLibraryItemsOptions{Limit: new(100), Minified: "1"}))
 		if err == nil && res.Total == 2 {
 			return podcasts
 		}
@@ -143,7 +144,7 @@ func seedMetadata(t *testing.T) {
 func scanned(t *testing.T, lib abs.LibraryID) string {
 	t.Helper()
 
-	res, err := record(client.LibraryGetLibraryItems(t.Context(), lib, abs.LibraryGetLibraryItemsOptions{Limit: new(100), Minified: "1"}))
+	res, err := pclient.Record(client.LibraryGetLibraryItems(t.Context(), lib, abs.LibraryGetLibraryItemsOptions{Limit: new(100), Minified: "1"}))
 	if err != nil {
 		return "could not list items: " + err.Error()
 	}
@@ -196,7 +197,7 @@ func TestLibraryReorder(t *testing.T) {
 		for i, id := range ids {
 			order = append(order, abs.LibraryReorderRequest{Id: string(id), NewOrder: float64(i + 1)})
 		}
-		got, err := record(client.LibraryReorder(ctx, order))
+		got, err := pclient.Record(client.LibraryReorder(ctx, order))
 		answered := make([]abs.LibraryID, 0, len(got.Libraries))
 		for _, l := range got.Libraries {
 			answered = append(answered, l.Id)

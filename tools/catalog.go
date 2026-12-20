@@ -10,6 +10,7 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -25,7 +26,7 @@ func allAuthors(ctx context.Context, gen *abs.Client, library abs.LibraryID, opt
 	var all []abs.Author
 	for page := 0; ; page++ {
 		opts.Page = new(page)
-		got, err := record(gen.LibraryGetAuthors(ctx, library, opts))
+		got, err := client.Record(gen.LibraryGetAuthors(ctx, library, opts))
 		if err != nil {
 			return nil, err
 		}
@@ -48,7 +49,7 @@ func authorsOf(got abs.LibraryGetAuthorsAnswer) (authors []abs.Author, total int
 
 // getAuthor is one author, with their books.
 func getAuthor(ctx context.Context, gen *abs.Client, id abs.AuthorID) (*abs.Author, error) {
-	a, err := record(gen.AuthorFindOne(ctx, id, abs.AuthorFindOneOptions{Include: "items"}))
+	a, err := client.Record(gen.AuthorFindOne(ctx, id, abs.AuthorFindOneOptions{Include: "items"}))
 	if err != nil {
 		return nil, err
 	}
@@ -190,7 +191,7 @@ func authorsNamed(ctx context.Context, gen *abs.Client, library, nameOrID string
 func allSeries(ctx context.Context, gen *abs.Client, library abs.LibraryID) ([]abs.Series, error) {
 	var all []abs.Series
 	for page := 0; ; page++ {
-		got, err := record(gen.LibraryGetAllSeriesForLibrary(ctx, library, abs.LibraryGetAllSeriesForLibraryOptions{Limit: new(seriesPageSize), Page: new(page), Sort: "name"}))
+		got, err := client.Record(gen.LibraryGetAllSeriesForLibrary(ctx, library, abs.LibraryGetAllSeriesForLibraryOptions{Limit: new(seriesPageSize), Page: new(page), Sort: "name"}))
 		if err != nil {
 			return nil, err
 		}
@@ -203,7 +204,7 @@ func allSeries(ctx context.Context, gen *abs.Client, library abs.LibraryID) ([]a
 
 // getSeries is one series, with the API key user's progress through it.
 func getSeries(ctx context.Context, gen *abs.Client, id abs.SeriesID) (*abs.Series, error) {
-	s, err := record(gen.SeriesFindOne(ctx, id, abs.SeriesFindOneOptions{Include: "progress"}))
+	s, err := client.Record(gen.SeriesFindOne(ctx, id, abs.SeriesFindOneOptions{Include: "progress"}))
 	if err != nil {
 		return nil, err
 	}
@@ -364,10 +365,8 @@ func registerAuthorTools(r *registry) {
 		Offset  int    `json:"offset,omitempty"  jsonschema:"skip this many authors: a previous page's next_offset"`
 	}
 	type listOut struct {
-		Total      int         `json:"total"`
-		Offset     int         `json:"offset"`
-		NextOffset int         `json:"next_offset,omitempty" jsonschema:"pass back as offset for the next page; absent on the last"`
-		Authors    []authorRow `json:"authors"`
+		mcpregistry.PageOut
+		Authors []authorRow `json:"authors"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "author_list",
@@ -381,9 +380,8 @@ func registerAuthorTools(r *registry) {
 		if !ok {
 			return nil, listOut{}, fmt.Errorf("unknown sort %q; choose one of: name, last_first, books, added, updated", in.Sort)
 		}
-		limit, offset := pageArgs(in.Limit, in.Offset, 50)
-		authors, total, err := window(offset, limit, func(page int) ([]abs.Author, int, error) {
-			got, gerr := record(gen.LibraryGetAuthors(ctx, lib.Id, abs.LibraryGetAuthorsOptions{Limit: new(limit), Page: new(page), Sort: sortBy, Desc: descFlag(in.Desc)}))
+		authors, paged, err := mcpregistry.Window(pageAt(in.Limit, in.Offset, 50), func(page, size int) ([]abs.Author, int, error) {
+			got, gerr := client.Record(gen.LibraryGetAuthors(ctx, lib.Id, abs.LibraryGetAuthorsOptions{Limit: new(size), Page: new(page - 1), Sort: sortBy, Desc: descFlag(in.Desc)}))
 			if gerr != nil {
 				return nil, 0, gerr
 			}
@@ -394,7 +392,7 @@ func registerAuthorTools(r *registry) {
 			return nil, listOut{}, err
 		}
 
-		out := listOut{Total: total, Offset: offset, NextOffset: mcpregistry.NextOffset(offset, len(authors), total), Authors: []authorRow{}}
+		out := listOut{PageOut: paged, Authors: []authorRow{}}
 		for i := range authors {
 			out.Authors = append(out.Authors, authorRowOf(&authors[i], false))
 		}
@@ -480,14 +478,14 @@ func registerAuthorTools(r *registry) {
 		// The server answers 400 to removing a photo that is not there, and
 		// clearing what is already blank is not a failure.
 		if clearImage && a.ImagePath != "" {
-			got, derr := record(gen.AuthorDeleteImage(ctx, a.Id))
+			got, derr := client.Record(gen.AuthorDeleteImage(ctx, a.Id))
 			if derr != nil {
 				return nil, editOut{}, derr
 			}
 			updated = cmp.Or(got.Author, updated)
 		}
 		if upd.Name != "" || upd.Description != nil || upd.Asin != nil {
-			got, uerr := record(gen.AuthorUpdate(ctx, a.Id, upd))
+			got, uerr := client.Record(gen.AuthorUpdate(ctx, a.Id, upd))
 			if uerr != nil {
 				return nil, editOut{}, uerr
 			}
@@ -497,7 +495,7 @@ func registerAuthorTools(r *registry) {
 		// rename that merged, that is the author merged into
 		if imageURL != "" {
 			was := updated
-			got, ierr := record(gen.AuthorUploadImage(ctx, was.Id, abs.AuthorUploadImageRequest{Url: imageURL}))
+			got, ierr := client.Record(gen.AuthorUploadImage(ctx, was.Id, abs.AuthorUploadImageRequest{Url: imageURL}))
 			if ierr != nil {
 				if upd.Name != "" || upd.Description != nil || upd.Asin != nil {
 					return nil, editOut{}, fmt.Errorf("%q was changed, but setting the photo failed: %w", was.Name, ierr)
@@ -544,7 +542,7 @@ func registerAuthorTools(r *registry) {
 			q = a.Name
 		}
 		// the server answers null for nobody found, which reads as no name and no asin
-		cand, err := record(gen.SearchFindAuthor(ctx, abs.SearchFindAuthorOptions{Q: q}))
+		cand, err := client.Record(gen.SearchFindAuthor(ctx, abs.SearchFindAuthorOptions{Q: q}))
 		if err != nil {
 			return nil, matchOut{}, err
 		}
@@ -583,7 +581,7 @@ func registerAuthorTools(r *registry) {
 		if err != nil {
 			return nil, applyOut{}, err
 		}
-		got, err := record(gen.AuthorMatch(ctx, a.Id, abs.AuthorMatchRequest{Asin: asin, Region: in.Region}))
+		got, err := client.Record(gen.AuthorMatch(ctx, a.Id, abs.AuthorMatchRequest{Asin: asin, Region: in.Region}))
 		if err != nil {
 			return nil, applyOut{}, err
 		}
@@ -627,10 +625,8 @@ func registerNarratorTools(r *registry) {
 		Offset  int    `json:"offset,omitempty"  jsonschema:"skip this many narrators: a previous page's next_offset"`
 	}
 	type listOut struct {
-		Total      int           `json:"total"`
-		Offset     int           `json:"offset"`
-		NextOffset int           `json:"next_offset,omitempty" jsonschema:"pass back as offset for the next page; absent on the last"`
-		Narrators  []narratorRow `json:"narrators"`
+		mcpregistry.PageOut
+		Narrators []narratorRow `json:"narrators"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "narrator_list",
@@ -640,7 +636,7 @@ func registerNarratorTools(r *registry) {
 		if err != nil {
 			return nil, listOut{}, err
 		}
-		limit, offset := pageArgs(in.Limit, in.Offset, 100)
+		at := pageAt(in.Limit, in.Offset, 100)
 		restricted, err := restrictedKey(ctx, gen)
 		if err != nil {
 			return nil, listOut{}, err
@@ -651,14 +647,14 @@ func registerNarratorTools(r *registry) {
 			if verr != nil {
 				return nil, listOut{}, verr
 			}
-			names, next := pageOf(keysOf(v.Narrators), limit, offset)
-			out := listOut{Total: len(v.Narrators), Offset: offset, NextOffset: next, Narrators: make([]narratorRow, 0, len(names))}
+			names, paged := mcpregistry.Page(keysOf(v.Narrators), at)
+			out := listOut{PageOut: paged, Narrators: make([]narratorRow, 0, len(names))}
 			for _, name := range names {
 				out.Narrators = append(out.Narrators, narratorRow{Name: name, Books: v.Narrators[name]})
 			}
 			return nil, out, nil
 		}
-		got, err := record(gen.LibraryGetNarrators(ctx, lib.Id))
+		got, err := client.Record(gen.LibraryGetNarrators(ctx, lib.Id))
 		if err != nil {
 			return nil, listOut{}, err
 		}
@@ -667,8 +663,8 @@ func registerNarratorTools(r *registry) {
 		// by name, as an account kept from some books is answered, so a page
 		// is the same page however the server happened to list them
 		slices.SortStableFunc(ns, func(a, b abs.LibraryGetNarratorsAnswerNarrators) int { return strings.Compare(a.Name, b.Name) })
-		page, next := pageOf(ns, limit, offset)
-		out := listOut{Total: len(ns), Offset: offset, NextOffset: next, Narrators: make([]narratorRow, 0, len(page))}
+		page, paged := mcpregistry.Page(ns, at)
+		out := listOut{PageOut: paged, Narrators: make([]narratorRow, 0, len(page))}
 		for i := range page {
 			out.Narrators = append(out.Narrators, narratorRow{Name: page[i].Name, Books: page[i].NumBooks})
 		}
@@ -817,7 +813,8 @@ func registerSeriesTools(r *registry) {
 		if !ok {
 			return nil, listOut{}, fmt.Errorf("unknown sort %q; choose one of: name, books, duration, added, last_book_added, last_book_updated, random", in.Sort)
 		}
-		limit, offset := pageArgs(in.Limit, in.Offset, 50)
+		at := pageAt(in.Limit, in.Offset, 50)
+		limit, offset := at.Args()
 
 		out := listOut{Offset: offset, Series: []seriesRow{}}
 		for i := range libs {
@@ -825,15 +822,15 @@ func registerSeriesTools(r *registry) {
 			if lib.IsPodcast() {
 				continue
 			}
-			series, total, err := window(offset, limit, func(page int) ([]abs.Series, int, error) {
-				got, err := record(gen.LibraryGetAllSeriesForLibrary(ctx, lib.Id, abs.LibraryGetAllSeriesForLibraryOptions{Limit: new(limit), Page: new(page), Sort: sortBy, Desc: descFlag(in.Desc)}))
+			series, paged, err := mcpregistry.Window(at, func(page, size int) ([]abs.Series, int, error) {
+				got, err := client.Record(gen.LibraryGetAllSeriesForLibrary(ctx, lib.Id, abs.LibraryGetAllSeriesForLibraryOptions{Limit: new(size), Page: new(page - 1), Sort: sortBy, Desc: descFlag(in.Desc)}))
 				return got.Results, got.Total, err
 			})
 			if err != nil {
 				return nil, listOut{}, err
 			}
-			out.Total += total
-			if mcpregistry.NextOffset(offset, len(series), total) > 0 {
+			out.Total += paged.Total
+			if paged.NextOffset > 0 {
 				out.NextOffset = offset + limit
 			}
 			for j := range series {
@@ -968,7 +965,7 @@ func registerSeriesTools(r *registry) {
 				}
 			}
 		}
-		updated, err := record(gen.SeriesUpdate(ctx, s.Id, upd))
+		updated, err := client.Record(gen.SeriesUpdate(ctx, s.Id, upd))
 		if err != nil {
 			return nil, editOut{}, err
 		}
@@ -1033,7 +1030,7 @@ func registerSeriesTools(r *registry) {
 		// books is what a reverse proxy times out on. A batch that fails
 		// leaves the ones before it moved, and the error says how many.
 		for chunk := range slices.Chunk(updates, sweepBatchSize) {
-			got, berr := record(gen.LibraryItemBatchUpdate(ctx, chunk))
+			got, berr := client.Record(gen.LibraryItemBatchUpdate(ctx, chunk))
 			n := got.Updates
 			if berr != nil {
 				return nil, mergeOut{}, fmt.Errorf("%d of the %d books of %q were moved into %q before this, and stay there; the rest were not: %w", out.Moved, len(books), from.Name, into.Name, berr)

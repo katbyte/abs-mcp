@@ -14,6 +14,7 @@ import (
 	"github.com/katbyte/go-kt/httpc"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -63,43 +64,13 @@ func allGroups() []string {
 	return slices.Concat(namedGroups, []string{"progress", "ebooks", "tracks", "missing"}, bareGroups)
 }
 
-// maxLimit caps a page: a limit of a million was one call reading a whole
-// library into one answer.
-const maxLimit = 1000
-
 // previewCap is how many titles a preview of a change lists.
 const previewCap = 50
 
-// pageArgs settles a limit and offset the way every paged listing takes them:
-// the default when no limit is given, never more than maxLimit, never before
-// the start.
-func pageArgs(asked, from, def int) (limit, offset int) {
-	return min(mcpregistry.LimitOr(asked, def), maxLimit), max(from, 0)
-}
-
-// window reads limit rows from offset out of a listing the server pages by
-// page number. An offset that is not a whole number of pages falls inside one,
-// so the page it falls in and the next are read and cut to the rows asked for:
-// dividing it by the limit would round it down and answer rows before it.
-func window[T any](offset, limit int, fetch func(page int) ([]T, int, error)) (rows []T, total int, err error) {
-	page := offset / limit
-	if rows, total, err = fetch(page); err != nil {
-		return nil, 0, err
-	}
-	skip := offset - page*limit
-	if skip == 0 {
-		return rows, total, nil
-	}
-	if (page+1)*limit < total {
-		more, _, ferr := fetch(page + 1)
-		if ferr != nil {
-			return nil, 0, ferr
-		}
-		rows = append(rows, more...)
-	}
-	rows = rows[min(skip, len(rows)):]
-
-	return rows[:min(limit, len(rows))], total, nil
+// pageAt is a list's limit and offset as every list is paged, def rows when the call names no limit: go-kt's page is 100 rows, and most lists
+// here hold fewer.
+func pageAt(limit, offset, def int) mcpregistry.PageIn {
+	return mcpregistry.PageIn{Limit: mcpregistry.LimitOr(limit, def), Offset: offset}
 }
 
 // filterLists are the lists library_filters answers with.
@@ -116,14 +87,6 @@ type nameRef struct {
 type pageIn struct {
 	Limit  int `json:"limit,omitempty"  jsonschema:"page size, default 50, at most 1000"`
 	Offset int `json:"offset,omitempty" jsonschema:"skip this many rows: a previous page's next_offset"`
-}
-
-// pageOf is one page of a list held whole: at most limit rows from offset,
-// and where the next page starts, 0 when this was the last.
-func pageOf[T any](all []T, limit, offset int) (page []T, next int) {
-	offset = min(offset, len(all))
-	page = all[offset:min(offset+limit, len(all))]
-	return page, mcpregistry.NextOffset(offset, len(page), len(all))
 }
 
 func registerLibraryTools(r *registry) {
@@ -248,7 +211,7 @@ func registerLibraryTools(r *registry) {
 			}
 			return nil, out, nil
 		}
-		withData, err := record(gen.LibraryFindOne(ctx, lib.Id, abs.LibraryFindOneOptions{Include: "filterdata"}))
+		withData, err := client.Record(gen.LibraryFindOne(ctx, lib.Id, abs.LibraryFindOneOptions{Include: "filterdata"}))
 		if err != nil {
 			return nil, getOut{}, err
 		}
@@ -266,7 +229,7 @@ func registerLibraryTools(r *registry) {
 		}
 		settings(&out)
 
-		st, err := record(gen.LibraryStats(ctx, lib.Id))
+		st, err := client.Record(gen.LibraryStats(ctx, lib.Id))
 		if err != nil {
 			return nil, getOut{}, fmt.Errorf("reading the library's stats: %w", err)
 		}
@@ -327,7 +290,7 @@ func registerLibraryTools(r *registry) {
 
 		out := searchOut{Items: []itemSummary{}}
 		for i := range libs {
-			res, err := record(gen.LibrarySearch(ctx, libs[i].Id, abs.LibrarySearchOptions{Q: in.Query, Limit: new(min(mcpregistry.LimitOr(in.Limit, 10), maxLimit))}))
+			res, err := client.Record(gen.LibrarySearch(ctx, libs[i].Id, abs.LibrarySearchOptions{Q: in.Query, Limit: new(min(mcpregistry.LimitOr(in.Limit, 10), mcpregistry.MaxLimit))}))
 			if err != nil {
 				return nil, searchOut{}, err
 			}
@@ -415,10 +378,8 @@ func registerLibraryTools(r *registry) {
 		Offset  int    `json:"offset,omitempty"  jsonschema:"skip this many items: a previous page's next_offset"`
 	}
 	type itemsOut struct {
-		Total      int           `json:"total"                 jsonschema:"total matches across all pages"`
-		Offset     int           `json:"offset"`
-		NextOffset int           `json:"next_offset,omitempty" jsonschema:"pass back as offset for the next page; absent on the last"`
-		Items      []itemSummary `json:"items"`
+		mcpregistry.PageOut
+		Items []itemSummary `json:"items"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "library_items",
@@ -438,9 +399,8 @@ func registerLibraryTools(r *registry) {
 			return nil, itemsOut{}, err
 		}
 
-		limit, offset := pageArgs(in.Limit, in.Offset, defaultLimit)
-		items, total, err := window(offset, limit, func(page int) ([]abs.LibraryItemMinified, int, error) {
-			res, ierr := record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(limit), Page: new(page), Sort: sort, Desc: descFlag(in.Desc), Filter: filter, Minified: "1"}))
+		items, paged, err := mcpregistry.Window(pageAt(in.Limit, in.Offset, defaultLimit), func(page, size int) ([]abs.LibraryItemMinified, int, error) {
+			res, ierr := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(size), Page: new(page - 1), Sort: sort, Desc: descFlag(in.Desc), Filter: filter, Minified: "1"}))
 			if ierr != nil {
 				return nil, 0, ierr
 			}
@@ -462,7 +422,7 @@ func registerLibraryTools(r *registry) {
 			}
 		}
 
-		return nil, itemsOut{Total: total, Offset: offset, NextOffset: mcpregistry.NextOffset(offset, len(items), total), Items: summaries}, nil
+		return nil, itemsOut{PageOut: paged, Items: summaries}, nil
 	})
 
 	type recentIn struct {
@@ -480,11 +440,11 @@ func registerLibraryTools(r *registry) {
 		if err != nil {
 			return nil, recentOut{}, err
 		}
-		limit := min(mcpregistry.LimitOr(in.Limit, defaultLimit), maxLimit)
+		limit := min(mcpregistry.LimitOr(in.Limit, defaultLimit), mcpregistry.MaxLimit)
 
 		var all []abs.LibraryItemMinified
 		for i := range libs {
-			res, err := record(gen.LibraryGetLibraryItems(ctx, libs[i].Id, abs.LibraryGetLibraryItemsOptions{Limit: new(limit), Page: new(0), Sort: "addedAt", Desc: "1", Minified: "1"}))
+			res, err := client.Record(gen.LibraryGetLibraryItems(ctx, libs[i].Id, abs.LibraryGetLibraryItemsOptions{Limit: new(limit), Page: new(0), Sort: "addedAt", Desc: "1", Minified: "1"}))
 			if err != nil {
 				return nil, recentOut{}, err
 			}
@@ -529,11 +489,11 @@ func registerLibraryTools(r *registry) {
 				return nil, filtersOut{}, fmt.Errorf("unknown list %q; choose from: %s", f, strings.Join(filterLists, ", "))
 			}
 		}
-		limit, offset := pageArgs(in.Limit, in.Offset, 100)
+		at := pageAt(in.Limit, in.Offset, 100)
 		// paged cuts every list to the page asked for, drops the lists not
 		// asked for, and says how long each one is in full
 		paged := func(out filtersOut) filtersOut {
-			out.Totals, out.Offset = map[string]int{}, offset
+			out.Totals, out.Offset = map[string]int{}, max(at.Offset, 0)
 			wanted := func(name string) bool { return len(in.Fields) == 0 || slices.Contains(in.Fields, name) }
 			names := func(name string, list *[]string) {
 				if !wanted(name) {
@@ -541,8 +501,8 @@ func registerLibraryTools(r *registry) {
 					return
 				}
 				out.Totals[name] = len(*list)
-				page, next := pageOf(*list, limit, offset)
-				*list, out.NextOffset = append([]string{}, page...), max(out.NextOffset, next)
+				page, paged := mcpregistry.Page(*list, at)
+				*list, out.NextOffset = append([]string{}, page...), max(out.NextOffset, paged.NextOffset)
 			}
 			refs := func(name string, list *[]nameRef) {
 				if !wanted(name) {
@@ -550,8 +510,8 @@ func registerLibraryTools(r *registry) {
 					return
 				}
 				out.Totals[name] = len(*list)
-				page, next := pageOf(*list, limit, offset)
-				*list, out.NextOffset = append([]nameRef{}, page...), max(out.NextOffset, next)
+				page, paged := mcpregistry.Page(*list, at)
+				*list, out.NextOffset = append([]nameRef{}, page...), max(out.NextOffset, paged.NextOffset)
 			}
 			names("genres", &out.Genres)
 			names("tags", &out.Tags)
@@ -591,7 +551,7 @@ func registerLibraryTools(r *registry) {
 			}
 			return nil, paged(out), nil
 		}
-		fd, err := record(gen.LibraryGetLibraryFilterData(ctx, lib.Id))
+		fd, err := client.Record(gen.LibraryGetLibraryFilterData(ctx, lib.Id))
 		if err != nil {
 			return nil, filtersOut{}, err
 		}
@@ -705,7 +665,7 @@ func registerLibraryTools(r *registry) {
 			}
 		}
 
-		lib, err := record(gen.LibraryCreate(ctx, abs.LibraryCreateRequest{
+		lib, err := client.Record(gen.LibraryCreate(ctx, abs.LibraryCreateRequest{
 			Name: name, Folders: folders, MediaType: mediaType, Provider: provider, Icon: in.Icon,
 		}))
 		if err != nil {
@@ -757,7 +717,7 @@ func registerLibraryTools(r *registry) {
 			}
 		}
 
-		updated, err := record(gen.LibraryUpdate(ctx, lib.Id, upd))
+		updated, err := client.Record(gen.LibraryUpdate(ctx, lib.Id, upd))
 		if err != nil {
 			return nil, libEditOut{}, err
 		}
@@ -809,7 +769,7 @@ func registerLibraryTools(r *registry) {
 		if err != nil {
 			return nil, removeIssuesOut{}, err
 		}
-		before, err := record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(previewCap), Page: new(0), Sort: "media.metadata.title", Filter: "issues", Minified: "1"}))
+		before, err := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(previewCap), Page: new(0), Sort: "media.metadata.title", Filter: "issues", Minified: "1"}))
 		if err != nil {
 			return nil, removeIssuesOut{}, err
 		}
@@ -825,7 +785,7 @@ func registerLibraryTools(r *registry) {
 			return nil, removeIssuesOut{}, err
 		}
 		// the count is read back rather than assumed from before
-		after, err := record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(1), Page: new(0), Filter: "issues", Minified: "1"}))
+		after, err := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(1), Page: new(0), Filter: "issues", Minified: "1"}))
 		if err != nil {
 			return nil, removeIssuesOut{}, fmt.Errorf("the records were deleted, but reading the library back failed: %w", err)
 		}
@@ -845,7 +805,7 @@ func checkProvider(ctx context.Context, gen *abs.Client, provider, mediaType str
 	if provider == "" {
 		return "", nil
 	}
-	got, err := record(gen.SearchGetAllProviders(ctx))
+	got, err := client.Record(gen.SearchGetAllProviders(ctx))
 	if err != nil {
 		return "", err
 	}

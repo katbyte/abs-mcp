@@ -22,6 +22,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/abs-mcp/tools"
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/pandorest/client"
 )
 
 // accessTitles lists the titles of an item listing's rows.
@@ -376,17 +377,17 @@ func accessUUID(t *testing.T) string {
 }
 
 // accessListen plays a book as an app does: open a session, sync, close.
-func accessListen(t *testing.T, client *abs.Client, itemID string) string {
+func accessListen(t *testing.T, player *abs.Client, itemID string) string {
 	t.Helper()
 
-	s, err := record(client.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(itemID), abs.LibraryItemStartPlaybackSessionRequest{MediaPlayer: "zzyzx-player", SupportedMimeTypes: []string{"audio/mpeg"}, ForceDirectPlay: new(true)}))
+	s, err := client.Record(player.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(itemID), abs.LibraryItemStartPlaybackSessionRequest{MediaPlayer: "zzyzx-player", SupportedMimeTypes: []string{"audio/mpeg"}, ForceDirectPlay: new(true)}))
 	if err != nil {
 		t.Fatalf("opening a session: %v", err)
 	}
-	if _, err := client.SessionSync(ctx, s.Id, abs.SessionSyncRequest{CurrentTime: 0.2, TimeListened: 0.2}); err != nil {
+	if _, err := player.SessionSync(ctx, s.Id, abs.SessionSyncRequest{CurrentTime: 0.2, TimeListened: 0.2}); err != nil {
 		t.Fatalf("syncing: %v", err)
 	}
-	if _, err := client.SessionClose(ctx, s.Id, abs.SessionCloseRequest{CurrentTime: 0.3, TimeListened: 0.1}); err != nil {
+	if _, err := player.SessionClose(ctx, s.Id, abs.SessionCloseRequest{CurrentTime: 0.3, TimeListened: 0.1}); err != nil {
 		t.Fatalf("closing: %v", err)
 	}
 
@@ -433,7 +434,7 @@ func TestJourneyAListenersOwnListeningReadBack(t *testing.T) {
 	}
 
 	listener := newUser(t, "zzyzx-own-listening", abs.UserCreateRequest{})
-	client, err := connect(listener.Token)
+	player, err := connect(listener.Token)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -445,14 +446,14 @@ func TestJourneyAListenersOwnListeningReadBack(t *testing.T) {
 		return out
 	}
 
-	recent := accessListen(t, client, firstID)
+	recent := accessListen(t, player, firstID)
 	for range 3 {
-		accessListen(t, client, otherID)
+		accessListen(t, player, otherID)
 	}
 	// recorded offline long ago, uploaded now
 	old := time.Now().Add(-100 * 24 * time.Hour)
 	offline := accessUUID(t)
-	if _, err := client.SessionSyncLocal(ctx, abs.SessionSyncLocalRequest{
+	if _, err := player.SessionSyncLocal(ctx, abs.SessionSyncLocalRequest{
 		Id: offline, LibraryId: libraryID(t, "Fiction"), LibraryItemId: firstID, MediaType: "book",
 		DisplayTitle: first, DisplayAuthor: "James S. A. Corey", Duration: 1, PlayMethod: 3, MediaPlayer: "zzyzx-offline",
 		TimeListening: 0.4, StartTime: 0, CurrentTime: 0.4,

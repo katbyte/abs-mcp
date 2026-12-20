@@ -12,6 +12,7 @@ import (
 
 	"github.com/katbyte/go-kt/lock"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/pointer"
@@ -499,7 +500,7 @@ func registerItemTools(r *registry) {
 			return fmt.Errorf("%s changed, but %s failed: %w", strings.Join(done, " and "), what, err)
 		}
 		if metadata {
-			got, err := record(gen.LibraryItemUpdateMedia(ctx, it.Id, one))
+			got, err := client.Record(gen.LibraryItemUpdateMedia(ctx, it.Id, one))
 			if err != nil {
 				return nil, editOut{}, err
 			}
@@ -507,7 +508,7 @@ func registerItemTools(r *registry) {
 			done = append(done, "the metadata")
 		}
 		if order != nil {
-			got, err := record(gen.LibraryItemUpdateTracks(ctx, it.Id, abs.LibraryItemUpdateTracksRequest{OrderedFileData: order}))
+			got, err := client.Record(gen.LibraryItemUpdateTracks(ctx, it.Id, abs.LibraryItemUpdateTracksRequest{OrderedFileData: order}))
 			if err != nil {
 				return nil, editOut{}, failed("reordering the tracks", err)
 			}
@@ -825,7 +826,7 @@ func registerItemTools(r *registry) {
 		if err != nil {
 			return nil, rescanOut{}, err
 		}
-		res, err := record(gen.LibraryItemScan(ctx, it.Id))
+		res, err := client.Record(gen.LibraryItemScan(ctx, it.Id))
 		if err != nil {
 			return nil, rescanOut{}, err
 		}
@@ -869,7 +870,7 @@ func registerItemTools(r *registry) {
 		}
 		out := coverSearchOut{Item: it.Title(), Covers: []string{}}
 		for _, out.Provider = range providers {
-			got, err := record(gen.SearchFindCovers(ctx, abs.SearchFindCoversOptions{Provider: out.Provider, Title: title, Author: author, Podcast: podcast}))
+			got, err := client.Record(gen.SearchFindCovers(ctx, abs.SearchFindCoversOptions{Provider: out.Provider, Title: title, Author: author, Podcast: podcast}))
 			if err != nil {
 				return nil, coverSearchOut{}, err
 			}
@@ -1049,7 +1050,7 @@ func registerItemTools(r *registry) {
 			}
 		}
 
-		set, err := record(gen.LibraryItemUpdateMediaChapters(ctx, it.Id, abs.LibraryItemUpdateMediaChaptersRequest{Chapters: chapters}))
+		set, err := client.Record(gen.LibraryItemUpdateMediaChapters(ctx, it.Id, abs.LibraryItemUpdateMediaChaptersRequest{Chapters: chapters}))
 		if err != nil {
 			return nil, chaptersSetOut{}, err
 		}
@@ -1145,7 +1146,7 @@ func registerItemTools(r *registry) {
 		merged := playOrder(it.Media.AudioFiles)
 		settle := time.Now().Add(mergeSettle)
 		for {
-			scan, err := record(gen.LibraryItemScan(ctx, it.Id))
+			scan, err := client.Record(gen.LibraryItemScan(ctx, it.Id))
 			if err != nil {
 				return embedOut{}, fmt.Errorf("the merge ended, but the rescan that reads the book back failed: %w", err)
 			}
@@ -1224,7 +1225,7 @@ func registerItemTools(r *registry) {
 			case <-time.After(embedPoll):
 			}
 		}
-		scan, err := record(gen.LibraryItemScan(ctx, it.Id))
+		scan, err := client.Record(gen.LibraryItemScan(ctx, it.Id))
 		if err != nil {
 			return nil, embedOut{}, fmt.Errorf("embedded, but the rescan that reads the tags back failed: %w", err)
 		}
@@ -1264,7 +1265,7 @@ func registerItemTools(r *registry) {
 		if err != nil {
 			return deleteOut{}, err
 		}
-		me, err := record(gen.MeGetCurrentUser(ctx))
+		me, err := client.Record(gen.MeGetCurrentUser(ctx))
 		if err != nil {
 			return deleteOut{}, err
 		}
@@ -1299,7 +1300,7 @@ func registerItemTools(r *registry) {
 			out.Note = joinWarnings(out.Note, "not checked on disk: the check needs the upload permission, which "+me.Username+" lacks")
 			return out, nil
 		}
-		lib, err := record(gen.LibraryFindOne(ctx, it.LibraryId))
+		lib, err := client.Record(gen.LibraryFindOne(ctx, it.LibraryId))
 		if err != nil {
 			return deleteOut{}, fmt.Errorf("%s was taken out of the book, but reading its library to look at the disk failed: %w", label, err)
 		}
@@ -1332,7 +1333,7 @@ func registerItemTools(r *registry) {
 		// the account's bookmarks are one list, which user_bookmark_edit
 		// reads and saves whole: held from reading them to the delete
 		defer r.locks.By(append(itemLocks(it.Id), lock.String(bookmarksLock))...)()
-		me, err := record(gen.MeGetCurrentUser(ctx))
+		me, err := client.Record(gen.MeGetCurrentUser(ctx))
 		if err != nil {
 			return nil, deleteOut{}, err
 		}
@@ -1408,7 +1409,7 @@ func (p providerConfig) itemProviders(ctx context.Context, gen *abs.Client, it *
 	if len(p.providers) > 0 {
 		return p.providerOrder(it.Media.Tags, slices.Clone(p.providers)), nil
 	}
-	lib, err := record(gen.LibraryFindOne(ctx, it.LibraryId))
+	lib, err := client.Record(gen.LibraryFindOne(ctx, it.LibraryId))
 	if err != nil {
 		return nil, fmt.Errorf("reading the library's provider, as none was named: %w", err)
 	}
@@ -1529,14 +1530,14 @@ func updateMany(ctx context.Context, gen *abs.Client, updates []abs.LibraryItemB
 		return &sendError{from: sent + 1, to: sent + n, of: len(updates), updated: updated, err: err}
 	}
 	for chunk := range slices.Chunk(books, sweepBatchSize) {
-		got, err := record(gen.LibraryItemBatchUpdate(ctx, chunk))
+		got, err := client.Record(gen.LibraryItemBatchUpdate(ctx, chunk))
 		if err != nil {
 			return updated, failed(len(chunk), err)
 		}
 		updated, sent = updated+got.Updates, sent+len(chunk)
 	}
 	for _, u := range podcasts {
-		got, err := record(gen.LibraryItemUpdateMedia(ctx, abs.LibraryItemID(u.Id), pointer.From(u.MediaPayload)))
+		got, err := client.Record(gen.LibraryItemUpdateMedia(ctx, abs.LibraryItemID(u.Id), pointer.From(u.MediaPayload)))
 		if err != nil {
 			return updated, failed(1, err)
 		}

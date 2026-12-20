@@ -34,3 +34,35 @@ type LibraryItemExpandedMediaMetadata struct {
 	TitleIgnorePrefix string          `json:"titleIgnorePrefix,omitempty"`
 	Type              string          `json:"type,omitempty"`
 }
+
+// ToLibraryItemMinifiedMediaMetadata is the record as a LibraryItemMinifiedMediaMetadata: every field they share, records in them copied too.
+// Left out, being of another type: Series.
+func (m LibraryItemExpandedMediaMetadata) ToLibraryItemMinifiedMediaMetadata() LibraryItemMinifiedMediaMetadata {
+	return LibraryItemMinifiedMediaMetadata{
+		Abridged:          m.Abridged,
+		Asin:              m.Asin,
+		Author:            m.Author,
+		AuthorName:        m.AuthorName,
+		AuthorNameLF:      m.AuthorNameLF,
+		Description:       m.Description,
+		Explicit:          m.Explicit,
+		FeedUrl:           m.FeedUrl,
+		Genres:            m.Genres,
+		ImageUrl:          m.ImageUrl,
+		Isbn:              m.Isbn,
+		ItunesArtistId:    m.ItunesArtistId,
+		ItunesId:          m.ItunesId,
+		ItunesPageUrl:     m.ItunesPageUrl,
+		Language:          m.Language,
+		NarratorName:      m.NarratorName,
+		PublishedDate:     m.PublishedDate,
+		PublishedYear:     m.PublishedYear,
+		Publisher:         m.Publisher,
+		ReleaseDate:       m.ReleaseDate,
+		SeriesName:        m.SeriesName,
+		Subtitle:          m.Subtitle,
+		Title:             m.Title,
+		TitleIgnorePrefix: m.TitleIgnorePrefix,
+		Type:              m.Type,
+	}
+}

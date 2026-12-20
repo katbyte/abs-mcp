@@ -26,10 +26,10 @@ func TestErrorMessages(t *testing.T) {
 		{"JSON with neither", `{"code":3}`, nil},
 		{"JSON that does not read", `{"error":`, nil},
 		{"a web page", "<!doctype html><title>Login</title>", nil},
-		{"text too long to be a message", strings.Repeat("a", maxMessage+1), nil},
+		{"text too long to be a message", strings.Repeat("a", 501), nil},
 		{"nothing", "  ", nil},
 	} {
-		if got := errorMessages([]byte(tt.body)); !slices.Equal(got, tt.want) {
+		if got := service.Messages([]byte(tt.body)); !slices.Equal(got, tt.want) {
 			t.Errorf("%s: %q, want %q", tt.name, got, tt.want)
 		}
 	}

@@ -186,6 +186,9 @@ func (r *registry) queued() *mcpregistry.Registry {
 			Essential: EssentialTools,
 			Hints:     toolHints,
 			LogError:  r.errorLog,
+			// most tools are never called in a session, and a built schema is most of what an idle server holds; the server is made with
+			// server.FixedTools, and TestEveryToolsSchemasBuild builds them all
+			SchemasOnFirstCall: true,
 		})
 	}
 

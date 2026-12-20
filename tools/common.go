@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	"github.com/katbyte/pandorest/client"
 )
 
 const (
@@ -92,16 +93,6 @@ func looksLikeID(s string) bool {
 	return uuidRe.MatchString(s) || strings.HasPrefix(s, "li_")
 }
 
-// record is what a call to the server answered, or the call's error: record(gen.LibraryFindAll(ctx)).
-func record[T any, R interface{ Record() (T, error) }](res R, err error) (T, error) {
-	if err != nil {
-		var none T
-		return none, err
-	}
-
-	return res.Record()
-}
-
 // descFlag is a listing's desc query: 1 for the order reversed, nothing for the server's own.
 func descFlag(desc bool) string {
 	if desc {
@@ -113,7 +104,7 @@ func descFlag(desc bool) string {
 
 // libraries are the libraries the API key can see.
 func libraries(ctx context.Context, gen *abs.Client) ([]abs.Library, error) {
-	all, err := record(gen.LibraryFindAll(ctx))
+	all, err := client.Record(gen.LibraryFindAll(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -234,7 +225,7 @@ func findItem(ctx context.Context, gen *abs.Client, library, idOrTitle string, w
 	// however alone it is
 	var exact, partial, other []abs.LibraryItemExpanded
 	for i := range libs {
-		found, err := record(gen.LibrarySearch(ctx, libs[i].Id, abs.LibrarySearchOptions{Q: idOrTitle, Limit: new(10)}))
+		found, err := client.Record(gen.LibrarySearch(ctx, libs[i].Id, abs.LibrarySearchOptions{Q: idOrTitle, Limit: new(10)}))
 		if err != nil {
 			return nil, err
 		}
@@ -295,7 +286,7 @@ func itemNames(items []abs.LibraryItemExpanded) string {
 
 // getItem is one item whole, with the API key user's progress in it.
 func getItem(ctx context.Context, gen *abs.Client, id abs.LibraryItemID) (*abs.LibraryItemExpanded, error) {
-	it, err := record(gen.LibraryItemFindOne(ctx, id, abs.LibraryItemFindOneOptions{Expanded: "1", Include: "progress"}))
+	it, err := client.Record(gen.LibraryItemFindOne(ctx, id, abs.LibraryItemFindOneOptions{Expanded: "1", Include: "progress"}))
 	if err != nil {
 		return nil, err
 	}
@@ -306,7 +297,7 @@ func getItem(ctx context.Context, gen *abs.Client, id abs.LibraryItemID) (*abs.L
 
 // itemsBatch is several items whole, in one request.
 func itemsBatch(ctx context.Context, gen *abs.Client, ids []abs.LibraryItemID) ([]abs.LibraryItemExpanded, error) {
-	got, err := record(gen.LibraryItemBatchGet(ctx, abs.LibraryItemBatchGetRequest{LibraryItemIds: ids}))
+	got, err := client.Record(gen.LibraryItemBatchGet(ctx, abs.LibraryItemBatchGetRequest{LibraryItemIds: ids}))
 	if err != nil {
 		return nil, err
 	}

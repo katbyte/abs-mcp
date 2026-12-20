@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	"github.com/katbyte/pandorest/client"
 )
 
 // A match is fill-only or override, and neither is what a collector wants
@@ -263,7 +264,7 @@ func smartApply(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpande
 		return decisions, nil, err
 	}
 	if upd, changed := smartUpdate(decisions, hit); changed {
-		written, err := record(gen.LibraryItemUpdateMedia(ctx, it.Id, upd))
+		written, err := client.Record(gen.LibraryItemUpdateMedia(ctx, it.Id, upd))
 		if err != nil {
 			return decisions, res, fmt.Errorf("matched, but writing the decided fields failed: %w", err)
 		}
@@ -283,7 +284,7 @@ func matchItem(ctx context.Context, gen *abs.Client, id abs.LibraryItemID, req a
 	if req.OverrideDetails == nil {
 		req.OverrideDetails = new(false)
 	}
-	got, err := record(gen.LibraryItemMatch(ctx, id, req))
+	got, err := client.Record(gen.LibraryItemMatch(ctx, id, req))
 	if err != nil {
 		return nil, err
 	}

@@ -30,6 +30,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/abs-mcp/tools"
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/pandorest/client"
 )
 
 // diskShelf is a library a journey owns, over a folder of its own under
@@ -1026,11 +1027,11 @@ func TestJourneyASeriesRenamedOnDiskIsPutBackTogether(t *testing.T) {
 	listener.call(t, "playlist_create", map[string]any{"library": s.name, "name": "Zzyzx Listener Queue", "entries": []any{
 		map[string]any{"item": ids[second]}, map[string]any{"item": ids[stays]},
 	}})
-	finished, err := record(admin.MeGetMediaProgress2(ctx, abs.LibraryItemID(ids[first])))
+	finished, err := client.Record(admin.MeGetMediaProgress2(ctx, abs.LibraryItemID(ids[first])))
 	if err != nil || !finished.IsFinished || finished.FinishedAt.IsZero() {
 		t.Fatalf("the admin's progress on the first book before the move = %+v, %v", finished, err)
 	}
-	keysBefore, err := record(admin.ApiKeyGetAll(ctx))
+	keysBefore, err := client.Record(admin.ApiKeyGetAll(ctx))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1221,7 +1222,7 @@ func TestJourneyASeriesRenamedOnDiskIsPutBackTogether(t *testing.T) {
 			t.Errorf("the first book's cover is %d bytes (%v), want the %d the old record was given", len(kept), err, len(picture))
 		}
 
-		carried, err := record(admin.MeGetMediaProgress2(ctx, abs.LibraryItemID(fresh[first])))
+		carried, err := client.Record(admin.MeGetMediaProgress2(ctx, abs.LibraryItemID(fresh[first])))
 		if err != nil || !carried.IsFinished || !carried.FinishedAt.Equal(finished.FinishedAt.Time) || carried.CurrentTime != finished.CurrentTime {
 			t.Errorf("the admin's progress on the first book = %+v, %v; want finished when it was (%v) and where it was (%v)", carried, err, finished.FinishedAt, finished.CurrentTime)
 		}
@@ -1257,7 +1258,7 @@ func TestJourneyASeriesRenamedOnDiskIsPutBackTogether(t *testing.T) {
 			t.Errorf("the series holds %v, want the three voyages in order, %v", books, shelf)
 		}
 
-		keysAfter, err := record(admin.ApiKeyGetAll(ctx))
+		keysAfter, err := client.Record(admin.ApiKeyGetAll(ctx))
 		if err != nil || len(keysAfter.ApiKeys) != len(keysBefore.ApiKeys) {
 			t.Errorf("%d keys before the merges and %d after (%v): one made to act as the listener was left", len(keysBefore.ApiKeys), len(keysAfter.ApiKeys), err)
 		}

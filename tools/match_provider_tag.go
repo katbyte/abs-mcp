@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/pointer"
@@ -80,7 +81,7 @@ func (p providerConfig) checkProviders(ctx context.Context, gen *abs.Client, nam
 	if len(names) == 0 {
 		return nil
 	}
-	got, err := record(gen.SearchGetAllProviders(ctx))
+	got, err := client.Record(gen.SearchGetAllProviders(ctx))
 	if err != nil {
 		return fmt.Errorf("reading the server's providers to check %s against: %w", strings.Join(names, ", "), err)
 	}

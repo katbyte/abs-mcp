@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	pclient "github.com/katbyte/pandorest/client"
 )
 
 // The episode endpoints have no book equivalent: a podcast is one item whose
@@ -82,7 +83,7 @@ func TestPlayEpisode(t *testing.T) {
 	}
 	episode := show.Media.Episodes[0]
 
-	session, err := record(client.LibraryItemStartEpisodePlaybackSession(ctx, show.Id, episode.Id, abs.LibraryItemStartEpisodePlaybackSessionRequest{ForceDirectPlay: true, MediaPlayer: "sdk"}))
+	session, err := pclient.Record(client.LibraryItemStartEpisodePlaybackSession(ctx, show.Id, episode.Id, abs.LibraryItemStartEpisodePlaybackSessionRequest{ForceDirectPlay: true, MediaPlayer: "sdk"}))
 	if err != nil {
 		t.Fatalf("playing the episode: %v", err)
 	}

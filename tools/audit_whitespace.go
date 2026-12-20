@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/go-kt/whitespace"
+	"github.com/katbyte/pandorest/client"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/pointer"
@@ -397,7 +398,7 @@ func (w *whitespaceSweep) names(ctx context.Context, gen *abs.Client, libraryID 
 			w.check(whitespaceRow{Where: "series", Value: ref.Name, Record: string(ref.Id), Fix: whitespaceFixes["series"]}, ref.Name, "series|"+string(ref.Id))
 		}
 	}
-	got, err := record(gen.LibraryGetNarrators(ctx, libraryID))
+	got, err := client.Record(gen.LibraryGetNarrators(ctx, libraryID))
 	if err != nil {
 		return fmt.Errorf("reading the narrators: %w", err)
 	}

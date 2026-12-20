@@ -23,7 +23,7 @@ import (
 func TestAnnotationsSayWhatAToolCanDo(t *testing.T) {
 	t.Parallel()
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newServer()
 	r := &registry{gen: newTestClient(t), opts: Options{EnableDelete: true}}
 	queueTools(r)
 	kinds := map[string]string{}
@@ -100,7 +100,7 @@ func TestAPanicInAToolIsAnErrorNotACrash(t *testing.T) {
 		mu     sync.Mutex
 		logged strings.Builder
 	)
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newServer()
 	r := &registry{gen: newTestClient(t), errorLog: func(format string, args ...any) {
 		mu.Lock()
 		defer mu.Unlock()
@@ -152,6 +152,18 @@ func TestAPanicInAToolIsAnErrorNotACrash(t *testing.T) {
 	res, err = session.CallTool(ctx, &mcp.CallToolParams{Name: "zzyzx_fine", Arguments: map[string]any{}})
 	if err != nil || res.IsError {
 		t.Fatalf("the call after the panic failed: %v %+v", err, res)
+	}
+}
+
+// Every tool's schemas build. The server builds a tool's only when it is first called, so a fault in one would otherwise reach a caller and not
+// the start.
+func TestEveryToolsSchemasBuild(t *testing.T) {
+	t.Parallel()
+
+	r := &registry{gen: newTestClient(t), opts: Options{EnableDelete: true}}
+	queueTools(r)
+	if err := r.queued().CheckSchemas(); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -211,10 +223,10 @@ func TestRegisterAllFilters(t *testing.T) {
 		t.Errorf("allow list not honoured: %v", got)
 	}
 
-	if _, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), newTestClient(t), Options{Allow: []string{"bogus_*"}}); err == nil {
+	if _, err := RegisterAll(newServer(), newTestClient(t), Options{Allow: []string{"bogus_*"}}); err == nil {
 		t.Error("unknown allow pattern accepted")
 	}
-	if _, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), newTestClient(t), Options{Deny: []string{"nope"}}); err == nil {
+	if _, err := RegisterAll(newServer(), newTestClient(t), Options{Deny: []string{"nope"}}); err == nil {
 		t.Error("unknown deny pattern accepted")
 	}
 }
@@ -358,7 +370,7 @@ func TestToolsetsComposeWithDeny(t *testing.T) {
 func TestToolsetsUnknown(t *testing.T) {
 	t.Parallel()
 
-	_, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), newTestClient(t), Options{Toolsets: []string{"nope"}})
+	_, err := RegisterAll(newServer(), newTestClient(t), Options{Toolsets: []string{"nope"}})
 	if err == nil {
 		t.Fatal("an unknown toolset should abort startup")
 	}

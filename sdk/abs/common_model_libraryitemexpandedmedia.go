@@ -27,3 +27,30 @@ type LibraryItemExpandedMedia struct {
 	Tags                     []string                          `json:"tags,omitzero"`
 	Tracks                   []AudioTrack                      `json:"tracks,omitzero"`
 }
+
+// ToLibraryItemMinifiedMedia is the record as a LibraryItemMinifiedMedia: every field they share, records in them copied too.
+func (m LibraryItemExpandedMedia) ToLibraryItemMinifiedMedia() LibraryItemMinifiedMedia {
+	out := LibraryItemMinifiedMedia{
+		AutoDownloadEpisodes:     m.AutoDownloadEpisodes,
+		AutoDownloadSchedule:     m.AutoDownloadSchedule,
+		CoverPath:                m.CoverPath,
+		Duration:                 m.Duration,
+		EbookFormat:              m.EbookFormat,
+		Id:                       m.Id,
+		LastEpisodeCheck:         m.LastEpisodeCheck,
+		MaxEpisodesToKeep:        m.MaxEpisodesToKeep,
+		MaxNewEpisodesToDownload: m.MaxNewEpisodesToDownload,
+		NumAudioFiles:            m.NumAudioFiles,
+		NumChapters:              m.NumChapters,
+		NumEpisodes:              m.NumEpisodes,
+		NumTracks:                m.NumTracks,
+		Size:                     m.Size,
+		Tags:                     m.Tags,
+	}
+	if m.Metadata != nil {
+		v := m.Metadata.ToLibraryItemMinifiedMediaMetadata()
+		out.Metadata = &v
+	}
+
+	return out
+}

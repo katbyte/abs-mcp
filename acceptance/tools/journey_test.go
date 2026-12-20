@@ -27,6 +27,8 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/abs-mcp/tools"
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/go-kt/mcp/server"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -207,7 +209,7 @@ func newUserWith(t *testing.T, username string, create abs.UserCreateRequest, op
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := mcp.NewServer(&mcp.Implementation{Name: "abs-mcp", Version: "test"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "abs-mcp", Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	if _, err := tools.RegisterAll(srv, gen, opts); err != nil {
 		t.Fatal(err)
 	}
@@ -225,7 +227,7 @@ func newUserWith(t *testing.T, username string, create abs.UserCreateRequest, op
 func newAccount(t *testing.T, admin *abs.Client, username string, create abs.UserCreateRequest) (user abs.UserID, key string) {
 	t.Helper()
 
-	existing, err := record(admin.UserFindAll(ctx))
+	existing, err := client.Record(admin.UserFindAll(ctx))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -238,7 +240,7 @@ func newAccount(t *testing.T, admin *abs.Client, username string, create abs.Use
 	if create.Type == "" {
 		create.Type = "user"
 	}
-	made, err := record(admin.UserCreate(ctx, create))
+	made, err := client.Record(admin.UserCreate(ctx, create))
 	if err != nil {
 		t.Fatalf("creating %s: %v", username, err)
 	}
@@ -250,7 +252,7 @@ func newAccount(t *testing.T, admin *abs.Client, username string, create abs.Use
 	if err := login(username, username+"-password"); err != nil {
 		t.Fatalf("activating %s: %v", username, err)
 	}
-	issued, err := record(admin.ApiKeyCreate(ctx, abs.ApiKeyCreateRequest{Name: username, UserId: user, IsActive: new(true)}))
+	issued, err := client.Record(admin.ApiKeyCreate(ctx, abs.ApiKeyCreateRequest{Name: username, UserId: user, IsActive: new(true)}))
 	if err != nil {
 		t.Fatalf("an api key for %s: %v", username, err)
 	}
@@ -944,7 +946,7 @@ func TestJourneyResolveByIDAndName(t *testing.T) {
 			t.Errorf("a create under a taken name: %s", msg)
 		}
 		// the server itself makes a second happily; with two, a name is refused
-		shared, err := record(admin.CollectionCreate(ctx, abs.CollectionCreateRequest{LibraryId: abs.LibraryID(libraryID(t, "Fiction")), Name: "Zzyzx Shared", Books: []string{itemID(t, "Fiction", "Second Foundation")}}))
+		shared, err := client.Record(admin.CollectionCreate(ctx, abs.CollectionCreateRequest{LibraryId: abs.LibraryID(libraryID(t, "Fiction")), Name: "Zzyzx Shared", Books: []string{itemID(t, "Fiction", "Second Foundation")}}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1005,7 +1007,7 @@ func TestJourneyResolveByIDAndName(t *testing.T) {
 		if msg := suite.CallErr(t, "playlist_create", map[string]any{"library": "Fiction", "name": "Zzyzx Shared List"}); !strings.Contains(msg, madeID) {
 			t.Errorf("a create under a taken name: %s", msg)
 		}
-		shared, err := record(admin.PlaylistCreate(ctx, abs.PlaylistCreateRequest{LibraryId: abs.LibraryID(libraryID(t, "Fiction")), Name: "Zzyzx Shared List", Items: []abs.PlaylistEntry{{LibraryItemId: abs.LibraryItemID(itemID(t, "Fiction", "Second Foundation"))}}}))
+		shared, err := client.Record(admin.PlaylistCreate(ctx, abs.PlaylistCreateRequest{LibraryId: abs.LibraryID(libraryID(t, "Fiction")), Name: "Zzyzx Shared List", Items: []abs.PlaylistEntry{{LibraryItemId: abs.LibraryItemID(itemID(t, "Fiction", "Second Foundation"))}}}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1025,7 +1027,7 @@ func TestJourneyResolveByIDAndName(t *testing.T) {
 	t.Run("libraries sharing a name", func(t *testing.T) {
 		// Audiobookshelf takes a second library by an existing name too
 		original := libraryID(t, "Podcasts")
-		made, err := record(admin.LibraryCreate(ctx, abs.LibraryCreateRequest{Name: "Podcasts", MediaType: "book", Folders: []abs.LibraryFolder{{FullPath: "/scratch"}}}))
+		made, err := client.Record(admin.LibraryCreate(ctx, abs.LibraryCreateRequest{Name: "Podcasts", MediaType: "book", Folders: []abs.LibraryFolder{{FullPath: "/scratch"}}}))
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -220,7 +221,7 @@ func registerAccountTools(r *registry) {
 		if perms != (abs.UserPermissions{}) {
 			req.Permissions = &perms
 		}
-		made, err := record(gen.UserCreate(ctx, req))
+		made, err := client.Record(gen.UserCreate(ctx, req))
 		if err != nil {
 			return nil, accountOut{}, err
 		}
@@ -303,7 +304,7 @@ func registerAccountTools(r *registry) {
 			return nil, accountOut{}, errors.New("nothing to change: pass at least one field")
 		}
 
-		changed, err := record(gen.UserUpdate(ctx, u.Id, upd))
+		changed, err := client.Record(gen.UserUpdate(ctx, u.Id, upd))
 		if err != nil {
 			return nil, accountOut{}, err
 		}

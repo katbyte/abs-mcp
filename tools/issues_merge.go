@@ -14,6 +14,7 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -291,7 +292,7 @@ func (m *issuesMerger) run(ctx context.Context, libs []abs.Library, only []strin
 	// the count is read back rather than taken from what was deleted
 	left := 0
 	for i := range libs {
-		page, err := record(m.gen.LibraryGetLibraryItems(ctx, libs[i].Id, abs.LibraryGetLibraryItemsOptions{Limit: new(1), Filter: "issues", Minified: "1"}))
+		page, err := client.Record(m.gen.LibraryGetLibraryItems(ctx, libs[i].Id, abs.LibraryGetLibraryItemsOptions{Limit: new(1), Filter: "issues", Minified: "1"}))
 		if err != nil {
 			return fmt.Errorf("%d records were merged, but reading the library back failed: %w", out.Merged, err)
 		}
@@ -448,12 +449,12 @@ func sameAudioFiles(old, fresh []abs.AudioFile) (same bool, how string) {
 // open feeds. Only an admin can.
 func (m *issuesMerger) readAccounts(ctx context.Context) error {
 	if m.me == nil {
-		me, err := record(m.gen.MeGetCurrentUser(ctx))
+		me, err := client.Record(m.gen.MeGetCurrentUser(ctx))
 		if err != nil {
 			return err
 		}
 		m.me = &me
-		feeds, err := record(m.gen.RSSFeedGetAll(ctx))
+		feeds, err := client.Record(m.gen.RSSFeedGetAll(ctx))
 		if err != nil {
 			return fmt.Errorf("reading the open RSS feeds, which only an admin key can: %w", err)
 		}
@@ -463,13 +464,13 @@ func (m *issuesMerger) readAccounts(ctx context.Context) error {
 		}
 	}
 
-	list, err := record(m.gen.UserFindAll(ctx))
+	list, err := client.Record(m.gen.UserFindAll(ctx))
 	if err != nil {
 		return fmt.Errorf("reading the accounts, which only an admin key can: %w", err)
 	}
 	m.users = m.users[:0]
 	for i := range list.Users {
-		u, err := record(m.gen.UserFindOne(ctx, list.Users[i].Id))
+		u, err := client.Record(m.gen.UserFindOne(ctx, list.Users[i].Id))
 		if err != nil {
 			return fmt.Errorf("reading the account %s: %w", list.Users[i].Username, err)
 		}
@@ -514,7 +515,7 @@ func (m *issuesMerger) plan(ctx context.Context, lib *abs.Library, old, stale *a
 	if m.feeds[string(old.Id)] {
 		p.blocked = "an RSS feed is open on the old record, and deleting the record would close it: close it, or open one on the new record first (feed_edit)"
 	}
-	shared, err := record(m.gen.LibraryItemFindOne(ctx, old.Id, abs.LibraryItemFindOneOptions{Expanded: "1", Include: "share"}))
+	shared, err := client.Record(m.gen.LibraryItemFindOne(ctx, old.Id, abs.LibraryItemFindOneOptions{Expanded: "1", Include: "share"}))
 	if err != nil {
 		return nil, err
 	}
@@ -896,7 +897,7 @@ func (m *issuesMerger) actingAs(ctx context.Context, u *abs.UserForBrowser) (*ab
 	}
 	m.acting[u.Id] = nil
 
-	made, err := record(m.gen.ApiKeyCreate(ctx, abs.ApiKeyCreateRequest{Name: mergeKeyName, UserId: u.Id, ExpiresIn: mergeKeyLife, IsActive: new(true)}))
+	made, err := client.Record(m.gen.ApiKeyCreate(ctx, abs.ApiKeyCreateRequest{Name: mergeKeyName, UserId: u.Id, ExpiresIn: mergeKeyLife, IsActive: new(true)}))
 	if err != nil {
 		return nil, fmt.Errorf("making a key to act as %s, whose progress, bookmarks and playlists only that account can write: %w", u.Username, err)
 	}

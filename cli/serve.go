@@ -38,7 +38,7 @@ lets anyone who can reach the port use every tool, say so with --allow-no-auth
 				Name:    "audiobookshelf",
 				Title:   "Audiobookshelf Library Curator",
 				Version: version.Version,
-			}, nil)
+			}, &mcp.ServerOptions{Capabilities: server.FixedTools(), SchemaCache: mcp.NewSchemaCache()})
 
 			registered, err := tools.RegisterAll(srv, gen, f.ToolOptions())
 			if err != nil {

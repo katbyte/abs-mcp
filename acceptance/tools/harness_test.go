@@ -19,6 +19,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/pandorest/answers"
 	"github.com/katbyte/abs-mcp/tools"
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/katbyte/go-kt/test/env"
 	"github.com/katbyte/go-kt/test/replayproxy"
 	"github.com/katbyte/pandorest/client"
@@ -297,16 +298,6 @@ func connect(key string) (*abs.Client, error) {
 // errorOf is a call's error, its answer dropped, for a step that only needs to know it went through.
 func errorOf[R any](_ R, err error) error { return err }
 
-// record is what a call to the server answered, or the call's error: record(admin.UserFindAll(ctx)).
-func record[T any, R interface{ Record() (T, error) }](res R, err error) (T, error) {
-	if err != nil {
-		var none T
-		return none, err
-	}
-
-	return res.Record()
-}
-
 func start() error {
 	var err error
 	if os.Getenv(answers.Env) != "" {
@@ -321,7 +312,7 @@ func start() error {
 	}
 
 	ctx = context.Background()
-	srv := mcp.NewServer(&mcp.Implementation{Name: "abs-mcp", Version: "test"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "abs-mcp", Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	if _, err := tools.RegisterAll(srv, gen, tools.Options{EnableDelete: true}); err != nil {
 		return err
 	}

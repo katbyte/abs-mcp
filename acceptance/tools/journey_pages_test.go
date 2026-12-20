@@ -20,6 +20,7 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/pandorest/client"
 )
 
 // pageWalk reads a listing that pages by offset from one offset to its end,
@@ -621,7 +622,7 @@ func TestJourneyListsHeldWholeArePaged(t *testing.T) {
 	t.Run("user_list", func(t *testing.T) {
 		for i := range 4 {
 			name := fmt.Sprintf("zzyzx-paged-%d", i)
-			u, err := record(admin.UserCreate(ctx, abs.UserCreateRequest{Username: name, Password: name + "-password", Type: "user", IsActive: new(true)}))
+			u, err := client.Record(admin.UserCreate(ctx, abs.UserCreateRequest{Username: name, Password: name + "-password", Type: "user", IsActive: new(true)}))
 			if err != nil {
 				t.Fatal(err)
 			}

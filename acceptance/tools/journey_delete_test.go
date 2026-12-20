@@ -17,6 +17,7 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/pandorest/client"
 )
 
 func TestJourneyADeletedBookLeavesNothingBehind(t *testing.T) {
@@ -91,7 +92,7 @@ func TestJourneyADeletedBookLeavesNothingBehind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	session, err := record(lc.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(one), abs.LibraryItemStartPlaybackSessionRequest{MediaPlayer: "zzyzx-player", SupportedMimeTypes: []string{"audio/mpeg"}, ForceDirectPlay: new(true)}))
+	session, err := client.Record(lc.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(one), abs.LibraryItemStartPlaybackSessionRequest{MediaPlayer: "zzyzx-player", SupportedMimeTypes: []string{"audio/mpeg"}, ForceDirectPlay: new(true)}))
 	if err != nil {
 		t.Fatal(err)
 	}

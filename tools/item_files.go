@@ -15,6 +15,7 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 )
 
 // The files inside a book: its audio tracks in play order, which of its
@@ -335,7 +336,7 @@ func fileGone(ctx context.Context, gen *abs.Client, lib *abs.LibraryFindOneAnswe
 	if i < 0 {
 		return false, fmt.Errorf("the library %q has no folder %s, which %q is in", lib.Name, it.FolderId, it.Title())
 	}
-	got, err := record(gen.FileSystemCheckPathExists(ctx, abs.FileSystemCheckPathExistsRequest{FolderPath: lib.Folders[i].FullPath, Directory: path.Join(it.RelPath, pointer.From(f.Metadata).RelPath)}))
+	got, err := client.Record(gen.FileSystemCheckPathExists(ctx, abs.FileSystemCheckPathExistsRequest{FolderPath: lib.Folders[i].FullPath, Directory: path.Join(it.RelPath, pointer.From(f.Metadata).RelPath)}))
 	if err != nil {
 		return false, err
 	}
@@ -437,7 +438,7 @@ func mergeRunning(tasks []abs.MiscGetTasksAnswerTasks, itemID abs.LibraryItemID)
 // embedPending is whether the server is tagging an item's files, or has the item waiting to be: it lists a running embed as a task and a
 // waiting one in its queue.
 func embedPending(ctx context.Context, gen *abs.Client, itemID abs.LibraryItemID) (bool, error) {
-	got, err := record(gen.MiscGetTasks(ctx, abs.MiscGetTasksOptions{Include: "queue"}))
+	got, err := client.Record(gen.MiscGetTasks(ctx, abs.MiscGetTasksOptions{Include: "queue"}))
 	if err != nil {
 		return false, err
 	}
@@ -457,7 +458,7 @@ func embedPending(ctx context.Context, gen *abs.Client, itemID abs.LibraryItemID
 
 // serverTasks are the tasks the server is running, or ran and still lists.
 func serverTasks(ctx context.Context, gen *abs.Client) ([]abs.MiscGetTasksAnswerTasks, error) {
-	got, err := record(gen.MiscGetTasks(ctx))
+	got, err := client.Record(gen.MiscGetTasks(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -468,7 +469,7 @@ func serverTasks(ctx context.Context, gen *abs.Client) ([]abs.MiscGetTasksAnswer
 // storeChapters are Audible's chapters for an asin in a region, as a book's chapters. A failure at Audible is the server's own word for it, in
 // an answer that is otherwise a success, and is an error here rather than no chapters.
 func storeChapters(ctx context.Context, gen *abs.Client, asin, region string) ([]abs.Chapter, error) {
-	got, err := record(gen.SearchFindChapters(ctx, abs.SearchFindChaptersOptions{Asin: asin, Region: region}))
+	got, err := client.Record(gen.SearchFindChapters(ctx, abs.SearchFindChaptersOptions{Asin: asin, Region: region}))
 	if err != nil {
 		return nil, err
 	}

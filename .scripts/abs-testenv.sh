@@ -27,7 +27,7 @@ IMAGE="${ABS_TEST_IMAGE:-ghcr.io/advplyr/audiobookshelf:latest}"
 PORT="${ABS_TEST_PORT:-13378}"
 # the port the tests' provider proxy listens on, reached from inside the
 # container via host.docker.internal
-PROXY_PORT="${ABS_TEST_PROXY_PORT:-18080}"
+PROXY_PORT="${ABS_TEST_PROXY_PORT:-18681}"
 # not TMPDIR: on macOS that is /var/folders/..., which Docker Desktop does not
 # share by default, and the bind mounts silently come up empty
 DATA="${ABS_TEST_DATA:-${HOME}/.cache/abs-mcp/testenv}"

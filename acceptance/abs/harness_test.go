@@ -193,22 +193,12 @@ func skipUnlessLive(t *testing.T) context.Context {
 // *testing.T - it panics instead, which the test framework reports as a failure. That is the right severity here: if the server will not
 // answer, nothing downstream is meaningful.
 func must[T any, R interface{ Record() (T, error) }](res R, err error) T {
-	v, err := record(res, err)
+	v, err := pclient.Record(res, err)
 	if err != nil {
 		panic(err)
 	}
 
 	return v
-}
-
-// record is what a call answered, or the call's error.
-func record[T any, R interface{ Record() (T, error) }](res R, err error) (T, error) {
-	if err != nil {
-		var none T
-		return none, err
-	}
-
-	return res.Record()
 }
 
 // afterwards is the context for a clean-up step, which runs once the test's own context is cancelled.

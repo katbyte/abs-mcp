@@ -14,6 +14,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -43,7 +44,7 @@ type userRef struct {
 // review is kept only there, and a non-admin key may not look itself up.
 func resolveUser(ctx context.Context, gen *abs.Client, nameOrID string) (*abs.UserForBrowser, bool, error) {
 	nameOrID = strings.TrimSpace(nameOrID)
-	mine, meErr := record(gen.MeGetCurrentUser(ctx))
+	mine, meErr := client.Record(gen.MeGetCurrentUser(ctx))
 	me := &mine
 	// "me" and the like mean the caller, as the argument says, whatever
 	// the accounts are named
@@ -69,7 +70,7 @@ func resolveUser(ctx context.Context, gen *abs.Client, nameOrID string) (*abs.Us
 		return otherUser(ctx, gen, abs.UserID(nameOrID), withMe)
 	}
 
-	all, lookupErr := record(gen.UserFindAll(ctx))
+	all, lookupErr := client.Record(gen.UserFindAll(ctx))
 	users := all.Users
 	switch {
 	case lookupErr == nil:
@@ -101,7 +102,7 @@ func resolveUser(ctx context.Context, gen *abs.Client, nameOrID string) (*abs.Us
 
 // otherUser is another account, read by its id, with what went wrong reading the key's own account said beside a failure.
 func otherUser(ctx context.Context, gen *abs.Client, id abs.UserID, withMe func(error) error) (*abs.UserForBrowser, bool, error) {
-	u, err := record(gen.UserFindOne(ctx, id))
+	u, err := client.Record(gen.UserFindOne(ctx, id))
 	if err != nil {
 		return nil, false, withMe(err)
 	}
@@ -199,23 +200,19 @@ func registerUserTools(r *registry) {
 	gen := r.gen
 
 	type listOut struct {
-		Total      int       `json:"total"`
-		Offset     int       `json:"offset"`
-		NextOffset int       `json:"next_offset,omitempty" jsonschema:"pass back as offset for the next page; absent on the last"`
-		Users      []userRow `json:"users"`
+		mcpregistry.PageOut
+		Users []userRow `json:"users"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "user_list",
 		Description: "List the server's user accounts with type, last seen, and what they last listened to. Admin only; every other user tool defaults to the API key's own account and needs no admin rights.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in pageIn) (*mcp.CallToolResult, listOut, error) {
-		all, err := record(gen.UserFindAll(ctx, abs.UserFindAllOptions{Include: "latestSession"}))
+		all, err := client.Record(gen.UserFindAll(ctx, abs.UserFindAllOptions{Include: "latestSession"}))
 		if err != nil {
 			return nil, listOut{}, err
 		}
-		users := all.Users
-		limit, offset := pageArgs(in.Limit, in.Offset, 50)
-		page, next := pageOf(users, limit, offset)
-		out := listOut{Total: len(users), Offset: offset, NextOffset: next, Users: []userRow{}}
+		page, paged := mcpregistry.Page(all.Users, pageAt(in.Limit, in.Offset, 50))
+		out := listOut{PageOut: paged, Users: []userRow{}}
 		for i := range page {
 			u := &page[i]
 			row := userRow{ID: string(u.Id), Username: u.Username, Type: u.Type, Active: pointer.From(u.IsActive), LastSeen: fmtTime(u.LastSeen)}
@@ -273,7 +270,7 @@ func registerUserTools(r *registry) {
 					hidden++
 				}
 			}
-			shelf, serr := record(gen.MeGetAllLibraryItemsInProgress(ctx, abs.MeGetAllLibraryItemsInProgressOptions{Limit: new(limit + hidden)}))
+			shelf, serr := client.Record(gen.MeGetAllLibraryItemsInProgress(ctx, abs.MeGetAllLibraryItemsInProgressOptions{Limit: new(limit + hidden)}))
 			if serr != nil {
 				return nil, inProgressOut{}, serr
 			}
@@ -462,7 +459,7 @@ func registerUserTools(r *registry) {
 		if err != nil {
 			return progressSetOut{}, err
 		}
-		me, err := record(gen.MeGetCurrentUser(ctx))
+		me, err := client.Record(gen.MeGetCurrentUser(ctx))
 		if err != nil {
 			return progressSetOut{}, fmt.Errorf("the series was sent, but reading the account back failed: %w", err)
 		}
@@ -719,7 +716,7 @@ func registerUserTools(r *registry) {
 
 		it, err := resolveItemToChange(ctx, gen, in.Library, in.Item)
 		if err != nil && abs.IsNotFound(err) && len(in.Remove) > 0 && looksLikeID(in.Item) {
-			me, merr := record(gen.MeGetCurrentUser(ctx))
+			me, merr := client.Record(gen.MeGetCurrentUser(ctx))
 			if merr != nil {
 				return nil, bookmarkEditOut{}, fmt.Errorf("%w; reading the account's bookmarks to say whether one is left on it also failed: %w", err, merr)
 			}
@@ -783,12 +780,12 @@ func registerUserTools(r *registry) {
 			held := bookmarkAt(bms, it.Id, a.Seconds)
 			renamed := held != nil
 			rename := func() (abs.AudioBookmark, error) {
-				return record(gen.MeUpdateBookmark(ctx, it.Id, abs.MeUpdateBookmarkRequest{Time: a.Seconds, Title: a.Title}))
+				return client.Record(gen.MeUpdateBookmark(ctx, it.Id, abs.MeUpdateBookmarkRequest{Time: a.Seconds, Title: a.Title}))
 			}
 			var b abs.AudioBookmark
 			if renamed {
 				b, err = rename()
-			} else if b, err = record(gen.MeCreateBookmark(ctx, it.Id, abs.MeCreateBookmarkRequest{Time: a.Seconds, Title: a.Title})); err != nil {
+			} else if b, err = client.Record(gen.MeCreateBookmark(ctx, it.Id, abs.MeCreateBookmarkRequest{Time: a.Seconds, Title: a.Title})); err != nil {
 				// made meanwhile by another client: renamed rather than
 				// duplicated. When that fails too, both say what went wrong
 				renamed = true
@@ -853,7 +850,7 @@ func registerUserTools(r *registry) {
 		switch {
 		case self && onlyItem != "":
 			var got abs.MeGetItemListeningSessions2Answer
-			got, err = record(gen.MeGetItemListeningSessions2(ctx, onlyItem, abs.MeGetItemListeningSessions2Options{ItemsPerPage: &limit, Page: new(0)}))
+			got, err = client.Record(gen.MeGetItemListeningSessions2(ctx, onlyItem, abs.MeGetItemListeningSessions2Options{ItemsPerPage: &limit, Page: new(0)}))
 			sessions, total = got.Sessions, got.Total
 			onlyItem = "" // the endpoint has already filtered
 		case onlyItem != "":
@@ -1007,7 +1004,7 @@ func registerUserTools(r *registry) {
 			case in.User != "":
 				return nil, statsOut{}, errors.New("server covers every account; omit user")
 			}
-			ys, err := record(gen.StatsGetAdminStatsForYear(ctx, strconv.Itoa(in.Year)))
+			ys, err := client.Record(gen.StatsGetAdminStatsForYear(ctx, strconv.Itoa(in.Year)))
 			if err != nil {
 				return nil, statsOut{}, err
 			}
@@ -1043,7 +1040,7 @@ func registerUserTools(r *registry) {
 			if !self {
 				return nil, statsOut{}, fmt.Errorf("a year in review is only available for the account the API key acts as, not %s: omit user, or omit year for their all-time totals", u.Username)
 			}
-			ys, yerr := record(gen.MeGetStatsForYear(ctx, strconv.Itoa(in.Year)))
+			ys, yerr := client.Record(gen.MeGetStatsForYear(ctx, strconv.Itoa(in.Year)))
 			if yerr != nil {
 				return nil, statsOut{}, yerr
 			}
@@ -1065,9 +1062,9 @@ func registerUserTools(r *registry) {
 
 		var st abs.ListeningStats
 		if self {
-			st, err = record(gen.MeGetListeningStats(ctx))
+			st, err = client.Record(gen.MeGetListeningStats(ctx))
 		} else {
-			st, err = record(gen.UserGetListeningStats(ctx, u.Id))
+			st, err = client.Record(gen.UserGetListeningStats(ctx, u.Id))
 		}
 		if err != nil {
 			return nil, statsOut{}, fmt.Errorf("reading the listening stats: %w", err)
@@ -1114,7 +1111,7 @@ func bookmarkAt(bms []abs.AudioBookmark, itemID abs.LibraryItemID, seconds float
 
 // ownBookmarks are the API key user's bookmarks, in every item.
 func ownBookmarks(ctx context.Context, gen *abs.Client) ([]abs.AudioBookmark, error) {
-	all, err := record(gen.MeGetAllBookmarks(ctx))
+	all, err := client.Record(gen.MeGetAllBookmarks(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -1127,9 +1124,9 @@ func ownProgress(ctx context.Context, gen *abs.Client, item abs.LibraryItemID, e
 	var p abs.MediaProgress
 	var err error
 	if episode == "" {
-		p, err = record(gen.MeGetMediaProgress2(ctx, item))
+		p, err = client.Record(gen.MeGetMediaProgress2(ctx, item))
 	} else {
-		p, err = record(gen.MeGetMediaProgress(ctx, item, abs.EpisodeID(episode)))
+		p, err = client.Record(gen.MeGetMediaProgress(ctx, item, abs.EpisodeID(episode)))
 	}
 	if abs.IsNotFound(err) {
 		return nil, nil //nolint:nilnil // no progress record is a normal state
@@ -1145,11 +1142,11 @@ func ownProgress(ctx context.Context, gen *abs.Client, item abs.LibraryItemID, e
 // route, which another's cannot be read by.
 func sessionPage(ctx context.Context, gen *abs.Client, userID abs.UserID, self bool, perPage, page int) ([]abs.PlaybackSession, int, error) {
 	if self {
-		got, err := record(gen.MeGetListeningSessions(ctx, abs.MeGetListeningSessionsOptions{ItemsPerPage: &perPage, Page: &page}))
+		got, err := client.Record(gen.MeGetListeningSessions(ctx, abs.MeGetListeningSessionsOptions{ItemsPerPage: &perPage, Page: &page}))
 		return got.Sessions, got.Total, err
 	}
 
-	got, err := record(gen.UserGetListeningSessions(ctx, userID, abs.UserGetListeningSessionsOptions{ItemsPerPage: &perPage, Page: &page}))
+	got, err := client.Record(gen.UserGetListeningSessions(ctx, userID, abs.UserGetListeningSessionsOptions{ItemsPerPage: &perPage, Page: &page}))
 	if err != nil {
 		return nil, 0, err
 	}

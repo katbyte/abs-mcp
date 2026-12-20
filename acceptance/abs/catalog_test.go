@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	pclient "github.com/katbyte/pandorest/client"
 )
 
 // --- catalogue ----------------------------------------------------------
@@ -21,7 +22,7 @@ func TestRenameNarrator(t *testing.T) {
 	if len(narrators) == 0 {
 		t.Skip("no narrators set on the fixtures yet")
 	}
-	changed, err := record(client.LibraryUpdateNarrator(ctx, id, narrators[0].Id, abs.LibraryUpdateNarratorRequest{Name: "SDK Narrator"}))
+	changed, err := pclient.Record(client.LibraryUpdateNarrator(ctx, id, narrators[0].Id, abs.LibraryUpdateNarratorRequest{Name: "SDK Narrator"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +85,7 @@ func TestRenameTag(t *testing.T) {
 		t.Skip("nothing tagged yet")
 	}
 
-	renamed, err := record(client.MiscRenameTag(ctx, abs.MiscRenameTagRequest{Tag: tags[0], NewTag: "sdk-renamed"}))
+	renamed, err := pclient.Record(client.MiscRenameTag(ctx, abs.MiscRenameTagRequest{Tag: tags[0], NewTag: "sdk-renamed"}))
 	if err != nil {
 		t.Fatal(err)
 	}

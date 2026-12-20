@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
-	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 // A podcast library's listing ignores the missing filters and answers with
@@ -201,7 +200,7 @@ func TestAuditSkips(t *testing.T) {
 		t.Errorf("auditSkips(a typo) = %v, want the name refused and the rules listed", err)
 	}
 	f := newFakeABS(t)
-	if _, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), f.gen(t), typo); err == nil {
+	if _, err := RegisterAll(newServer(), f.gen(t), typo); err == nil {
 		t.Error("a server starts with an audit rule that does not exist")
 	}
 	if _, err := Describe(typo); err == nil {

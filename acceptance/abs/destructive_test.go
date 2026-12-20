@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	pclient "github.com/katbyte/pandorest/client"
 )
 
 // The delete paths, each against something the test creates for the purpose,
@@ -73,7 +74,7 @@ func TestDeleteItemAndRemoveIssues(t *testing.T) {
 		t.Fatal(err)
 	}
 	for range 30 {
-		it, err := record(client.LibraryItemFindOne(ctx, ids["SDK Abandonable"]))
+		it, err := pclient.Record(client.LibraryItemFindOne(ctx, ids["SDK Abandonable"]))
 		if err == nil && it.IsMissing {
 			break
 		}
@@ -138,7 +139,7 @@ func TestRemoveNarrator(t *testing.T) {
 		_ = errorOf(client.LibraryItemUpdateMedia(afterwards(t), item.Id, abs.MediaUpdate{Metadata: &abs.MediaUpdateMetadata{Narrators: []string{"SDK Reader"}}}))
 	})
 
-	removed, err := record(client.LibraryRemoveNarrator(ctx, id, abs.PathName("SDK Doomed Narrator")))
+	removed, err := pclient.Record(client.LibraryRemoveNarrator(ctx, id, abs.PathName("SDK Doomed Narrator")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -359,7 +360,7 @@ func TestDeleteItemFile(t *testing.T) {
 	}
 
 	for file, want := range map[string]string{"01.mp3": "", "notes.txt": "SDK Trimmable"} {
-		got, err := record(client.FileSystemCheckPathExists(ctx, abs.FileSystemCheckPathExistsRequest{FolderPath: "/scratch/sdk-file-delete", Directory: "SDK Author/SDK Trimmable/" + file}))
+		got, err := pclient.Record(client.FileSystemCheckPathExists(ctx, abs.FileSystemCheckPathExistsRequest{FolderPath: "/scratch/sdk-file-delete", Directory: "SDK Author/SDK Trimmable/" + file}))
 		if err != nil {
 			t.Fatalf("checking a path: %v", err)
 		}
@@ -426,7 +427,7 @@ func scannedItems(t *testing.T, lib abs.LibraryID, n int, keep func(title string
 
 	found := map[string]abs.LibraryItemID{}
 	for deadline := time.Now().Add(2 * time.Minute); time.Now().Before(deadline); time.Sleep(2 * time.Second) {
-		res, err := record(client.LibraryGetLibraryItems(t.Context(), lib, abs.LibraryGetLibraryItemsOptions{Limit: new(200), Minified: "1"}))
+		res, err := pclient.Record(client.LibraryGetLibraryItems(t.Context(), lib, abs.LibraryGetLibraryItemsOptions{Limit: new(200), Minified: "1"}))
 		if err != nil {
 			continue
 		}

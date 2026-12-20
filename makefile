@@ -205,7 +205,7 @@ test-tools: ## Run the tool tests (behaviour, audits, providers) against an alre
 testacc-sdk: ## SDK tests in a throwaway container
 	@echo "==> acceptance: sdk on port 13379..."
 	@set -e; \
-		ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_PORT=13379 ABS_TEST_PROXY_PORT=18180 ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk \
+		ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_PORT=13379 ABS_TEST_PROXY_PORT=18680 ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk \
 			.scripts/abs-testenv.sh up | grep '^export' > .testenv-sdk.sh; \
 		trap 'st=$$?; [ $$st -eq 0 ] || docker logs abs-mcp-sdk 2>&1 | tail -60; \
 			ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk .scripts/abs-testenv.sh down; \
@@ -240,7 +240,7 @@ cover: ## Run every suite with coverage and report the total
 		-args -test.gocoverdir=$(CURDIR)/$(COVERDIR)/unit >/dev/null
 	@echo "==> acceptance: sdk with coverage..."
 	@set -e; \
-		ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_PORT=13379 ABS_TEST_PROXY_PORT=18180 ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk \
+		ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_PORT=13379 ABS_TEST_PROXY_PORT=18680 ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk \
 			.scripts/abs-testenv.sh up | grep '^export' > .testenv-sdk.sh; \
 		trap 'st=$$?; ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk \
 			.scripts/abs-testenv.sh down; rm -f .testenv-sdk.sh; exit $$st' EXIT; \
@@ -270,7 +270,7 @@ cover-html: cover ## Run every suite with coverage and open the HTML report
 record-sdk: ## Re-record the SDK suite's provider cassettes against the real providers
 	@echo "==> recording the SDK cassettes (this hits the network)..."
 	@set -e; \
-		ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_PORT=13379 ABS_TEST_PROXY_PORT=18180 ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk \
+		ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_PORT=13379 ABS_TEST_PROXY_PORT=18680 ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk \
 			.scripts/abs-testenv.sh up | grep '^export' > .testenv-sdk.sh; \
 		trap 'ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk .scripts/abs-testenv.sh down; rm -f .testenv-sdk.sh' EXIT; \
 		. ./.testenv-sdk.sh; \
@@ -292,7 +292,7 @@ record-check: ## Check both suites' provider cassettes still match the real APIs
 		. ./.testenv.sh; \
 		ABS_TEST_VERIFY=1 go test -tags acceptance -count=1 ./acceptance/tools/... -timeout ${TEST_TIMEOUT}
 	@set -e; \
-		ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_PORT=13379 ABS_TEST_PROXY_PORT=18180 ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk \
+		ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_PORT=13379 ABS_TEST_PROXY_PORT=18680 ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk \
 			.scripts/abs-testenv.sh up | grep '^export' > .testenv-sdk.sh; \
 		trap 'ABS_TEST_CONTAINER=abs-mcp-sdk ABS_TEST_DATA=$${HOME}/.cache/abs-mcp/sdk .scripts/abs-testenv.sh down; rm -f .testenv-sdk.sh' EXIT; \
 		. ./.testenv-sdk.sh; \

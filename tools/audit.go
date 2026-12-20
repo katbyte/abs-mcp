@@ -17,6 +17,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -1131,7 +1132,7 @@ func sweepSeriesGaps(ctx context.Context, gen *abs.Client, lib *abs.Library, lim
 		// the series listing carries no sequence numbers, and neither does a
 		// plain item listing: only an item query filtered by the series does
 		// (see docs/README.md)
-		res, err := record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(len(s.Books)), Filter: abs.ListFilter("series", string(s.Id))}))
+		res, err := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(len(s.Books)), Filter: abs.ListFilter("series", string(s.Id))}))
 		if err != nil {
 			return err
 		}
@@ -1326,7 +1327,7 @@ func runCheck(ctx context.Context, gen *abs.Client, prov providerConfig, lib *ab
 	if filter := nativeFilter[name]; filter != "" && (!lib.IsPodcast() || name == "issues") {
 		// the filtered query says how many match, not how many were looked
 		// at; the library's size is one more request, for one row
-		all, err := record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(1), Minified: "1"}))
+		all, err := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(1), Minified: "1"}))
 		if err != nil {
 			return err
 		}
@@ -1335,7 +1336,7 @@ func runCheck(ctx context.Context, gen *abs.Client, prov providerConfig, lib *ab
 		// once the worklist is full only the count is wanted, and a limit of 0
 		// would mean "no limit" to the server: ask for one row and keep none
 		remaining := max(limit-len(out.Findings), 1)
-		res, err := record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(remaining), Filter: filter, Minified: "1"}))
+		res, err := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(remaining), Filter: filter, Minified: "1"}))
 		if err != nil {
 			return err
 		}

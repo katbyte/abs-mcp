@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -34,7 +35,7 @@ func registerSendEbookTool(r *registry) {
 			return nil, sendOut{}, err
 		}
 		out := sendOut{Item: it.Title()}
-		login, err := record(gen.MiscAuthorize(ctx))
+		login, err := client.Record(gen.MiscAuthorize(ctx))
 		if err != nil {
 			return nil, sendOut{}, err
 		}

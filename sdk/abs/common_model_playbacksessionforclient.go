@@ -37,3 +37,34 @@ type PlaybackSessionForClient struct {
 	User             *PlaybackSessionUser `json:"user,omitempty"`
 	UserId           UserID               `json:"userId,omitempty"`
 }
+
+// ToPlaybackSession is the record as a PlaybackSession: every field they share, records in them copied too.
+// Left out, being of another type: EpisodeId.
+func (m PlaybackSessionForClient) ToPlaybackSession() PlaybackSession {
+	return PlaybackSession{
+		BookId:        m.BookId,
+		Chapters:      m.Chapters,
+		CoverPath:     m.CoverPath,
+		CurrentTime:   m.CurrentTime,
+		Date:          m.Date,
+		DayOfWeek:     m.DayOfWeek,
+		DeviceInfo:    m.DeviceInfo,
+		DisplayAuthor: m.DisplayAuthor,
+		DisplayTitle:  m.DisplayTitle,
+		Duration:      m.Duration,
+		Id:            m.Id,
+		LibraryId:     m.LibraryId,
+		LibraryItemId: m.LibraryItemId,
+		MediaMetadata: m.MediaMetadata,
+		MediaPlayer:   m.MediaPlayer,
+		MediaType:     m.MediaType,
+		PlayMethod:    m.PlayMethod,
+		ServerVersion: m.ServerVersion,
+		StartTime:     m.StartTime,
+		StartedAt:     m.StartedAt,
+		TimeListening: m.TimeListening,
+		UpdatedAt:     m.UpdatedAt,
+		User:          m.User,
+		UserId:        m.UserId,
+	}
+}

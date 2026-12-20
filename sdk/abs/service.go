@@ -1,11 +1,7 @@
 package abs
 
 import (
-	"cmp"
-	"encoding/json"
 	"net/http"
-	"strings"
-	"unicode/utf8"
 
 	"github.com/katbyte/go-kt/version"
 	"github.com/katbyte/pandorest/client"
@@ -22,8 +18,9 @@ var service = client.Service{
 	// moves to https, or a login page
 	RedirectAdvice: "set the server url to the address Audiobookshelf itself answers on (--server / ABS_SERVER)",
 	WebPageAdvice:  "check the server url: it must be Audiobookshelf's own address, not a proxy's login page",
-	Messages:       errorMessages,
-	Note:           note,
+	// most of its refusals are a line of plain text, res.status(400).send('Invalid request'), and a few are JSON with an error or a message
+	Messages: client.MessagesIn("error", "message"),
+	Note:     note,
 }
 
 // note says what is known of a failure on an Audiobookshelf.
@@ -48,38 +45,4 @@ func IsForbidden(err error) bool {
 	code := client.StatusCode(err)
 
 	return code == http.StatusForbidden || code == http.StatusUnauthorized
-}
-
-// maxMessage is the longest plain-text body read as what the server said, rather than as a page or a dump.
-const maxMessage = 500
-
-// errorMessages reads what Audiobookshelf said went wrong out of an error body: most of its refusals are a line of plain text, res.status(400).send
-// ('Invalid request'), and a few are JSON with an error or a message. A web page, or anything else, is not one of them.
-func errorMessages(body []byte) []string {
-	text := strings.TrimSpace(string(body))
-	if text == "" {
-		return nil
-	}
-
-	if strings.HasPrefix(text, "{") {
-		var e struct {
-			Error   string `json:"error"`
-			Message string `json:"message"`
-		}
-		if err := json.Unmarshal(body, &e); err != nil {
-			return nil
-		}
-		if m := strings.TrimSpace(cmp.Or(e.Error, e.Message)); m != "" {
-			return []string{m}
-		}
-
-		return nil
-	}
-
-	// a page, a proxy's or the web app's, starts with a tag
-	if len(text) > maxMessage || !utf8.ValidString(text) || strings.HasPrefix(text, "<") {
-		return nil
-	}
-
-	return []string{text}
 }

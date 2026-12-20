@@ -42,6 +42,8 @@ var services = []config.Service{{
 	KeepNull: keepNull,
 	// a field the document requires is sent even when it is zero, as the server refuses a share made without its expiry, 0 for none
 	SendRequired: true,
+	// the server writes the whole item, and a client's session, by adding to the short form, which a list of them sends
+	CopiesTo: map[string]string{"LibraryItemExpanded": "LibraryItemMinified", "PlaybackSessionForClient": "PlaybackSession"},
 }}
 
 // keepNull are the fields of the edits the tools make where empty or zero is a value rather than no change: an author's description and asin,

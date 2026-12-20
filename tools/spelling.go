@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	ktspelling "github.com/katbyte/go-kt/spelling"
+	"github.com/katbyte/pandorest/client"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -282,15 +283,25 @@ func (c spellingCounts) report(field string) []vocabGroup {
 			return k
 		}
 		kinds := map[string]string{}
+		// each name split once, rather than once for every other name it is compared with
+		truncations := nameFields[field] && field != "series"
+		var shapes []nameShape
+		if truncations {
+			shapes = make([]nameShape, len(keys))
+			for i, k := range keys {
+				shapes[i] = nameShapeOf(k)
+			}
+		}
 		for i, a := range keys {
-			for _, b := range keys[i+1:] {
-				short, long := a, b
+			for j := i + 1; j < len(keys); j++ {
+				b := keys[j]
+				short, long, si, li := a, b, i, j
 				if len(short) > len(long) {
-					short, long = b, a
+					short, long, si, li = b, a, j, i
 				}
 				var kind string
 				switch {
-				case nameFields[field] && field != "series" && truncationOf(short, long), personFields[field] && ktspelling.InitialsOf(short, long):
+				case truncations && truncationOf(shapes[si], shapes[li]), personFields[field] && ktspelling.InitialsOf(short, long):
 					kind = "contains"
 				case ktspelling.TypoApart(a, b):
 					kind = "near"
@@ -560,7 +571,7 @@ func registerSpellingTools(r *registry) {
 				if libs[i].IsPodcast() {
 					continue // a podcast library has no narrators
 				}
-				rows, nerr := record(gen.LibraryGetNarrators(ctx, libs[i].Id))
+				rows, nerr := client.Record(gen.LibraryGetNarrators(ctx, libs[i].Id))
 				if nerr != nil {
 					return nil, renameOut{}, fmt.Errorf("reading the narrators of %s: %w", libs[i].Name, nerr)
 				}
@@ -634,7 +645,7 @@ func registerSpellingTools(r *registry) {
 			if err != nil {
 				return nil, renameOut{}, err
 			}
-			renamed, err := record(gen.AuthorUpdate(ctx, a.Id, abs.AuthorUpdateRequest{Name: to}))
+			renamed, err := client.Record(gen.AuthorUpdate(ctx, a.Id, abs.AuthorUpdateRequest{Name: to}))
 			if err != nil {
 				return nil, renameOut{}, err
 			}
@@ -679,7 +690,7 @@ func carrying(ctx context.Context, gen *abs.Client, libs []abs.Library, field, v
 		if libs[i].IsPodcast() && !slices.Contains(podcastGroups, field) {
 			continue
 		}
-		res, err := record(gen.LibraryGetLibraryItems(ctx, libs[i].Id, abs.LibraryGetLibraryItemsOptions{Limit: new(previewCap), Sort: "media.metadata.title", Filter: abs.ListFilter(field, value), Minified: "1"}))
+		res, err := client.Record(gen.LibraryGetLibraryItems(ctx, libs[i].Id, abs.LibraryGetLibraryItemsOptions{Limit: new(previewCap), Sort: "media.metadata.title", Filter: abs.ListFilter(field, value), Minified: "1"}))
 		if err != nil {
 			return nil, err
 		}
@@ -713,19 +724,19 @@ func renameVocabulary(ctx context.Context, gen *abs.Client, field, from, to stri
 	switch {
 	case field == "tags" && remove:
 		var got abs.MiscDeleteTagAnswer
-		got, err = record(gen.MiscDeleteTag(ctx, abs.PathName(from)))
+		got, err = client.Record(gen.MiscDeleteTag(ctx, abs.PathName(from)))
 		n = got.NumItemsUpdated
 	case field == "tags":
 		var got abs.MiscRenameTagAnswer
-		got, err = record(gen.MiscRenameTag(ctx, abs.MiscRenameTagRequest{Tag: from, NewTag: to}))
+		got, err = client.Record(gen.MiscRenameTag(ctx, abs.MiscRenameTagRequest{Tag: from, NewTag: to}))
 		n = got.NumItemsUpdated
 	case remove:
 		var got abs.MiscDeleteGenreAnswer
-		got, err = record(gen.MiscDeleteGenre(ctx, abs.PathName(from)))
+		got, err = client.Record(gen.MiscDeleteGenre(ctx, abs.PathName(from)))
 		n = got.NumItemsUpdated
 	default:
 		var got abs.MiscRenameGenreAnswer
-		got, err = record(gen.MiscRenameGenre(ctx, abs.MiscRenameGenreRequest{Genre: from, NewGenre: to}))
+		got, err = client.Record(gen.MiscRenameGenre(ctx, abs.MiscRenameGenreRequest{Genre: from, NewGenre: to}))
 		n = got.NumItemsUpdated
 	}
 
@@ -735,10 +746,10 @@ func renameVocabulary(ctx context.Context, gen *abs.Client, field, from, to stri
 // renameNarrator renames or removes a narrator in one library, and answers how many items changed.
 func renameNarrator(ctx context.Context, gen *abs.Client, library abs.LibraryID, name, to string, remove bool) (int, error) {
 	if remove {
-		got, err := record(gen.LibraryRemoveNarrator(ctx, library, abs.PathName(name)))
+		got, err := client.Record(gen.LibraryRemoveNarrator(ctx, library, abs.PathName(name)))
 		return got.Updated, err
 	}
-	got, err := record(gen.LibraryUpdateNarrator(ctx, library, abs.PathName(name), abs.LibraryUpdateNarratorRequest{Name: to}))
+	got, err := client.Record(gen.LibraryUpdateNarrator(ctx, library, abs.PathName(name), abs.LibraryUpdateNarratorRequest{Name: to}))
 
 	return got.Updated, err
 }

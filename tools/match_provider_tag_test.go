@@ -383,7 +383,7 @@ func TestProviderTagTextSaysItIsTheDefault(t *testing.T) {
 	t.Parallel()
 
 	f := newFakeABS(t)
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newServer()
 	if _, err := RegisterAll(srv, f.gen(t), Options{}); err != nil {
 		t.Fatal(err)
 	}

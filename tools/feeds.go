@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -66,7 +68,7 @@ func feedPath(f *abs.Feed) string {
 
 // feeds are the RSS feeds the server is publishing.
 func feeds(ctx context.Context, gen *abs.Client) ([]abs.Feed, error) {
-	all, err := record(gen.RSSFeedGetAll(ctx))
+	all, err := client.Record(gen.RSSFeedGetAll(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -87,10 +89,8 @@ func registerFeedTools(r *registry) {
 	gen := r.gen
 
 	type listOut struct {
-		Total      int       `json:"total"`
-		Offset     int       `json:"offset"`
-		NextOffset int       `json:"next_offset,omitempty" jsonschema:"pass back as offset for the next page; absent on the last"`
-		Feeds      []feedRow `json:"feeds"                 jsonschema:"the RSS feeds the server is publishing"`
+		mcpregistry.PageOut
+		Feeds []feedRow `json:"feeds" jsonschema:"the RSS feeds the server is publishing"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "feed_list",
@@ -100,9 +100,8 @@ func registerFeedTools(r *registry) {
 		if err != nil {
 			return nil, listOut{}, err
 		}
-		limit, offset := pageArgs(in.Limit, in.Offset, 50)
-		page, next := pageOf(all, limit, offset)
-		out := listOut{Total: len(all), Offset: offset, NextOffset: next, Feeds: []feedRow{}}
+		page, paged := mcpregistry.Page(all, pageAt(in.Limit, in.Offset, 50))
+		out := listOut{PageOut: paged, Feeds: []feedRow{}}
 		for i := range page {
 			out.Feeds = append(out.Feeds, feedRowOf(&page[i], gen.Client.BaseURL))
 		}
@@ -165,7 +164,7 @@ func registerFeedTools(r *registry) {
 				return nil, editOut{}, fmt.Errorf("%q is a podcast: a link plays one book; open an RSS feed of the podcast instead", it.Title())
 			}
 			out := editOut{For: it.Title()}
-			shared, err := record(gen.LibraryItemFindOne(ctx, it.Id, abs.LibraryItemFindOneOptions{Expanded: "1", Include: "share"}))
+			shared, err := client.Record(gen.LibraryItemFindOne(ctx, it.Id, abs.LibraryItemFindOneOptions{Expanded: "1", Include: "share"}))
 			if err != nil {
 				return nil, editOut{}, err
 			}
@@ -189,7 +188,7 @@ func registerFeedTools(r *registry) {
 				expiresMs = time.Now().Add(time.Duration(in.ExpiresDays) * 24 * time.Hour).UnixMilli()
 			}
 			slug := cmp.Or(in.Slug, randomSlug())
-			made, err := record(gen.ShareCreateMediaItemShare(ctx, abs.ShareCreateMediaItemShareRequest{MediaItemId: it.Media.Id, MediaItemType: abs.MediaItemTypeBook, Slug: slug, ExpiresAt: int(expiresMs), IsDownloadable: &in.Downloadable}))
+			made, err := client.Record(gen.ShareCreateMediaItemShare(ctx, abs.ShareCreateMediaItemShareRequest{MediaItemId: it.Media.Id, MediaItemType: abs.MediaItemTypeBook, Slug: slug, ExpiresAt: int(expiresMs), IsDownloadable: &in.Downloadable}))
 			if err != nil {
 				return nil, editOut{}, err
 			}
@@ -257,15 +256,15 @@ func registerFeedTools(r *registry) {
 		switch kind {
 		case "item":
 			var got abs.RSSFeedOpenRSSFeedForItemAnswer
-			got, err = record(gen.RSSFeedOpenRSSFeedForItem(ctx, abs.LibraryItemID(id), abs.RSSFeedOpenRSSFeedForItemRequest{Slug: slug, ServerAddress: address}))
+			got, err = client.Record(gen.RSSFeedOpenRSSFeedForItem(ctx, abs.LibraryItemID(id), abs.RSSFeedOpenRSSFeedForItemRequest{Slug: slug, ServerAddress: address}))
 			feed = got.Feed
 		case "series":
 			var got abs.RSSFeedOpenRSSFeedForSeriesAnswer
-			got, err = record(gen.RSSFeedOpenRSSFeedForSeries(ctx, abs.SeriesID(id), abs.RSSFeedOpenRSSFeedForSeriesRequest{Slug: slug, ServerAddress: address}))
+			got, err = client.Record(gen.RSSFeedOpenRSSFeedForSeries(ctx, abs.SeriesID(id), abs.RSSFeedOpenRSSFeedForSeriesRequest{Slug: slug, ServerAddress: address}))
 			feed = got.Feed
 		default:
 			var got abs.RSSFeedOpenRSSFeedForCollectionAnswer
-			got, err = record(gen.RSSFeedOpenRSSFeedForCollection(ctx, abs.CollectionID(id), abs.RSSFeedOpenRSSFeedForCollectionRequest{Slug: slug, ServerAddress: address}))
+			got, err = client.Record(gen.RSSFeedOpenRSSFeedForCollection(ctx, abs.CollectionID(id), abs.RSSFeedOpenRSSFeedForCollectionRequest{Slug: slug, ServerAddress: address}))
 			feed = got.Feed
 		}
 		if err != nil {

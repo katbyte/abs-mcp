@@ -9,6 +9,8 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/lock"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -21,7 +23,7 @@ func resolvePlaylist(ctx context.Context, gen *abs.Client, nameOrID string) (*ab
 	if looksLikeID(nameOrID) {
 		return getPlaylist(ctx, gen, abs.PlaylistID(nameOrID))
 	}
-	all, err := record(gen.PlaylistFindAllForUser(ctx))
+	all, err := client.Record(gen.PlaylistFindAllForUser(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +33,7 @@ func resolvePlaylist(ctx context.Context, gen *abs.Client, nameOrID string) (*ab
 
 // getPlaylist is one of the API key user's playlists, with its entries.
 func getPlaylist(ctx context.Context, gen *abs.Client, id abs.PlaylistID) (*abs.Playlist, error) {
-	p, err := record(gen.PlaylistFindOne(ctx, id))
+	p, err := client.Record(gen.PlaylistFindOne(ctx, id))
 	if err != nil {
 		return nil, err
 	}
@@ -40,7 +42,7 @@ func getPlaylist(ctx context.Context, gen *abs.Client, id abs.PlaylistID) (*abs.
 
 // libraryPlaylists are the API key user's playlists in one library.
 func libraryPlaylists(ctx context.Context, gen *abs.Client, library abs.LibraryID) ([]abs.Playlist, error) {
-	got, err := record(gen.LibraryGetUserPlaylistsForLibrary(ctx, library))
+	got, err := client.Record(gen.LibraryGetUserPlaylistsForLibrary(ctx, library))
 	if err != nil {
 		return nil, err
 	}
@@ -176,10 +178,8 @@ func registerPlaylistTools(r *registry) {
 		pageIn
 	}
 	type listOut struct {
-		Total      int   `json:"total"`
-		Offset     int   `json:"offset"`
-		NextOffset int   `json:"next_offset,omitempty" jsonschema:"pass back as offset for the next page; absent on the last"`
-		Playlists  []row `json:"playlists"             jsonschema:"playlists belong to the API key's user"`
+		mcpregistry.PageOut
+		Playlists []row `json:"playlists" jsonschema:"playlists belong to the API key's user"`
 	}
 	add(r, readTool, &mcp.Tool{
 		Name:        "playlist_list",
@@ -195,15 +195,14 @@ func registerPlaylistTools(r *registry) {
 				return nil, listOut{}, err
 			}
 		} else {
-			all, err := record(gen.PlaylistFindAllForUser(ctx))
+			all, err := client.Record(gen.PlaylistFindAllForUser(ctx))
 			if err != nil {
 				return nil, listOut{}, err
 			}
 			pls = all.Playlists
 		}
-		limit, offset := pageArgs(in.Limit, in.Offset, 50)
-		page, next := pageOf(pls, limit, offset)
-		out := listOut{Total: len(pls), Offset: offset, NextOffset: next, Playlists: []row{}}
+		page, paged := mcpregistry.Page(pls, pageAt(in.Limit, in.Offset, 50))
+		out := listOut{PageOut: paged, Playlists: []row{}}
 		for i := range page {
 			out.Playlists = append(out.Playlists, rowOf(&page[i]))
 		}
@@ -276,7 +275,7 @@ func registerPlaylistTools(r *registry) {
 			if err := playlistNameInUse(ctx, gen, c.LibraryId, name, ""); err != nil {
 				return nil, row{}, err
 			}
-			p, err := record(gen.PlaylistCreateFromCollection(ctx, c.Id))
+			p, err := client.Record(gen.PlaylistCreateFromCollection(ctx, c.Id))
 			if err != nil {
 				return nil, row{}, err
 			}
@@ -287,7 +286,7 @@ func registerPlaylistTools(r *registry) {
 				rename = name
 			}
 			if rename != "" || in.Description != "" {
-				if p, err = record(gen.PlaylistUpdate(ctx, p.Id, abs.PlaylistUpdateRequest{Name: rename, Description: in.Description})); err != nil {
+				if p, err = client.Record(gen.PlaylistUpdate(ctx, p.Id, abs.PlaylistUpdateRequest{Name: rename, Description: in.Description})); err != nil {
 					return nil, row{}, err
 				}
 			}
@@ -315,7 +314,7 @@ func registerPlaylistTools(r *registry) {
 				refs = append(refs, entries[i].ref())
 			}
 		}
-		p, err := record(gen.PlaylistCreate(ctx, abs.PlaylistCreateRequest{LibraryId: lib.Id, Name: name, Description: in.Description, Items: refs}))
+		p, err := client.Record(gen.PlaylistCreate(ctx, abs.PlaylistCreateRequest{LibraryId: lib.Id, Name: name, Description: in.Description, Items: refs}))
 		if err != nil {
 			return nil, row{}, err
 		}
@@ -429,7 +428,7 @@ func registerPlaylistTools(r *registry) {
 			return fmt.Errorf("%s, but %s failed: %w", strings.Join(done, " and "), what, err)
 		}
 		if name != "" || in.Description != "" {
-			updated, uerr := record(gen.PlaylistUpdate(ctx, p.Id, abs.PlaylistUpdateRequest{Name: name, Description: in.Description}))
+			updated, uerr := client.Record(gen.PlaylistUpdate(ctx, p.Id, abs.PlaylistUpdateRequest{Name: name, Description: in.Description}))
 			if uerr != nil {
 				return nil, editOut{}, uerr
 			}
@@ -438,7 +437,7 @@ func registerPlaylistTools(r *registry) {
 		}
 		if len(add) > 0 {
 			send, labels := refs(add)
-			updated, aerr := record(gen.PlaylistAddBatch(ctx, p.Id, abs.PlaylistAddBatchRequest{Items: send}))
+			updated, aerr := client.Record(gen.PlaylistAddBatch(ctx, p.Id, abs.PlaylistAddBatchRequest{Items: send}))
 			if aerr != nil {
 				return nil, editOut{}, failed("adding the entries", aerr)
 			}

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -302,9 +303,9 @@ func registerMatchBatchTools(r *registry) {
 			return nil, batchOut{}, err
 		}
 		providers := prov.providersFor(in.Providers, lib.Provider)
-		limit, offset := min(mcpregistry.LimitOr(in.Limit, 20), 50), max(in.Offset, 0)
-		items, total, err := window(offset, limit, func(page int) ([]abs.LibraryItemMinified, int, error) {
-			res, ierr := record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(limit), Page: new(page), Sort: "media.metadata.title", Filter: encoded, Minified: "1"}))
+		// scoring a book is a search at every provider, so a window is a few of them
+		items, paged, err := mcpregistry.Window(mcpregistry.PageIn{Limit: min(mcpregistry.LimitOr(in.Limit, 20), 50), Offset: in.Offset}, func(page, size int) ([]abs.LibraryItemMinified, int, error) {
+			res, ierr := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(size), Page: new(page - 1), Sort: "media.metadata.title", Filter: encoded, Minified: "1"}))
 			if ierr != nil {
 				return nil, 0, ierr
 			}
@@ -314,7 +315,7 @@ func registerMatchBatchTools(r *registry) {
 			return nil, batchOut{}, err
 		}
 
-		out := batchOut{Library: lib.Name, Providers: providers, Filter: filter, Offset: offset, Total: total, Rows: []batchRow{}}
+		out := batchOut{Library: lib.Name, Providers: providers, Filter: filter, Offset: paged.Offset, Total: paged.Total, Rows: []batchRow{}}
 		for i := range items {
 			it := &items[i]
 			filledMinified(it)
@@ -332,12 +333,12 @@ func registerMatchBatchTools(r *registry) {
 			out.Counts.add(row.Confidence)
 			out.Rows = append(out.Rows, row)
 		}
-		if out.NextOffset = mcpregistry.NextOffset(offset, len(items), total); out.NextOffset > 0 {
+		if out.NextOffset = paged.NextOffset; out.NextOffset > 0 {
 			// a matched book leaves a missing: filter, and the listing closes
 			// up behind it: next_offset after applying would start as many
 			// books past the ones not yet seen as were applied
 			if group, _, _ := strings.Cut(filter, ":"); strings.EqualFold(strings.TrimSpace(group), "missing") {
-				out.Paging = fmt.Sprintf("the books matched from this window leave %s and the ones after them move up: after applying rows, ask for offset %d again; next_offset only when none were applied", filter, offset)
+				out.Paging = fmt.Sprintf("the books matched from this window leave %s and the ones after them move up: after applying rows, ask for offset %d again; next_offset only when none were applied", filter, paged.Offset)
 			}
 		}
 

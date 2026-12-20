@@ -117,91 +117,15 @@ func seriesLine(name, sequence string) string {
 	return name + " #" + sequence
 }
 
-// Minified is the item as a library's list sends it. The server writes the whole item by spreading the short one and adding to it, so every
-// field of the short form is here to copy; the list's own additions, the series it was filtered by and the collapsed series, are not.
+// Minified is the item as a library's list sends it: the list's own additions, the series it was filtered by and the collapsed series, are not
+// here. An item with no media, or no metadata, has empty ones, so a caller can read its title without asking first.
 func (i LibraryItemExpanded) Minified() LibraryItemMinified {
-	out := LibraryItemMinified{
-		AddedAt:          i.AddedAt,
-		BirthtimeMs:      i.BirthtimeMs,
-		CtimeMs:          i.CtimeMs,
-		FolderId:         i.FolderId,
-		Id:               i.Id,
-		Ino:              i.Ino,
-		IsFile:           i.IsFile,
-		IsInvalid:        i.IsInvalid,
-		IsMissing:        i.IsMissing,
-		LibraryId:        i.LibraryId,
-		MediaType:        i.MediaType,
-		MtimeMs:          i.MtimeMs,
-		NumFiles:         i.NumFiles,
-		OldLibraryItemId: i.OldLibraryItemId,
-		Path:             i.Path,
-		RecentEpisode:    i.RecentEpisode,
-		RelPath:          i.RelPath,
-		Size:             i.Size,
-		UpdatedAt:        i.UpdatedAt,
-		Media:            &LibraryItemMinifiedMedia{Metadata: &LibraryItemMinifiedMediaMetadata{}},
+	out := i.ToLibraryItemMinified()
+	if out.Media == nil {
+		out.Media = &LibraryItemMinifiedMedia{}
 	}
-	if i.MediaItemShare != nil {
-		out.MediaItemShare = i.MediaItemShare
-	}
-	if i.RssFeed != nil {
-		out.RssFeed = i.RssFeed
-	}
-	if i.Media == nil {
-		return out
-	}
-
-	m := i.Media
-	out.Media = &LibraryItemMinifiedMedia{
-		AutoDownloadEpisodes:     m.AutoDownloadEpisodes,
-		AutoDownloadSchedule:     m.AutoDownloadSchedule,
-		CoverPath:                m.CoverPath,
-		Duration:                 m.Duration,
-		EbookFormat:              m.EbookFormat,
-		Id:                       m.Id,
-		LastEpisodeCheck:         m.LastEpisodeCheck,
-		MaxEpisodesToKeep:        m.MaxEpisodesToKeep,
-		MaxNewEpisodesToDownload: m.MaxNewEpisodesToDownload,
-		NumAudioFiles:            m.NumAudioFiles,
-		NumChapters:              m.NumChapters,
-		NumEpisodes:              m.NumEpisodes,
-		NumTracks:                m.NumTracks,
-		Size:                     m.Size,
-		Tags:                     m.Tags,
-		Metadata:                 &LibraryItemMinifiedMediaMetadata{},
-	}
-	if m.Metadata == nil {
-		return out
-	}
-
-	d := m.Metadata
-	out.Media.Metadata = &LibraryItemMinifiedMediaMetadata{
-		Abridged:          d.Abridged,
-		Asin:              d.Asin,
-		Author:            d.Author,
-		AuthorName:        d.AuthorName,
-		AuthorNameLF:      d.AuthorNameLF,
-		Description:       d.Description,
-		Explicit:          d.Explicit,
-		FeedUrl:           d.FeedUrl,
-		Genres:            d.Genres,
-		ImageUrl:          d.ImageUrl,
-		Isbn:              d.Isbn,
-		ItunesArtistId:    d.ItunesArtistId,
-		ItunesId:          d.ItunesId,
-		ItunesPageUrl:     d.ItunesPageUrl,
-		Language:          d.Language,
-		NarratorName:      d.NarratorName,
-		PublishedDate:     d.PublishedDate,
-		PublishedYear:     d.PublishedYear,
-		Publisher:         d.Publisher,
-		ReleaseDate:       d.ReleaseDate,
-		SeriesName:        d.SeriesName,
-		Subtitle:          d.Subtitle,
-		Title:             d.Title,
-		TitleIgnorePrefix: d.TitleIgnorePrefix,
-		Type:              d.Type,
+	if out.Media.Metadata == nil {
+		out.Media.Metadata = &LibraryItemMinifiedMediaMetadata{}
 	}
 
 	return out

@@ -32,11 +32,34 @@ type titleFinding struct {
 // Applied to normalized text, where punctuation is already gone.
 const seriesMarkerWords = `(?:\s+series)?\s*(?:book|bk|vol|volume|no|part|number)?\s*\d+(?:\s\d+)?`
 
+// seriesShapes are the patterns of each series name a sweep has met, made once: a library holds a few hundred series over thousands of books,
+// and making them again for every book was most of what the title check cost.
+type seriesShapes map[string]seriesShape
+
+// seriesShape is a title that is a series name, with or without a number (whole), and one that carries the name and a number (within).
+type seriesShape struct{ whole, within *regexp.Regexp }
+
+// of is the shape of a normalized series name.
+func (s seriesShapes) of(name string) seriesShape {
+	if shape, ok := s[name]; ok {
+		return shape
+	}
+
+	q := regexp.QuoteMeta(name)
+	shape := seriesShape{
+		whole:  regexp.MustCompile(`^` + q + `(?:` + seriesMarkerWords + `)?$`),
+		within: regexp.MustCompile(`(?:^|\s)` + q + seriesMarkerWords + `(?:\s|$)`),
+	}
+	s[name] = shape
+
+	return shape
+}
+
 // seriesShapedTitle says how a title is shaped like its series, or "" when
 // it is not. Both are compared normalized, the title without its
 // parentheticals (and with them, for a series written in brackets), and the
 // series with and without a leading "The".
-func seriesShapedTitle(title string, seriesNames []string) string {
+func seriesShapedTitle(title string, seriesNames []string, shapes seriesShapes) string {
 	t, raw := norm(pathStrip(title)), norm(title) // "[Jumper, #2.5]" is a bracket the strip would take
 	if t == "" {
 		return ""
@@ -50,11 +73,11 @@ func seriesShapedTitle(title string, seriesNames []string) string {
 			if name == "" {
 				continue
 			}
-			q := regexp.QuoteMeta(name)
-			if regexp.MustCompile(`^` + q + `(?:` + seriesMarkerWords + `)?$`).MatchString(t) {
+			shape := shapes.of(name)
+			if shape.whole.MatchString(t) {
 				return "series_as_title"
 			}
-			if in := regexp.MustCompile(`(?:^|\s)` + q + seriesMarkerWords + `(?:\s|$)`); in.MatchString(t) || in.MatchString(raw) {
+			if shape.within.MatchString(t) || shape.within.MatchString(raw) {
 				return "series_in_title"
 			}
 		}
@@ -78,6 +101,7 @@ func folderTitle(relPath string) string {
 // titleFindings runs the title check over what the numbering sweep gathered.
 func (c *numberingCollector) titleFindings() []titleFinding {
 	var out []titleFinding
+	shapes := seriesShapes{}
 	for _, it := range c.items {
 		suggest := folderTitle(it.RelPath)
 		if suggest == "" || pathWords(suggest) == pathWords(it.Title) {
@@ -90,7 +114,7 @@ func (c *numberingCollector) titleFindings() []titleFinding {
 		if folderSeries, _ := folderNumber(it.RelPath); folderSeries != "" {
 			names = append(names, folderSeries)
 		}
-		problem := seriesShapedTitle(it.Title, names)
+		problem := seriesShapedTitle(it.Title, names, shapes)
 		if problem == "" || len(names) == 0 {
 			continue
 		}

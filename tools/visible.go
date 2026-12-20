@@ -8,6 +8,7 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 )
 
 // An account can be kept from some of the books in a library it can open:
@@ -22,7 +23,7 @@ import (
 // restrictedKey reports whether the API key's user is kept from some books by
 // tag or by the explicit flag.
 func restrictedKey(ctx context.Context, gen *abs.Client) (bool, error) {
-	me, err := record(gen.MeGetCurrentUser(ctx))
+	me, err := client.Record(gen.MeGetCurrentUser(ctx))
 	if err != nil {
 		return false, err
 	}

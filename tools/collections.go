@@ -9,6 +9,8 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/lock"
+	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -21,7 +23,7 @@ func resolveCollection(ctx context.Context, gen *abs.Client, nameOrID string) (*
 	if looksLikeID(nameOrID) {
 		return getCollection(ctx, gen, abs.CollectionID(nameOrID))
 	}
-	all, err := record(gen.CollectionFindAll(ctx))
+	all, err := client.Record(gen.CollectionFindAll(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +33,7 @@ func resolveCollection(ctx context.Context, gen *abs.Client, nameOrID string) (*
 
 // getCollection is one collection, with its books.
 func getCollection(ctx context.Context, gen *abs.Client, id abs.CollectionID) (*abs.Collection, error) {
-	c, err := record(gen.CollectionFindOne(ctx, id))
+	c, err := client.Record(gen.CollectionFindOne(ctx, id))
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +43,7 @@ func getCollection(ctx context.Context, gen *abs.Client, id abs.CollectionID) (*
 
 // libraryCollections are the collections of one library.
 func libraryCollections(ctx context.Context, gen *abs.Client, library abs.LibraryID) ([]abs.Collection, error) {
-	got, err := record(gen.LibraryGetCollectionsForLibrary(ctx, library))
+	got, err := client.Record(gen.LibraryGetCollectionsForLibrary(ctx, library))
 	if err != nil {
 		return nil, err
 	}
@@ -125,9 +127,7 @@ func registerCollectionTools(r *registry) {
 		pageIn
 	}
 	type listOut struct {
-		Total       int   `json:"total"`
-		Offset      int   `json:"offset"`
-		NextOffset  int   `json:"next_offset,omitempty" jsonschema:"pass back as offset for the next page; absent on the last"`
+		mcpregistry.PageOut
 		Collections []row `json:"collections"`
 	}
 	add(r, readTool, &mcp.Tool{
@@ -144,15 +144,14 @@ func registerCollectionTools(r *registry) {
 				return nil, listOut{}, err
 			}
 		} else {
-			all, err := record(gen.CollectionFindAll(ctx))
+			all, err := client.Record(gen.CollectionFindAll(ctx))
 			if err != nil {
 				return nil, listOut{}, err
 			}
 			cols = all.Collections
 		}
-		limit, offset := pageArgs(in.Limit, in.Offset, 50)
-		page, next := pageOf(cols, limit, offset)
-		out := listOut{Total: len(cols), Offset: offset, NextOffset: next, Collections: []row{}}
+		page, paged := mcpregistry.Page(cols, pageAt(in.Limit, in.Offset, 50))
+		out := listOut{PageOut: paged, Collections: []row{}}
 		for i := range page {
 			out.Collections = append(out.Collections, rowOf(&page[i]))
 		}
@@ -213,7 +212,7 @@ func registerCollectionTools(r *registry) {
 		if err != nil {
 			return nil, row{}, err
 		}
-		c, err := record(gen.CollectionCreate(ctx, abs.CollectionCreateRequest{LibraryId: lib.Id, Name: name, Description: in.Description, Books: bookIDs(books)}))
+		c, err := client.Record(gen.CollectionCreate(ctx, abs.CollectionCreateRequest{LibraryId: lib.Id, Name: name, Description: in.Description, Books: bookIDs(books)}))
 		if err != nil {
 			return nil, row{}, err
 		}
@@ -320,7 +319,7 @@ func registerCollectionTools(r *registry) {
 			return fmt.Errorf("%s, but %s failed: %w", strings.Join(done, " and "), what, err)
 		}
 		if name != "" || in.Description != "" {
-			updated, err := record(gen.CollectionUpdate(ctx, c.Id, abs.CollectionUpdateRequest{Name: name, Description: in.Description}))
+			updated, err := client.Record(gen.CollectionUpdate(ctx, c.Id, abs.CollectionUpdateRequest{Name: name, Description: in.Description}))
 			if err != nil {
 				return nil, editOut{}, err
 			}
@@ -328,7 +327,7 @@ func registerCollectionTools(r *registry) {
 			done = append(done, "the name or description was changed")
 		}
 		if len(add) > 0 {
-			updated, err := record(gen.CollectionAddBatch(ctx, c.Id, abs.CollectionAddBatchRequest{Books: bookIDs(add)}))
+			updated, err := client.Record(gen.CollectionAddBatch(ctx, c.Id, abs.CollectionAddBatchRequest{Books: bookIDs(add)}))
 			if err != nil {
 				return nil, editOut{}, failed("adding the books", err)
 			}
@@ -342,7 +341,7 @@ func registerCollectionTools(r *registry) {
 			done = append(done, fmt.Sprintf("%d books were added", len(add)))
 		}
 		if len(remove) > 0 {
-			updated, err := record(gen.CollectionRemoveBatch(ctx, c.Id, abs.CollectionRemoveBatchRequest{Books: bookIDs(remove)}))
+			updated, err := client.Record(gen.CollectionRemoveBatch(ctx, c.Id, abs.CollectionRemoveBatchRequest{Books: bookIDs(remove)}))
 			if err != nil {
 				return nil, editOut{}, failed("removing the books", err)
 			}

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	pclient "github.com/katbyte/pandorest/client"
 )
 
 // --- progress and bookmarks ---------------------------------------------
@@ -96,7 +97,7 @@ func TestBookmarkUpdateAndGenreRename(t *testing.T) {
 	if len(genres) == 0 {
 		t.Skip("no genres set")
 	}
-	renamed, err := record(client.MiscRenameGenre(ctx, abs.MiscRenameGenreRequest{Genre: genres[0], NewGenre: "SDK Genre Renamed"}))
+	renamed, err := pclient.Record(client.MiscRenameGenre(ctx, abs.MiscRenameGenreRequest{Genre: genres[0], NewGenre: "SDK Genre Renamed"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +123,7 @@ func TestProgressAndBookmarkExtras(t *testing.T) {
 	}
 	t.Cleanup(func() {
 		for _, it := range items {
-			if p, err := record(client.MeGetMediaProgress2(afterwards(t), it.Id)); err == nil {
+			if p, err := pclient.Record(client.MeGetMediaProgress2(afterwards(t), it.Id)); err == nil {
 				_ = errorOf(client.MeRemoveMediaProgress(afterwards(t), p.Id))
 			}
 		}

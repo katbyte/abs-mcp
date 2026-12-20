@@ -153,7 +153,7 @@ func TestNameShapeDetectors(t *testing.T) {
 		{"jim dale", "kim dale", false},     // a typo, not a truncation
 		{"jack evans", "evans jack", false}, // reordered is not contained
 	} {
-		if got := truncationOf(tc.short, tc.long); got != tc.want {
+		if got := truncationOf(nameShapeOf(tc.short), nameShapeOf(tc.long)); got != tc.want {
 			t.Errorf("truncationOf(%q, %q) = %v, want %v", tc.short, tc.long, got, tc.want)
 		}
 	}

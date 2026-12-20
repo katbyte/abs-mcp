@@ -89,18 +89,28 @@ func cleanName(original string, words int) string {
 	return strings.TrimSpace(original)
 }
 
+// nameShape is a normalized name as truncationOf compares it, worked out once: a sweep compares every name with every other.
+type nameShape struct {
+	name     string
+	squeezed string // without its spaces
+	words    []string
+}
+
+func nameShapeOf(name string) nameShape {
+	return nameShape{name: name, squeezed: strings.ReplaceAll(name, " ", ""), words: strings.Fields(name)}
+}
+
 // truncationOf reports whether short is long cut off ("fajer al" in "fajer al
 // kaisi", "full cast" in "full cast recording") or the same name without its
-// middle initials ("jack evans" in "jack r b evans"). Both are normalized.
-func truncationOf(short, long string) bool {
-	if short == long {
+// middle initials ("jack evans" in "jack r b evans").
+func truncationOf(short, long nameShape) bool {
+	if short.name == long.name {
 		return false
 	}
-	ss, ls := strings.ReplaceAll(short, " ", ""), strings.ReplaceAll(long, " ", "")
-	if len(ss) >= 6 && strings.HasPrefix(ls, ss) {
+	if len(short.squeezed) >= 6 && strings.HasPrefix(long.squeezed, short.squeezed) {
 		return true
 	}
-	sw, lw := strings.Fields(short), strings.Fields(long)
+	sw, lw := short.words, long.words
 	if len(sw) < 2 || len(sw) >= len(lw) || sw[0] != lw[0] || sw[len(sw)-1] != lw[len(lw)-1] {
 		return false
 	}

@@ -186,7 +186,7 @@ func toolCaller(t *testing.T, f *fakeABS) func(name string, args map[string]any)
 func callerWith(t *testing.T, f *fakeABS, opts Options) func(name string, args map[string]any) (map[string]any, error) {
 	t.Helper()
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newServer()
 	if _, err := RegisterAll(srv, f.gen(t), opts); err != nil {
 		t.Fatal(err)
 	}
@@ -199,7 +199,7 @@ func callerWith(t *testing.T, f *fakeABS, opts Options) func(name string, args m
 func registryCaller(t *testing.T, f *fakeABS) (r *registry, call func(name string, args map[string]any) (map[string]any, error)) {
 	t.Helper()
 
-	srv := mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil)
+	srv := newServer()
 	r = &registry{gen: f.gen(t), opts: Options{EnableDelete: true}}
 	queueTools(r)
 	registerEvery(t, r, srv)

@@ -14,6 +14,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	mcpregistry "github.com/katbyte/go-kt/mcp/registry"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -171,7 +172,7 @@ func registerPodcastTools(r *registry) {
 					continue
 				}
 				podcastLibs++
-				recent, err := record(gen.LibraryGetRecentEpisodes(ctx, libs[i].Id, abs.LibraryGetRecentEpisodesOptions{Limit: new(mcpregistry.LimitOr(in.Limit, defaultLimit)), Page: new(0)}))
+				recent, err := client.Record(gen.LibraryGetRecentEpisodes(ctx, libs[i].Id, abs.LibraryGetRecentEpisodesOptions{Limit: new(mcpregistry.LimitOr(in.Limit, defaultLimit)), Page: new(0)}))
 				if err != nil {
 					return nil, episodesOut{}, err
 				}
@@ -192,7 +193,7 @@ func registerPodcastTools(r *registry) {
 			return nil, episodesOut{}, err
 		}
 		progress := map[abs.EpisodeID]*abs.MediaProgress{}
-		me, err := record(gen.MeGetCurrentUser(ctx))
+		me, err := client.Record(gen.MeGetCurrentUser(ctx))
 		if err != nil {
 			return nil, episodesOut{}, fmt.Errorf("reading the episodes' progress: %w", err)
 		}
@@ -352,7 +353,7 @@ func registerPodcastTools(r *registry) {
 			out.Episode = summarizeEpisode(e, it.Title(), false, nil)
 			return nil, out, nil
 		}
-		updated, err := record(gen.PodcastUpdateEpisode(ctx, it.Id, e.Id, upd))
+		updated, err := client.Record(gen.PodcastUpdateEpisode(ctx, it.Id, e.Id, upd))
 		if err != nil {
 			return nil, episodeEditOut{}, err
 		}
@@ -360,7 +361,7 @@ func registerPodcastTools(r *registry) {
 		// the reply is the podcast as saved; the episode is read out of it
 		after := episodeByID(&updated, e.Id)
 		if after == nil {
-			got, gerr := record(gen.PodcastGetEpisode(ctx, it.Id, e.Id))
+			got, gerr := client.Record(gen.PodcastGetEpisode(ctx, it.Id, e.Id))
 			if gerr != nil {
 				return nil, episodeEditOut{}, fmt.Errorf("edited %q, but reading it back failed: %w", e.Title, gerr)
 			}
@@ -453,7 +454,7 @@ func registerPodcastTools(r *registry) {
 		if in.Limit > 0 {
 			opts.Limit = &in.Limit
 		}
-		found, err := record(gen.PodcastCheckNewEpisodes(ctx, it.Id, opts))
+		found, err := client.Record(gen.PodcastCheckNewEpisodes(ctx, it.Id, opts))
 		if err != nil {
 			return nil, checkNewOut{}, err
 		}
@@ -696,7 +697,7 @@ func registerPodcastTools(r *registry) {
 			return nil, addOut{}, fmt.Errorf("library %q has no folders", lib.Name)
 		}
 
-		parsed, err := record(gen.PodcastGetPodcastFeed(ctx, abs.PodcastGetPodcastFeedRequest{RssFeed: in.FeedURL}))
+		parsed, err := client.Record(gen.PodcastGetPodcastFeed(ctx, abs.PodcastGetPodcastFeedRequest{RssFeed: in.FeedURL}))
 		if err != nil {
 			return nil, addOut{}, err
 		}
@@ -729,7 +730,7 @@ func registerPodcastTools(r *registry) {
 			return nil, addOut{}, err
 		}
 
-		made, err := record(gen.PodcastCreate(ctx, abs.PodcastCreateRequest{
+		made, err := client.Record(gen.PodcastCreate(ctx, abs.PodcastCreateRequest{
 			LibraryId: lib.Id, FolderId: lib.Folders[0].Id, Path: dir,
 			Media: &abs.PodcastCreateRequestMedia{AutoDownloadEpisodes: new(in.AutoDownload), Metadata: &abs.PodcastCreateRequestMediaMetadata{
 				Title: meta.Title, Author: meta.Author, Description: meta.Description, ReleaseDate: meta.PubDate, Genres: meta.Categories,
@@ -806,7 +807,7 @@ func registerPodcastTools(r *registry) {
 		if upd.AutoDownloadEpisodes == nil && upd.AutoDownloadSchedule == "" && upd.MaxEpisodesToKeep == nil && upd.MaxNewEpisodesToDownload == nil {
 			return nil, settingsOut{}, errors.New("nothing to change")
 		}
-		updated, err := record(gen.LibraryItemUpdateMedia(ctx, it.Id, upd))
+		updated, err := client.Record(gen.LibraryItemUpdateMedia(ctx, it.Id, upd))
 		if err != nil {
 			return nil, settingsOut{}, err
 		}
@@ -834,7 +835,7 @@ func registerPodcastTools(r *registry) {
 func feedEpisodes(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpanded, title string) ([]abs.RssPodcastEpisode, error) {
 	var eps []abs.RssPodcastEpisode
 	if strings.TrimSpace(title) != "" {
-		found, err := record(gen.PodcastFindEpisode(ctx, it.Id, abs.PodcastFindEpisodeOptions{Title: title}))
+		found, err := client.Record(gen.PodcastFindEpisode(ctx, it.Id, abs.PodcastFindEpisodeOptions{Title: title}))
 		if err != nil {
 			return nil, err
 		}
@@ -847,7 +848,7 @@ func feedEpisodes(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpan
 		if it.Media.Metadata.FeedUrl == "" {
 			return nil, errors.New("podcast has no feed url")
 		}
-		feed, err := record(gen.PodcastGetPodcastFeed(ctx, abs.PodcastGetPodcastFeedRequest{RssFeed: it.Media.Metadata.FeedUrl}))
+		feed, err := client.Record(gen.PodcastGetPodcastFeed(ctx, abs.PodcastGetPodcastFeedRequest{RssFeed: it.Media.Metadata.FeedUrl}))
 		if err != nil {
 			return nil, err
 		}
@@ -1031,7 +1032,7 @@ func queuedURLs(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpande
 // downloadQueue is the episode a library is downloading and those waiting. The server keeps every read under /api/libraries until its database
 // is next written, and the queue is not in it, so the queue is asked for in a random sort, the one read that is never kept.
 func downloadQueue(ctx context.Context, gen *abs.Client, library abs.LibraryID) (current *abs.PodcastEpisodeDownload, queue []abs.PodcastEpisodeDownload, err error) {
-	got, err := record(gen.LibraryGetEpisodeDownloadQueue(ctx, library, abs.LibraryGetEpisodeDownloadQueueOptions{Sort: "random"}))
+	got, err := client.Record(gen.LibraryGetEpisodeDownloadQueue(ctx, library, abs.LibraryGetEpisodeDownloadQueueOptions{Sort: "random"}))
 	if err != nil {
 		return nil, nil, err
 	}

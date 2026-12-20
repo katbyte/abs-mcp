@@ -16,6 +16,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/mcp/acctest"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 )
 
 // fetch gets a url as a listener would, with no account: the status and the
@@ -211,7 +212,7 @@ func TestFeedEditLinkExpiresAndDownloads(t *testing.T) {
 
 // itemShare is the share link open on a book, as the server holds it, or nil for none.
 func itemShare(admin *abs.Client, id string) (*abs.MediaItemShareForClient, error) {
-	it, err := record(admin.LibraryItemFindOne(ctx, abs.LibraryItemID(id), abs.LibraryItemFindOneOptions{Expanded: "1", Include: "share"}))
+	it, err := client.Record(admin.LibraryItemFindOne(ctx, abs.LibraryItemID(id), abs.LibraryItemFindOneOptions{Expanded: "1", Include: "share"}))
 	if err != nil {
 		return nil, err
 	}

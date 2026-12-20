@@ -18,6 +18,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/abs-mcp/tools"
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/pandorest/client"
 )
 
 // A non-admin account plays a book the way an app does - open a session,
@@ -29,7 +30,7 @@ func TestJourneyPlaybackReachesEveryListeningTool(t *testing.T) {
 	requireProviders(t)
 
 	listener := newUser(t, "zzyzx-listener", abs.UserCreateRequest{})
-	client, err := connect(listener.Token)
+	player, err := connect(listener.Token)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +38,7 @@ func TestJourneyPlaybackReachesEveryListeningTool(t *testing.T) {
 	bookID := itemID(t, "Fiction", book)
 	named := map[string]any{"user": listener.Name}
 
-	session, err := record(client.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(bookID), abs.LibraryItemStartPlaybackSessionRequest{
+	session, err := client.Record(player.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(bookID), abs.LibraryItemStartPlaybackSessionRequest{
 		MediaPlayer: "zzyzx-player", SupportedMimeTypes: []string{"audio/mpeg"}, ForceDirectPlay: new(true),
 		DeviceInfo: &abs.LibraryItemStartPlaybackSessionRequestDeviceInfo{ClientName: "Zzyzx Client", DeviceName: "a journey"},
 	}))
@@ -47,12 +48,12 @@ func TestJourneyPlaybackReachesEveryListeningTool(t *testing.T) {
 	closed := false
 	t.Cleanup(func() {
 		if !closed {
-			if _, err := client.SessionClose(ctx, session.Id, abs.SessionCloseRequest{}); err != nil {
+			if _, err := player.SessionClose(ctx, session.Id, abs.SessionCloseRequest{}); err != nil {
 				t.Errorf("closing the session the test left open: %v", err)
 			}
 		}
 	})
-	if _, err := client.SessionSync(ctx, session.Id, abs.SessionSyncRequest{CurrentTime: 0.5, TimeListened: 0.5}); err != nil {
+	if _, err := player.SessionSync(ctx, session.Id, abs.SessionSyncRequest{CurrentTime: 0.5, TimeListened: 0.5}); err != nil {
 		t.Fatalf("syncing: %v", err)
 	}
 
@@ -108,7 +109,7 @@ func TestJourneyPlaybackReachesEveryListeningTool(t *testing.T) {
 		}
 	})
 
-	if _, err := client.SessionClose(ctx, session.Id, abs.SessionCloseRequest{CurrentTime: 0.6, TimeListened: 0.1}); err != nil {
+	if _, err := player.SessionClose(ctx, session.Id, abs.SessionCloseRequest{CurrentTime: 0.6, TimeListened: 0.1}); err != nil {
 		t.Fatalf("closing: %v", err)
 	}
 	closed = true

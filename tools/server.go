@@ -11,6 +11,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/pointer"
 	"github.com/katbyte/go-kt/version"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -49,11 +50,11 @@ func registerServerTools(r *registry) {
 		Name:        "server_info",
 		Description: "Check connectivity and see the whole server at once: its version and this MCP server's, the user the API key acts as and their permissions, the libraries, the metadata providers available for matching, and - for an admin key - server-wide item counts, disk usage, user count and how many people are listening. Call this first when unsure what the key can do. server_sessions lists who is playing what.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ any) (*mcp.CallToolResult, infoOut, error) {
-		status, err := record(gen.ServerGetStatus(ctx))
+		status, err := client.Record(gen.ServerGetStatus(ctx))
 		if err != nil {
 			return nil, infoOut{}, err
 		}
-		me, err := record(gen.MeGetCurrentUser(ctx))
+		me, err := client.Record(gen.MeGetCurrentUser(ctx))
 		if err != nil {
 			return nil, infoOut{}, err
 		}
@@ -79,7 +80,7 @@ func registerServerTools(r *registry) {
 		for i := range libs {
 			out.Libraries = append(out.Libraries, libraryRowOf(&libs[i]))
 		}
-		providers, err := record(gen.SearchGetAllProviders(ctx))
+		providers, err := client.Record(gen.SearchGetAllProviders(ctx))
 		if err != nil {
 			return nil, infoOut{}, fmt.Errorf("reading the server's metadata providers: %w", err)
 		}
@@ -89,7 +90,7 @@ func registerServerTools(r *registry) {
 		// the totals are admin-only, and this is the one tool that has to answer
 		// for any key: a key the server refuses them is told so, as it would
 		// read the silence as an empty server; any other failure is an error
-		st, err := record(gen.StatsGetServerStats(ctx))
+		st, err := client.Record(gen.StatsGetServerStats(ctx))
 		switch {
 		case err == nil:
 			books := cmp.Or(st.Books, &abs.StatsGetServerStatsAnswerBooks{})
@@ -103,11 +104,11 @@ func registerServerTools(r *registry) {
 				BooksSize:    int64(books.TotalSize),
 				PodcastsSize: int64(podcasts.TotalSize),
 			}
-			users, uerr := record(gen.UserFindAll(ctx))
+			users, uerr := client.Record(gen.UserFindAll(ctx))
 			if uerr != nil {
 				return nil, infoOut{}, fmt.Errorf("counting the server's users: %w", uerr)
 			}
-			sessions, serr := record(gen.SessionGetOpenSessions(ctx))
+			sessions, serr := client.Record(gen.SessionGetOpenSessions(ctx))
 			if serr != nil {
 				return nil, infoOut{}, fmt.Errorf("counting the open sessions: %w", serr)
 			}
@@ -169,13 +170,13 @@ func registerServerTools(r *registry) {
 		if in.Limit < 0 || in.Limit > maxLogLines {
 			return nil, tasksOut{}, fmt.Errorf("limit %d: 1 to %d", in.Limit, maxLogLines)
 		}
-		tasks, err := record(gen.MiscGetTasks(ctx))
+		tasks, err := client.Record(gen.MiscGetTasks(ctx))
 		if err != nil {
 			return nil, tasksOut{}, err
 		}
 		out := tasksOut{Tasks: []taskRow{}}
 		if in.Log {
-			logs, err := record(gen.MiscGetLoggerData(ctx))
+			logs, err := client.Record(gen.MiscGetLoggerData(ctx))
 			if err != nil {
 				return nil, tasksOut{}, err
 			}
@@ -220,7 +221,7 @@ func registerServerTools(r *registry) {
 		Name:        "server_sessions",
 		Description: "What is playing right now: open playback sessions across all users with title, position and device. Admin only. For history use user_history.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ any) (*mcp.CallToolResult, sessionsOut, error) {
-		open, err := record(gen.SessionGetOpenSessions(ctx))
+		open, err := client.Record(gen.SessionGetOpenSessions(ctx))
 		if abs.IsNotFound(err) {
 			return nil, sessionsOut{}, fmt.Errorf("open sessions are admin only: Audiobookshelf answers anyone else as if the route did not exist (%w)", err)
 		}
@@ -235,7 +236,7 @@ func registerServerTools(r *registry) {
 			if row.User == "" && row.UserID != "" {
 				if names == nil {
 					names = map[string]string{}
-					users, err := record(gen.UserFindAll(ctx))
+					users, err := client.Record(gen.UserFindAll(ctx))
 					if err != nil {
 						return nil, sessionsOut{}, fmt.Errorf("reading the users, to name each session's: %w", err)
 					}
@@ -273,7 +274,7 @@ func registerServerTools(r *registry) {
 		Name:        "server_backups",
 		Description: "List server backups (database + metadata) and where they are stored. Admin only.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ any) (*mcp.CallToolResult, backupsOut, error) {
-		all, err := record(gen.BackupGetAll(ctx))
+		all, err := client.Record(gen.BackupGetAll(ctx))
 		if err != nil {
 			return nil, backupsOut{}, err
 		}
@@ -291,11 +292,11 @@ func registerServerTools(r *registry) {
 		Name:        "server_backup_create",
 		Description: "Run a server backup now and say which it made, then list the backups. The server names a backup by the minute it was made, so a second one in the same minute replaces the first, and it deletes the oldest past the number it keeps: replaced and pruned say when either happened. Admin only. Changes server state (writes a backup file).",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ any) (*mcp.CallToolResult, backupCreateOut, error) {
-		listed, err := record(gen.BackupGetAll(ctx))
+		listed, err := client.Record(gen.BackupGetAll(ctx))
 		if err != nil {
 			return nil, backupCreateOut{}, err
 		}
-		made, err := record(gen.BackupCreate(ctx))
+		made, err := client.Record(gen.BackupCreate(ctx))
 		if err != nil {
 			return nil, backupCreateOut{}, err
 		}
@@ -348,14 +349,14 @@ func registerServerTools(r *registry) {
 		}
 		var out tagsOut
 		if wantTags {
-			tags, err := record(gen.MiscGetAllTags(ctx))
+			tags, err := client.Record(gen.MiscGetAllTags(ctx))
 			if err != nil {
 				return nil, tagsOut{}, err
 			}
 			out.Tags = tags.Tags
 		}
 		if wantGenres {
-			genres, err := record(gen.MiscGetAllGenres(ctx))
+			genres, err := client.Record(gen.MiscGetAllGenres(ctx))
 			if err != nil {
 				return nil, tagsOut{}, err
 			}

@@ -10,6 +10,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/mcp/acctest"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 )
 
 func TestItemGet(t *testing.T) {
@@ -353,7 +354,7 @@ func TestItemGetPodcast(t *testing.T) {
 // has none of: the server's refusal is the answer.
 func TestItemSendEbook(t *testing.T) {
 	admin := adminClient(t)
-	settings, err := record(admin.EmailGetSettings(ctx))
+	settings, err := client.Record(admin.EmailGetSettings(ctx))
 	if err != nil {
 		t.Fatal(err)
 	}

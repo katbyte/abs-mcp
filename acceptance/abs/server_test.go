@@ -70,7 +70,7 @@ func TestEmbedPending(t *testing.T) {
 // embedPending is whether the server is tagging an item's files, or has the item waiting to be: it lists a running embed as a task and a
 // waiting one in its queue.
 func embedPending(ctx context.Context, id abs.LibraryItemID) (bool, error) {
-	got, err := record(client.MiscGetTasks(ctx, abs.MiscGetTasksOptions{Include: "queue"}))
+	got, err := pclient.Record(client.MiscGetTasks(ctx, abs.MiscGetTasksOptions{Include: "queue"}))
 	if err != nil {
 		return false, err
 	}

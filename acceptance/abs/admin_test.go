@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	pclient "github.com/katbyte/pandorest/client"
 )
 
 // User administration: the whole account lifecycle against a real server,
@@ -82,7 +83,7 @@ func TestDeleteTagAndGenre(t *testing.T) {
 		_ = errorOf(client.LibraryItemUpdateMedia(afterwards(t), item.Id, abs.MediaUpdate{Tags: []string{"sdk"}, Metadata: &abs.MediaUpdateMetadata{Genres: []string{"Science Fiction"}}}))
 	})
 
-	deleted, err := record(client.MiscDeleteTag(ctx, abs.PathName("sdk-doomed-tag")))
+	deleted, err := pclient.Record(client.MiscDeleteTag(ctx, abs.PathName("sdk-doomed-tag")))
 	if err != nil {
 		t.Fatal(err)
 	}

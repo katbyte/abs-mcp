@@ -9,6 +9,7 @@ import "testing"
 func TestSeriesShapedTitle(t *testing.T) {
 	t.Parallel()
 
+	shapes := seriesShapes{} // one for every case, as a sweep has, so a series met again is read from it
 	for _, tc := range []struct {
 		title   string
 		series  []string
@@ -32,7 +33,7 @@ func TestSeriesShapedTitle(t *testing.T) {
 		{"Making Money", []string{"Discworld", "Discworld: Moist von Lipwig"}, ""},
 		{"Odd Girl Out", nil, ""},
 	} {
-		if got := seriesShapedTitle(tc.title, tc.series); got != tc.problem {
+		if got := seriesShapedTitle(tc.title, tc.series, shapes); got != tc.problem {
 			t.Errorf("seriesShapedTitle(%q, %v) = %q, want %q", tc.title, tc.series, got, tc.problem)
 		}
 	}

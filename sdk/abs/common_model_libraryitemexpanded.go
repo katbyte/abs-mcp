@@ -33,3 +33,40 @@ type LibraryItemExpanded struct {
 	UpdatedAt              UnixMilli                 `json:"updatedAt,omitzero"`
 	UserMediaProgress      *MediaProgress            `json:"userMediaProgress,omitempty"`
 }
+
+// ToLibraryItemMinified is the record as a LibraryItemMinified: every field they share, records in them copied too.
+func (m LibraryItemExpanded) ToLibraryItemMinified() LibraryItemMinified {
+	out := LibraryItemMinified{
+		AddedAt:          m.AddedAt,
+		BirthtimeMs:      m.BirthtimeMs,
+		CtimeMs:          m.CtimeMs,
+		FolderId:         m.FolderId,
+		Id:               m.Id,
+		Ino:              m.Ino,
+		IsFile:           m.IsFile,
+		IsInvalid:        m.IsInvalid,
+		IsMissing:        m.IsMissing,
+		LibraryId:        m.LibraryId,
+		MediaType:        m.MediaType,
+		MtimeMs:          m.MtimeMs,
+		NumFiles:         m.NumFiles,
+		OldLibraryItemId: m.OldLibraryItemId,
+		Path:             m.Path,
+		RecentEpisode:    m.RecentEpisode,
+		RelPath:          m.RelPath,
+		Size:             m.Size,
+		UpdatedAt:        m.UpdatedAt,
+	}
+	if m.Media != nil {
+		v := m.Media.ToLibraryItemMinifiedMedia()
+		out.Media = &v
+	}
+	if m.MediaItemShare != nil {
+		out.MediaItemShare = m.MediaItemShare
+	}
+	if m.RssFeed != nil {
+		out.RssFeed = m.RssFeed
+	}
+
+	return out
+}

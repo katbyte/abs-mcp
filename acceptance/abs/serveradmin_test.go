@@ -55,7 +55,7 @@ func TestEmailSettings(t *testing.T) {
 	}
 
 	devices := []abs.EreaderDevice{{Name: "SDK Reader", Email: "sdk@example.invalid", AvailabilityOption: "adminOrUp"}}
-	got, err := record(client.EmailUpdateEReaderDevices(ctx, abs.EmailUpdateEReaderDevicesRequest{EreaderDevices: devices}))
+	got, err := pclient.Record(client.EmailUpdateEReaderDevices(ctx, abs.EmailUpdateEReaderDevicesRequest{EreaderDevices: devices}))
 	if err != nil {
 		t.Fatalf("setting the e-reader devices: %v", err)
 	}
@@ -87,7 +87,7 @@ func TestAPIKeyAdmin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if as, err := record(other.MeGetCurrentUser(ctx)); err != nil || as.Id != me.Id {
+	if as, err := pclient.Record(other.MeGetCurrentUser(ctx)); err != nil || as.Id != me.Id {
 		t.Errorf("the created key does not authenticate as its account: %+v, %v", as, err)
 	}
 	if other.Client.BaseURL != client.Client.BaseURL {
@@ -199,7 +199,7 @@ func TestSessionsAndAuth(t *testing.T) {
 	// starting playback creates a session we can then read, sync and close
 	item := firstItems(ctx, id, 1)[0]
 	play := abs.LibraryItemStartPlaybackSessionRequest{DeviceInfo: &abs.LibraryItemStartPlaybackSessionRequestDeviceInfo{ClientName: "abs-mcp-sdk-test"}, SupportedMimeTypes: []string{"audio/mpeg"}, ForceDirectPlay: new(true)}
-	session, err := record(client.LibraryItemStartPlaybackSession(ctx, item.Id, play))
+	session, err := pclient.Record(client.LibraryItemStartPlaybackSession(ctx, item.Id, play))
 	if err != nil {
 		t.Skipf("starting playback: %v", err) // needs a playable stream
 	}
@@ -221,7 +221,7 @@ func TestSessionsAndAuth(t *testing.T) {
 	}
 
 	// the batch delete against a second session, so it is asserted rather than tolerated
-	second, err := record(client.LibraryItemStartPlaybackSession(ctx, item.Id, play))
+	second, err := pclient.Record(client.LibraryItemStartPlaybackSession(ctx, item.Id, play))
 	if err != nil {
 		t.Skipf("starting playback again: %v", err)
 	}
@@ -243,7 +243,7 @@ func TestSharing(t *testing.T) {
 	}
 
 	// expiresAt is epoch milliseconds, not a duration
-	share, err := record(client.ShareCreateMediaItemShare(ctx, abs.ShareCreateMediaItemShareRequest{MediaItemId: full.Media.Id, MediaItemType: abs.MediaItemTypeBook, Slug: "sdk-share", ExpiresAt: int(time.Now().Add(time.Hour).UnixMilli()), IsDownloadable: new(false)}))
+	share, err := pclient.Record(client.ShareCreateMediaItemShare(ctx, abs.ShareCreateMediaItemShareRequest{MediaItemId: full.Media.Id, MediaItemType: abs.MediaItemTypeBook, Slug: "sdk-share", ExpiresAt: int(time.Now().Add(time.Hour).UnixMilli()), IsDownloadable: new(false)}))
 	if err != nil {
 		t.Fatalf("sharing the book: %v", err)
 	}
@@ -317,7 +317,7 @@ func TestOPML(t *testing.T) {
 		t.Fatalf("the OPML is not an OPML document: %.80v", got.Answer)
 	}
 
-	feeds, err := record(client.PodcastGetFeedsFromOPMLText(ctx, abs.PodcastGetFeedsFromOPMLTextRequest{OpmlText: *got.Answer}))
+	feeds, err := pclient.Record(client.PodcastGetFeedsFromOPMLText(ctx, abs.PodcastGetFeedsFromOPMLTextRequest{OpmlText: *got.Answer}))
 	if err != nil {
 		t.Errorf("reading the feeds out of the server's own OPML: %v", err)
 	} else if len(feeds.Feeds) == 0 {
@@ -362,7 +362,7 @@ func TestRemainingAdminSurface(t *testing.T) {
 	devices := []abs.EreaderDevice{{Name: "SDK Me Reader", Email: "me@example.invalid", AvailabilityOption: "specificUsers", Users: []string{string(me.Id)}}}
 	named := func(d abs.EreaderDevice) bool { return d.Name == "SDK Me Reader" }
 	// the server answers with every device it knows, not just the caller's
-	if got, err := record(client.MeUpdateUserEReaderDevices(ctx, abs.MeUpdateUserEReaderDevicesRequest{EreaderDevices: devices})); err != nil {
+	if got, err := pclient.Record(client.MeUpdateUserEReaderDevices(ctx, abs.MeUpdateUserEReaderDevicesRequest{EreaderDevices: devices})); err != nil {
 		t.Errorf("setting the account's own devices: %v", err)
 	} else if !slices.ContainsFunc(got.EreaderDevices, named) {
 		t.Errorf("devices = %+v, want the new one among them", got.EreaderDevices)
@@ -372,7 +372,7 @@ func TestRemainingAdminSurface(t *testing.T) {
 	})
 
 	// what a sign-in answers: the devices this account may send to, its own among them
-	if mine, err := record(client.MiscAuthorize(ctx)); err != nil {
+	if mine, err := pclient.Record(client.MiscAuthorize(ctx)); err != nil {
 		t.Errorf("authorizing: %v", err)
 	} else if !slices.ContainsFunc(mine.EreaderDevices, named) {
 		t.Errorf("the devices on sign-in = %+v, want the account's own device among them", mine.EreaderDevices)
@@ -474,7 +474,7 @@ func TestCreatePodcastsFromOPML(t *testing.T) {
 	id := podcastLibrary(t)
 
 	count := func() (int, error) {
-		res, err := record(client.LibraryGetLibraryItems(ctx, id, abs.LibraryGetLibraryItemsOptions{Limit: new(100), Minified: "1"}))
+		res, err := pclient.Record(client.LibraryGetLibraryItems(ctx, id, abs.LibraryGetLibraryItemsOptions{Limit: new(100), Minified: "1"}))
 		return res.Total, err
 	}
 	before, err := count()

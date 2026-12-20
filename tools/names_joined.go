@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	"github.com/katbyte/pandorest/client"
 )
 
 // The item listing carries a book's authors and narrators as one string each,
@@ -85,7 +86,7 @@ func (j *joinedNames) resolve(ctx context.Context, gen *abs.Client, libraryID ab
 	for i := range held {
 		m := held[i].Media.Metadata
 		if joinsNames(m.NarratorName) && narrators == nil {
-			got, err := record(gen.LibraryGetNarrators(ctx, libraryID))
+			got, err := client.Record(gen.LibraryGetNarrators(ctx, libraryID))
 			if err != nil {
 				return err
 			}

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
+	"github.com/katbyte/go-kt/mcp/server"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -211,6 +212,11 @@ func numbered(id, path, series, seq string) *abs.LibraryItemMinified {
 	return &abs.LibraryItemMinified{Id: abs.LibraryItemID(id), MediaType: "book", RelPath: path, Media: &abs.LibraryItemMinifiedMedia{Metadata: meta}}
 }
 
+// newServer is an MCP server made as the binary makes its own, for the tools to be registered on.
+func newServer() *mcp.Server {
+	return mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
+}
+
 func newTestClient(t *testing.T) *abs.Client {
 	t.Helper()
 
@@ -224,7 +230,7 @@ func newTestClient(t *testing.T) *abs.Client {
 func register(t *testing.T, opts Options) []string {
 	t.Helper()
 
-	names, err := RegisterAll(mcp.NewServer(&mcp.Implementation{Name: "t", Version: "0"}, nil), newTestClient(t), opts)
+	names, err := RegisterAll(newServer(), newTestClient(t), opts)
 	if err != nil {
 		t.Fatal(err)
 	}

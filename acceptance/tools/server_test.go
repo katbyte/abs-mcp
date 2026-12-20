@@ -15,6 +15,8 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/abs-mcp/tools"
 	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/go-kt/mcp/server"
+	"github.com/katbyte/pandorest/client"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -182,7 +184,7 @@ func TestServerInfoNonAdmin(t *testing.T) {
 	}
 	// isActive has to be set explicitly: an account created without it cannot
 	// log in, and so can never activate an API key either
-	made, err := record(admin.UserCreate(ctx, abs.UserCreateRequest{
+	made, err := client.Record(admin.UserCreate(ctx, abs.UserCreateRequest{
 		Username: "plainuser", Password: "plainuser-password", Type: "user", IsActive: new(true),
 	}))
 	if err != nil {
@@ -199,7 +201,7 @@ func TestServerInfoNonAdmin(t *testing.T) {
 		t.Fatalf("activating the account with a login: %v", err)
 	}
 
-	key, err := record(admin.ApiKeyCreate(ctx, abs.ApiKeyCreateRequest{Name: "acceptance-nonadmin", UserId: user, IsActive: new(true)}))
+	key, err := client.Record(admin.ApiKeyCreate(ctx, abs.ApiKeyCreateRequest{Name: "acceptance-nonadmin", UserId: user, IsActive: new(true)}))
 	if err != nil {
 		t.Fatalf("creating an api key for them: %v", err)
 	}
@@ -213,7 +215,7 @@ func TestServerInfoNonAdmin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := mcp.NewServer(&mcp.Implementation{Name: "abs-mcp", Version: "test"}, nil)
+	srv := mcp.NewServer(&mcp.Implementation{Name: "abs-mcp", Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
 	if _, err := tools.RegisterAll(srv, plain, tools.Options{}); err != nil {
 		t.Fatal(err)
 	}
@@ -302,7 +304,7 @@ func TestServerSessionsWithAPlaybackSession(t *testing.T) {
 		t.Skip(suite.NotReady)
 	}
 
-	client, err := connect(os.Getenv("ABS_TOKEN"))
+	player, err := connect(os.Getenv("ABS_TOKEN"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -316,7 +318,7 @@ func TestServerSessionsWithAPlaybackSession(t *testing.T) {
 		t.Fatalf("no id for %s: %v", book, item)
 	}
 
-	session, err := record(client.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(id), abs.LibraryItemStartPlaybackSessionRequest{
+	session, err := client.Record(player.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(id), abs.LibraryItemStartPlaybackSessionRequest{
 		MediaPlayer:        "acceptance-player",
 		SupportedMimeTypes: []string{"audio/mpeg"},
 		DeviceInfo:         &abs.LibraryItemStartPlaybackSessionRequestDeviceInfo{ClientName: "abs-mcp tests", DeviceName: "a test runner"},
@@ -327,7 +329,7 @@ func TestServerSessionsWithAPlaybackSession(t *testing.T) {
 	}
 	t.Cleanup(func() {
 		// a close that failed left the session playing for the next run
-		if _, err := client.SessionClose(ctx, session.Id, abs.SessionCloseRequest{}); err != nil {
+		if _, err := player.SessionClose(ctx, session.Id, abs.SessionCloseRequest{}); err != nil {
 			t.Errorf("closing the session: %v", err)
 		}
 		suite.Call(t, "user_progress_set", map[string]any{"remove": true, "item": book})
@@ -360,13 +362,13 @@ func TestServerSessionsWithAPlaybackSession(t *testing.T) {
 	}
 	// DeviceInfo.Describe builds this from clientName and deviceName
 	if device := acctest.Str(found["device"]); !strings.Contains(device, "abs-mcp tests") {
-		t.Errorf("device = %q, want the client name in it", device)
+		t.Errorf("device = %q, want the player name in it", device)
 	}
 
 	// a session only reaches the history once it has listened time against it.
 	// The fixtures are one second long, so stay inside that: syncing past the
 	// end marks the book finished.
-	if _, err := client.SessionSync(ctx, session.Id, abs.SessionSyncRequest{CurrentTime: 0.3, TimeListened: 0.3}); err != nil {
+	if _, err := player.SessionSync(ctx, session.Id, abs.SessionSyncRequest{CurrentTime: 0.3, TimeListened: 0.3}); err != nil {
 		t.Fatalf("syncing listened time: %v", err)
 	}
 

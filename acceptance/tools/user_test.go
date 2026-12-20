@@ -13,6 +13,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/go-kt/mcp/acctest"
 	"github.com/katbyte/go-kt/pointer"
+	"github.com/katbyte/pandorest/client"
 )
 
 // there is only the root account, which is also the account the API key acts
@@ -250,7 +251,7 @@ func TestUserUnknown(t *testing.T) {
 func TestUserCreateAndEdit(t *testing.T) {
 	const name = "zzyzx-newcomer"
 	admin := adminClient(t)
-	existing, err := record(admin.UserFindAll(ctx))
+	existing, err := client.Record(admin.UserFindAll(ctx))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -281,7 +282,7 @@ func TestUserCreateAndEdit(t *testing.T) {
 	if !acctest.BoolOf(out["all_libraries"]) || !acctest.BoolOf(out["can_upload"]) || out["email"] != "newcomer@zzyzx.test" {
 		t.Errorf("user_edit = %v", out)
 	}
-	got, err := record(admin.UserFindOne(ctx, abs.UserID(id)))
+	got, err := client.Record(admin.UserFindOne(ctx, abs.UserID(id)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -317,7 +318,7 @@ func TestUserHistoryRemove(t *testing.T) {
 	bookID := itemID(t, "Fiction", "Foundation and Empire")
 	play := func(c *abs.Client) string {
 		t.Helper()
-		s, err := record(c.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(bookID), abs.LibraryItemStartPlaybackSessionRequest{MediaPlayer: "zzyzx-player", SupportedMimeTypes: []string{"audio/mpeg"}, ForceDirectPlay: new(true)}))
+		s, err := client.Record(c.LibraryItemStartPlaybackSession(ctx, abs.LibraryItemID(bookID), abs.LibraryItemStartPlaybackSessionRequest{MediaPlayer: "zzyzx-player", SupportedMimeTypes: []string{"audio/mpeg"}, ForceDirectPlay: new(true)}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -368,7 +369,7 @@ func TestUserHistoryRemove(t *testing.T) {
 func TestUserProgressSetSeries(t *testing.T) {
 	admin := adminClient(t)
 	hidden := func() bool {
-		me, err := record(admin.MeGetCurrentUser(ctx))
+		me, err := client.Record(admin.MeGetCurrentUser(ctx))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -408,7 +409,7 @@ func TestUserStatsServerYear(t *testing.T) {
 func TestUserCreateTagsAndType(t *testing.T) {
 	const name = "zzyzx-guest"
 	admin := adminClient(t)
-	existing, err := record(admin.UserFindAll(ctx))
+	existing, err := client.Record(admin.UserFindAll(ctx))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -444,7 +445,7 @@ func TestUserCreateTagsAndType(t *testing.T) {
 	if err := login(name, name+"-password"); err != nil {
 		t.Fatalf("the guest signing in: %v", err)
 	}
-	key, err := record(admin.ApiKeyCreate(ctx, abs.ApiKeyCreateRequest{Name: name, UserId: abs.UserID(id), IsActive: new(true)}))
+	key, err := client.Record(admin.ApiKeyCreate(ctx, abs.ApiKeyCreateRequest{Name: name, UserId: abs.UserID(id), IsActive: new(true)}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -456,7 +457,7 @@ func TestUserCreateTagsAndType(t *testing.T) {
 	fiction := libraryID(t, "Fiction")
 	sees := func() []string {
 		t.Helper()
-		page, err := record(own.LibraryGetLibraryItems(ctx, abs.LibraryID(fiction), abs.LibraryGetLibraryItemsOptions{Limit: new(50)}))
+		page, err := client.Record(own.LibraryGetLibraryItems(ctx, abs.LibraryID(fiction), abs.LibraryGetLibraryItemsOptions{Limit: new(50)}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -493,7 +494,7 @@ func TestUserCreateTagsAndType(t *testing.T) {
 	if out["type"] != "admin" || acctest.BoolOf(out["can_delete"]) {
 		t.Errorf("user_edit type admin = %v, want an admin that may not delete", out)
 	}
-	if got, err := record(admin.UserFindOne(ctx, abs.UserID(id))); err != nil || got.Type != "admin" || pointer.From(pointer.From(got.Permissions).Delete) {
+	if got, err := client.Record(admin.UserFindOne(ctx, abs.UserID(id))); err != nil || got.Type != "admin" || pointer.From(pointer.From(got.Permissions).Delete) {
 		t.Errorf("the server holds %+v (%v)", got, err)
 	}
 	if msg := suite.CallErr(t, "user_edit", map[string]any{"user": "root", "type": "user"}); !strings.Contains(msg, "root account") {
