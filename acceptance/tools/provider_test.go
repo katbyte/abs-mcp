@@ -19,6 +19,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/katbyte/abs-mcp/acceptance/internal/podcastfeed"
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
@@ -433,13 +434,12 @@ func TestAuthorEditImageValidation(t *testing.T) {
 // its download settings, and queue an episode.
 //
 // Every step after the subscribe addresses the podcast by the id podcast_add
-// returned, not by title: the folder name we pass does not become the title -
-// that comes from the feed, and here it is the same show the fixtures already
-// contain, so a name would be ambiguous.
+// returned, not by title: the folder name we pass does not become the title,
+// which comes from the feed. The show is a made-up one the proxy serves.
 func TestPodcastProviderFlow(t *testing.T) {
 	requireProviders(t)
 
-	const show = "Well There's Your Problem"
+	const show = podcastfeed.Title
 	var feedURL, podcastID string
 
 	t.Run("podcast_search", func(t *testing.T) {

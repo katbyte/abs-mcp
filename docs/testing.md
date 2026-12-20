@@ -85,7 +85,7 @@ A unit-only figure is lower, because some code runs only against a real server.
 
 ## Outside services
 
-Calls out to Audible, Audnexus and iTunes go through go-kt's record and replay proxy, `test/replayproxy`. So neither live suite needs a network.
+Calls out to Audible, Audnexus and iTunes go through go-kt's record and replay proxy, `test/replayproxy`. So neither live suite needs a network. The podcast the suites subscribe to is a made-up show the proxy serves, with the iTunes search that finds it, in `acceptance/internal/podcastfeed`.
 
 ```bash
 make record         # re-record every cassette against the real providers

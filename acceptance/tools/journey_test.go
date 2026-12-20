@@ -24,6 +24,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/katbyte/abs-mcp/acceptance/internal/podcastfeed"
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/abs-mcp/tools"
 	"github.com/katbyte/go-kt/mcp/acctest"
@@ -443,7 +444,7 @@ func TestJourneyLookupsChangeNothing(t *testing.T) {
 		{tool: "podcast_downloads", args: map[string]any{"library": "Podcasts"}},
 		// the seeded shows were laid out on disk, so they have no feed to read
 		{tool: "podcast_feed_episodes", args: map[string]any{"item": "Behind the Bastards"}, mayErr: true},
-		{tool: "podcast_search", args: map[string]any{"query": "Well There's Your Problem", "limit": 5}},
+		{tool: "podcast_search", args: map[string]any{"query": podcastfeed.Title, "limit": 5}},
 		{tool: "user_get"},
 		{tool: "user_list"},
 		{tool: "user_in_progress"},

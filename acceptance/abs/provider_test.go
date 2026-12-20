@@ -3,7 +3,9 @@
 // The client calls that make Audiobookshelf reach outside itself: Audible,
 // Audnexus, iTunes and RSS feeds. Audiobookshelf makes those requests, not us,
 // so they are intercepted at the container's edge by go-kt's record/replay
-// proxy (test/replayproxy) and replayed from testdata/cassettes.
+// proxy (test/replayproxy) and replayed from testdata/cassettes. The podcast,
+// and the iTunes search that finds it, is a made-up show the proxy serves
+// (acceptance/internal/podcastfeed), so no real show's notes are recorded.
 //
 //	make record-sdk   # re-record against the real providers
 package abs_test
@@ -13,10 +15,9 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/katbyte/abs-mcp/acceptance/internal/podcastfeed"
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
-
-const feedURL = "https://feed.podbean.com/wtyppod/feed.xml"
 
 func TestProviderMatch(t *testing.T) {
 	ctx := skipUnlessLive(t)
@@ -83,7 +84,7 @@ func TestProviderFeeds(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := podcastLibrary(t)
 
-	feed := must(client.PodcastGetPodcastFeed(ctx, abs.PodcastGetPodcastFeedRequest{RssFeed: feedURL})).Podcast
+	feed := must(client.PodcastGetPodcastFeed(ctx, abs.PodcastGetPodcastFeedRequest{RssFeed: podcastfeed.URL})).Podcast
 	if feed == nil || len(feed.Episodes) == 0 {
 		t.Fatal("the feed was read with no episodes")
 	}
@@ -92,7 +93,7 @@ func TestProviderFeeds(t *testing.T) {
 		author = feed.Metadata.Author
 	}
 
-	show := abs.PodcastCreateRequest{LibraryId: id, FolderId: folderOf(t, id), Path: "/podcasts/SDK Feed Podcast", Media: &abs.PodcastCreateRequestMedia{Metadata: &abs.PodcastCreateRequestMediaMetadata{Title: "SDK Feed Podcast", Author: author, FeedUrl: feedURL}}}
+	show := abs.PodcastCreateRequest{LibraryId: id, FolderId: folderOf(t, id), Path: "/podcasts/SDK Feed Podcast", Media: &abs.PodcastCreateRequestMedia{Metadata: &abs.PodcastCreateRequestMediaMetadata{Title: "SDK Feed Podcast", Author: author, FeedUrl: podcastfeed.URL}}}
 	created := must(client.PodcastCreate(ctx, show))
 	t.Cleanup(func() { _ = errorOf(client.LibraryItemDelete(afterwards(t), created.Id)) })
 

@@ -16,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/katbyte/abs-mcp/acceptance/internal/podcastfeed"
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	pclient "github.com/katbyte/pandorest/client"
 )
@@ -305,7 +306,7 @@ func TestOPML(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	podcasts := podcastLibrary(t)
 
-	show := abs.PodcastCreateRequest{LibraryId: podcasts, FolderId: folderOf(t, podcasts), Path: "/podcasts/SDK OPML Podcast", Media: &abs.PodcastCreateRequestMedia{Metadata: &abs.PodcastCreateRequestMediaMetadata{Title: "SDK OPML Podcast", FeedUrl: feedURL}}}
+	show := abs.PodcastCreateRequest{LibraryId: podcasts, FolderId: folderOf(t, podcasts), Path: "/podcasts/SDK OPML Podcast", Media: &abs.PodcastCreateRequestMedia{Metadata: &abs.PodcastCreateRequestMediaMetadata{Title: "SDK OPML Podcast", FeedUrl: podcastfeed.URL}}}
 	created, files := must(client.PodcastCreate(ctx, show)), abs.LibraryItemDeleteOptions{Hard: "1"}
 	t.Cleanup(func() { _ = errorOf(client.LibraryItemDelete(afterwards(t), created.Id, files)) })
 
@@ -481,7 +482,7 @@ func TestCreatePodcastsFromOPML(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := errorOf(client.PodcastBulkCreatePodcastsFromOpmlFeedUrls(ctx, abs.PodcastBulkCreatePodcastsFromOpmlFeedUrlsRequest{LibraryId: id, FolderId: folderOf(t, id), Feeds: []string{feedURL}, AutoDownloadEpisodes: new(false)})); err != nil {
+	if err := errorOf(client.PodcastBulkCreatePodcastsFromOpmlFeedUrls(ctx, abs.PodcastBulkCreatePodcastsFromOpmlFeedUrlsRequest{LibraryId: id, FolderId: folderOf(t, id), Feeds: []string{podcastfeed.URL}, AutoDownloadEpisodes: new(false)})); err != nil {
 		t.Fatalf("subscribing to the feeds: %v", err)
 	}
 

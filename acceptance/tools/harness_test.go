@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/katbyte/abs-mcp/acceptance/internal/podcastfeed"
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/katbyte/abs-mcp/sdk/pandorest/answers"
 	"github.com/katbyte/abs-mcp/tools"
@@ -269,6 +270,7 @@ func startProxy() error {
 	if err != nil {
 		return err
 	}
+	podcastfeed.Serve(p)
 	proxy = p
 
 	return nil

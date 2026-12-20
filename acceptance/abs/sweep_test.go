@@ -23,6 +23,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/katbyte/abs-mcp/acceptance/internal/podcastfeed"
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	pclient "github.com/katbyte/pandorest/client"
 	"github.com/katbyte/pandorest/definitions"
@@ -171,7 +172,7 @@ func TestReadSweep(t *testing.T) {
 		"SearchFindAuthor":        {Options: map[string]any{"Q": "Isaac Asimov"}},
 		"SearchFindBooks":         {Options: map[string]any{"Provider": "audible", "Title": "Foundation", "Author": "Isaac Asimov"}},
 		"SearchFindCovers":        {Options: map[string]any{"Provider": "audible", "Title": "Foundation", "Author": "Isaac Asimov"}},
-		"SearchFindPodcasts":      {Options: map[string]any{"Term": "Well There's Your Problem"}},
+		"SearchFindPodcasts":      {Options: map[string]any{"Term": podcastfeed.Title}},
 
 		// what the fixtures hold none of
 		"LibraryItemGetEBookFile":        {Path: map[string]string{"fileid": book.Media.AudioFiles[0].Ino}, Status: http.StatusBadRequest, Why: "the fixture libraries hold no ebook, and an audio file is not one"},
