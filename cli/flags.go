@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -126,7 +127,7 @@ func readConfigFiles() {
 			err = viper.ReadInConfig()
 		}
 		if err != nil {
-			clog.Log.Errorf("Error reading config file %s: %v", f, err)
+			clog.Log.Errorf("Error reading config file %s: %s", f, unquoted(err))
 			continue
 		}
 		read = true
@@ -195,4 +196,17 @@ func auditRulesHelp() string {
 		rules = append(rules, name+" ("+tools.AuditRules[name]+")")
 	}
 	return strings.Join(rules, "; ")
+}
+
+// aLine is how a config file's reader quotes a line it cannot read, which may be the one holding the API key.
+var aLine = regexp.MustCompile("line `[^`]*`")
+
+// unquoted is why a config file could not be read, without the line it could not read: the error says that line whole.
+func unquoted(err error) string {
+	said := err.Error()
+	if !aLine.MatchString(said) {
+		return said
+	}
+
+	return aLine.ReplaceAllString(said, "a line") + ": each line is NAME=value, a setting of two words written as the environment writes it, as AUTH_TOKEN"
 }
