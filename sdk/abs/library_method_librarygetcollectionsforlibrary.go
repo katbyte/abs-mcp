@@ -168,9 +168,16 @@ func (c Client) LibraryGetCollectionsForLibraryComplete(ctx context.Context, id 
 			return result, nil
 		}
 		result.Items = append(result.Items, page.Answer.Results...)
-		// a short page is the last; so is the page that reaches the total, when
-		// the server reports one
-		if len(page.Answer.Results) < limit || page.Answer.Total > 0 && (number+1)*limit >= page.Answer.Total {
+		// a short page is the last, unless it is the list's first and short of the total: the server then answers fewer a page
+		// than asked for, and the rest are asked for by that length
+		if len(page.Answer.Results) < limit {
+			if number != 0 || page.Answer.Total <= len(page.Answer.Results) {
+				return result, nil
+			}
+			limit = len(page.Answer.Results)
+		}
+		// so is the page that reaches the total, when the server reports one
+		if page.Answer.Total > 0 && (number+1)*limit >= page.Answer.Total {
 			return result, nil
 		}
 		number++
@@ -226,9 +233,16 @@ func (c Client) LibraryGetCollectionsForLibraryEach(ctx context.Context, id Libr
 					return
 				}
 			}
-			// a short page is the last; so is the page that reaches the total, when
-			// the server reports one
-			if len(page.Answer.Results) < limit || page.Answer.Total > 0 && (number+1)*limit >= page.Answer.Total {
+			// a short page is the last, unless it is the list's first and short of the total: the server then answers fewer a page
+			// than asked for, and the rest are asked for by that length
+			if len(page.Answer.Results) < limit {
+				if number != 0 || page.Answer.Total <= len(page.Answer.Results) {
+					return
+				}
+				limit = len(page.Answer.Results)
+			}
+			// so is the page that reaches the total, when the server reports one
+			if page.Answer.Total > 0 && (number+1)*limit >= page.Answer.Total {
 				return
 			}
 			number++

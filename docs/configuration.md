@@ -8,6 +8,7 @@ Every setting can be a command-line flag, an environment variable or a line in a
 | `ABS_TOKEN` | `--token`, `-t` | an API key, from Settings → Users → API Keys |
 | `ABS_READ_ONLY` | `--read-only` | load only tools that never change the server |
 | `ABS_ENABLE_DELETE` | `--enable-delete` | load the tools that delete items, episodes, authors, collections and playlists |
+| `ABS_ASK` | `--ask` | ask the person at the client before each change or delete; not beside `--read-only` |
 | `ABS_TOOLSETS` | `--toolsets` | groups of tools to load; `core` by default. See [toolsets.md](toolsets.md) |
 | `ABS_ALLOW_TOOLS` | `--allow-tools` | load these tools as well as the toolsets, or only these when no toolset is named |
 | `ABS_DENY_TOOLS` | `--deny-tools` | never load these tools, whatever asked for them |

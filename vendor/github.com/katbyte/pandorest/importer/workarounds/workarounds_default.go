@@ -609,6 +609,86 @@ func AddSentNulls(spec *openapi.Spec, fields ...string) error {
 	})
 }
 
+// NumbersAsText is for numbers a server writes as text in places, "3" for 3, where the document says a number: each is held as the base
+// client's Integer or Decimal, which read both, since one read as a plain number fails the whole answer. A field is named as for
+// DeclaredShapes, <schema>.<property> or by where it sits in an answer; a name ending * is every number of the record whose name
+// starts so ("GET /cluster/backup [].prune-backups.keep-*"). It fails for a field that is not there or is no number, for one read from
+// text now, and for a * that picks none.
+func NumbersAsText(about About, fields ...string) Workaround {
+	return defaultWorkaround{about, func(spec *openapi.Spec, _ func(string)) error {
+		if len(fields) == 0 {
+			return errors.New("it names no fields")
+		}
+
+		return AddNumbersAsText(spec, fields...)
+	}}
+}
+
+// AddNumbersAsText is NumbersAsText for use inside a workaround of a repository's own that does more besides.
+func AddNumbersAsText(spec *openapi.Spec, fields ...string) error {
+	for _, field := range fields {
+		start, many := strings.CutSuffix(field, "*")
+		if !many {
+			p, err := fieldAt(spec, field)
+			if err != nil {
+				return err
+			}
+			if p.Type != openapi.TypeInteger && p.Type != openapi.TypeNumber {
+				return fmt.Errorf("%s is not a number", field)
+			}
+			if p.Format == openapi.FormatAsText {
+				return fmt.Errorf("%s is read from text now", field)
+			}
+			p.Format = openapi.FormatAsText
+
+			continue
+		}
+
+		record, prefix, err := recordOf(spec, start)
+		if err != nil {
+			return err
+		}
+		marked := 0
+		for name, p := range record.Properties {
+			if strings.HasPrefix(name, prefix) && (p.Type == openapi.TypeInteger || p.Type == openapi.TypeNumber) && p.Format != openapi.FormatAsText {
+				p.Format = openapi.FormatAsText
+				marked++
+			}
+		}
+		if marked == 0 {
+			return fmt.Errorf("%s picks no number that is not read from text now", field)
+		}
+	}
+
+	return nil
+}
+
+// recordOf is the record a field named as for DeclaredShapes sits in, and the field's own name: the schema of <schema>.<property>, or
+// what sits a step above a place in an answer.
+func recordOf(spec *openapi.Spec, field string) (record *openapi.Schema, name string, err error) {
+	method, rest, placed := strings.Cut(field, " ")
+	if !placed {
+		schema, property, ok := strings.Cut(field, ".")
+		if !ok || schema == "" {
+			return nil, "", fmt.Errorf("%q is not <schema>.<property> or a place in an answer", field)
+		}
+		if record = spec.Components.Schemas[schema]; record == nil {
+			return nil, "", fmt.Errorf("no schema %s", schema)
+		}
+
+		return record, property, nil
+	}
+
+	path, place, _ := strings.Cut(rest, " ")
+	above := method + " " + path
+	if at := strings.LastIndex(place, "."); at >= 0 {
+		above, place = above+" "+place[:at], place[at+1:]
+	}
+	record, err = placeIn(spec, above)
+
+	return record, place, err
+}
+
 // markNullable declares each field nullable, found by at, failing for one that may be null already.
 func markNullable(spec *openapi.Spec, fields []string, at func(*openapi.Spec, string) (*openapi.Schema, error)) error {
 	for _, field := range fields {

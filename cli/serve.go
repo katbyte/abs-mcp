@@ -21,7 +21,9 @@ Streamable HTTP transport at /mcp instead, for an always-on deployment such as t
 docker-compose.yml in this repo. --auth-token (ABS_AUTH_TOKEN) is then required, and
 clients must send "Authorization: Bearer <token>"; to serve with no token at all, which
 lets anyone who can reach the port use every tool, say so with --allow-no-auth
-(ABS_ALLOW_NO_AUTH=true).`,
+(ABS_ALLOW_NO_AUTH=true).
+
+With --ask (ABS_ASK=true), each call of a tool that changes or deletes asks the person at the client first.`,
 		Args:          cobra.NoArgs,
 		PreRunE:       ValidateParams(connectionParams),
 		SilenceErrors: true,
@@ -29,6 +31,10 @@ lets anyone who can reach the port use every tool, say so with --allow-no-auth
 			cmd.SilenceUsage = true
 
 			f := GetFlags()
+			if err := f.CheckAsk(); err != nil {
+				return err
+			}
+
 			gen, err := f.NewClient()
 			if err != nil {
 				return err

@@ -110,6 +110,23 @@ func TestToolsCommandToolsets(t *testing.T) {
 	}
 }
 
+// With --ask the listing marks each tool that changes and counts them, and --ask beside --read-only is refused.
+//
+//nolint:paralleltest // viper is global state; Make mutates it
+func TestToolsCommandWithAsk(t *testing.T) {
+	out, err := run(t, "tools", "--toolsets", "all", "--ask")
+	if err != nil || !strings.Contains(out, "write, asks") || strings.Contains(out, "read, asks") || !strings.Contains(out, "ask the person at the client before each call (--ask)") {
+		t.Errorf("tools --ask: %v\n%s", err, out)
+	}
+
+	if out, err = run(t, "tools", "--toolsets", "all"); err != nil || strings.Contains(out, ", asks") || strings.Contains(out, "(--ask)") {
+		t.Errorf("tools without --ask says a tool asks: %v\n%s", err, out)
+	}
+	if _, err = run(t, "tools", "--read-only", "--ask"); err == nil || !strings.Contains(err.Error(), "drop --read-only to be asked about writes") {
+		t.Errorf("tools --read-only --ask = %v", err)
+	}
+}
+
 //nolint:paralleltest // viper is global state; Make mutates it
 func TestToolsCommandRejectsAnUnknownToolset(t *testing.T) {
 	_, err := run(t, "tools", "--toolsets", "nope")

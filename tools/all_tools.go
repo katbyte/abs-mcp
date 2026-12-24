@@ -27,6 +27,9 @@ type Options struct {
 	// EnableDelete registers the tools that delete library items, podcast
 	// episodes and authors. Off unless the operator opts in.
 	EnableDelete bool
+	// Ask has each call of a tool that changes or deletes wait for the person at the client to say yes first. It loads no tool itself, and a client
+	// that cannot ask its user is refused those calls.
+	Ask bool
 	// Toolsets, when set, restricts registration to the named groups (see
 	// Toolsets). "core" is always included, so a set can be asked for on its
 	// own.
@@ -147,6 +150,8 @@ type registry struct {
 	opts Options
 	// tools holds every tool queued, made when the first is (see queued)
 	tools *mcpregistry.Registry
+	// asked is each tool's own say over one call before the person is asked about it (--ask), added as the tool is (see beforeAsk)
+	asked map[string]sayBeforeAsk
 	// locks keep the calls of one turn from undoing each other (see
 	// locks.go): a set of this server's own
 	locks lock.Set
@@ -181,6 +186,7 @@ var toolHints = map[string]mcpregistry.Hints{
 // when the first tool is.
 func (r *registry) queued() *mcpregistry.Registry {
 	if r.tools == nil {
+		r.asked = map[string]sayBeforeAsk{}
 		r.tools = mcpregistry.New(mcpregistry.Config{
 			Toolsets:  Toolsets,
 			Essential: EssentialTools,
@@ -189,6 +195,10 @@ func (r *registry) queued() *mcpregistry.Registry {
 			// most tools are never called in a session, and a built schema is most of what an idle server holds; the server is made with
 			// server.FixedTools, and TestEveryToolsSchemasBuild builds them all
 			SchemasOnFirstCall: true,
+			// a call without confirm of a tool that takes it changes nothing, so with --ask it is run without asking; a tool that waits for
+			// confirm on some calls only says which (beforeAsk)
+			Confirm:   "confirm",
+			BeforeAsk: r.asked,
 		})
 	}
 
@@ -238,6 +248,7 @@ func (o *Options) selection() mcpregistry.Selection {
 	return mcpregistry.Selection{
 		ReadOnly:     o.ReadOnly,
 		EnableDelete: o.EnableDelete,
+		Ask:          o.Ask,
 		Toolsets:     o.Toolsets,
 		Allow:        o.Allow,
 		Deny:         o.Deny,

@@ -133,6 +133,7 @@ func TestEnvironmentBindings(t *testing.T) {
 		{"ABS_TOKEN", "tok", func(f *FlagData) bool { return f.Token == "tok" }},
 		{"ABS_READ_ONLY", on, func(f *FlagData) bool { return f.ReadOnly }},
 		{"ABS_ENABLE_DELETE", on, func(f *FlagData) bool { return f.EnableDelete }},
+		{"ABS_ASK", on, func(f *FlagData) bool { return f.Ask }},
 		{"ABS_LISTEN", ":8080", func(f *FlagData) bool { return f.Listen == ":8080" }},
 		{"ABS_AUTH_TOKEN", "bearer", func(f *FlagData) bool { return f.AuthToken == "bearer" }},
 		{"ABS_ALLOW_NO_AUTH", on, func(f *FlagData) bool { return f.AllowNoAuth }},

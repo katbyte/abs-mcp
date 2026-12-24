@@ -1239,6 +1239,7 @@ func registerItemTools(r *registry) {
 
 		return nil, out, nil
 	})
+	r.beforeAsk("item_embed_metadata", embedAsked)
 
 	type deleteIn struct {
 		itemRef

@@ -23,6 +23,7 @@ type FlagData struct {
 	Token        string   `mapstructure:"token"`
 	ReadOnly     bool     `mapstructure:"read-only"`
 	EnableDelete bool     `mapstructure:"enable-delete"`
+	Ask          bool     `mapstructure:"ask"`
 	Toolsets     []string `mapstructure:"toolsets"`
 	AllowTools   []string `mapstructure:"allow-tools"`
 	DenyTools    []string `mapstructure:"deny-tools"`
@@ -41,6 +42,7 @@ func configureFlags(root *cobra.Command) error {
 	pflags.StringP("token", "t", "", "an Audiobookshelf API key (consider exporting to ABS_TOKEN instead)")
 	pflags.Bool("read-only", false, "register only tools that never change server state")
 	pflags.Bool("enable-delete", false, "register the tools that delete items, episodes, authors, collections and playlists")
+	pflags.Bool("ask", false, "ask the person at the client before each call of a tool that changes or deletes, and run it only on a yes. It loads no tool itself: the deletes still need --enable-delete, and it cannot go with --read-only. A client that cannot ask is refused those calls")
 	pflags.StringSlice("toolsets", nil, "groups of tools to register: all, core (default), curation, listening, podcasts, organise, admin, or a resource family like item (core is always included)")
 	pflags.StringSlice("allow-tools", nil, "register these tools as well as the toolsets asked for, or only these when no toolset is: names, prefix globs like library_*, or the essential preset")
 	pflags.StringSlice("deny-tools", nil, "never register these tools, whatever asked for them: names or prefix globs like *_delete")
@@ -57,6 +59,7 @@ func configureFlags(root *cobra.Command) error {
 		"token":         "ABS_TOKEN",
 		"read-only":     "ABS_READ_ONLY",
 		"enable-delete": "ABS_ENABLE_DELETE",
+		"ask":           "ABS_ASK",
 		"toolsets":      "ABS_TOOLSETS",
 		"allow-tools":   "ABS_ALLOW_TOOLS",
 		"deny-tools":    "ABS_DENY_TOOLS",
@@ -167,6 +170,15 @@ func (f *FlagData) NewClient() (*abs.Client, error) {
 // everything.
 var DefaultToolsets = []string{"core"}
 
+// CheckAsk refuses --ask beside --read-only: with no tool that changes or deletes there is nothing to ask about.
+func (f *FlagData) CheckAsk() error {
+	if f.Ask && f.ReadOnly {
+		return errors.New("--ask asks before each call of a tool that changes or deletes, and --read-only loads none: drop --read-only to be asked about writes, or drop --ask")
+	}
+
+	return nil
+}
+
 // ToolOptions maps the flags onto the tool registration options. The default
 // toolsets are for a binary told nothing about which tools it is to serve:
 // an allow list with no toolsets beside it is only the tools it names.
@@ -179,6 +191,7 @@ func (f *FlagData) ToolOptions() tools.Options {
 	return tools.Options{
 		ReadOnly:     f.ReadOnly,
 		EnableDelete: f.EnableDelete,
+		Ask:          f.Ask,
 		Toolsets:     sets,
 		Allow:        f.AllowTools,
 		Deny:         f.DenyTools,

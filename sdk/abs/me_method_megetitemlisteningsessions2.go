@@ -148,9 +148,16 @@ func (c Client) MeGetItemListeningSessions2Complete(ctx context.Context, library
 			return result, nil
 		}
 		result.Items = append(result.Items, page.Answer.Sessions...)
-		// a short page is the last; so is the page that reaches the total, when
-		// the server reports one
-		if len(page.Answer.Sessions) < limit || page.Answer.Total > 0 && (number+1)*limit >= page.Answer.Total {
+		// a short page is the last, unless it is the list's first and short of the total: the server then answers fewer a page
+		// than asked for, and the rest are asked for by that length
+		if len(page.Answer.Sessions) < limit {
+			if number != 0 || page.Answer.Total <= len(page.Answer.Sessions) {
+				return result, nil
+			}
+			limit = len(page.Answer.Sessions)
+		}
+		// so is the page that reaches the total, when the server reports one
+		if page.Answer.Total > 0 && (number+1)*limit >= page.Answer.Total {
 			return result, nil
 		}
 		number++
@@ -206,9 +213,16 @@ func (c Client) MeGetItemListeningSessions2Each(ctx context.Context, libraryItem
 					return
 				}
 			}
-			// a short page is the last; so is the page that reaches the total, when
-			// the server reports one
-			if len(page.Answer.Sessions) < limit || page.Answer.Total > 0 && (number+1)*limit >= page.Answer.Total {
+			// a short page is the last, unless it is the list's first and short of the total: the server then answers fewer a page
+			// than asked for, and the rest are asked for by that length
+			if len(page.Answer.Sessions) < limit {
+				if number != 0 || page.Answer.Total <= len(page.Answer.Sessions) {
+					return
+				}
+				limit = len(page.Answer.Sessions)
+			}
+			// so is the page that reaches the total, when the server reports one
+			if page.Answer.Total > 0 && (number+1)*limit >= page.Answer.Total {
 				return
 			}
 			number++

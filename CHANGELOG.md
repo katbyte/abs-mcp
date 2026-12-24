@@ -1,8 +1,12 @@
 ## Unreleased
 
+### Added
+
+- **`--ask` asks you before each change.** Each change and delete waits for your yes at the client.
+
 ### Changed
 
-- **Built with go-kt v0.9.9 and pandorest v0.17.1.** A library is read one book at a time as it arrives.
+- **Built with go-kt v0.10.0 and pandorest v0.19.0.** A library is read one book at a time as it arrives, and over HTTP it also serves clients on the newest MCP version.
 
 ### Fixed
 

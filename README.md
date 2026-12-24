@@ -70,6 +70,7 @@ Each audit sweeps the whole library for one kind of mistake. Each name links to 
 
 - `--read-only` loads only the tools that change nothing.
 - The tools that delete load only with `--enable-delete`.
+- `--ask` has each change and delete wait for your yes at the client.
 - A tool that erases files, removes many records, or writes a store's details over a book's first says what it would do. It changes nothing until called again with `confirm`.
 
 ## More

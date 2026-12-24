@@ -678,6 +678,7 @@ func registerSpellingTools(r *registry) {
 
 		return nil, out, nil
 	})
+	r.beforeAsk("metadata_rename", renameAsked)
 }
 
 // removePreview is what a remove would drop a value from.
