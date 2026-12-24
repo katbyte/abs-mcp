@@ -1,3 +1,10 @@
+## v0.17.1 (2026-12-20)
+
+- **A queued command reads back with its own fields.** Before, `As<Name>Command()` lost those every command does not share.
+- **`KeepNull` with `Schema.*` leaves lists as they are.** Before, it let each item of a list be null.
+- **A field of a body a call sends can be marked nullable.** `UndeclaredSentNulls` names it by call and place.
+- **`MessagesIn` reads a list of failed checks,** as the *arr servers answer one.
+
 ## v0.17.0 (2026-12-19)
 
 - **Reading an answer that was let go now fails and says why.** Before, it read as empty; `client.KeepAnswers(ctx)` keeps it.

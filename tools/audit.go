@@ -1336,24 +1336,26 @@ func runCheck(ctx context.Context, gen *abs.Client, prov providerConfig, lib *ab
 		// once the worklist is full only the count is wanted, and a limit of 0
 		// would mean "no limit" to the server: ask for one row and keep none
 		remaining := max(limit-len(out.Findings), 1)
-		res, err := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(remaining), Filter: filter, Minified: "1"}))
+		each := client.EachItem(ctx, func(it abs.LibraryItemMinified) error {
+			filledMinified(&it)
+			// the predicate has the last word, as it has in audit_all: a row
+			// the filter let through that the predicate clears is not a finding
+			detail, suspect := check(&it)
+			if !suspect {
+				out.Found--
+				return nil
+			}
+			if len(out.Findings) < limit {
+				out.Findings = append(out.Findings, finding(&it, detail))
+			}
+
+			return nil
+		}, "results")
+		res, err := client.Record(gen.LibraryGetLibraryItems(each, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(remaining), Filter: filter, Minified: "1"}))
 		if err != nil {
 			return err
 		}
 		out.Found += res.Total
-		for j := range res.Results {
-			filledMinified(&res.Results[j])
-			// the predicate has the last word, as it has in audit_all: a row
-			// the filter let through that the predicate clears is not a finding
-			detail, suspect := check(&res.Results[j])
-			if !suspect {
-				out.Found--
-				continue
-			}
-			if len(out.Findings) < limit {
-				out.Findings = append(out.Findings, finding(&res.Results[j], detail))
-			}
-		}
 		return nil
 	}
 

@@ -150,8 +150,23 @@ func (im *importer) resolveCommandGets(groups map[string]*definitions.Group) {
 				im.fail(fmt.Sprintf("%s: the commands' Get %s answers no record with a %q field and a \"name\" one to read a command back from", g.Operations[i].Key(), set.Get, set.Body))
 			default:
 				set.Get = get.Name
+				im.keepCommandKeys(get, set.Body)
 			}
 		}
+	}
+}
+
+// keepCommandKeys makes the record a queued command's body is read into keep the keys it has no field for, since those are the
+// command's own and the As<Name>Command methods read them back.
+func (im *importer) keepCommandKeys(get *definitions.Operation, body string) {
+	if body == "" {
+		return
+	}
+
+	answer := im.models[get.Response.Type.ReferenceName]
+	i := slices.IndexFunc(answer.Fields, func(f definitions.Field) bool { return f.JSONName == body })
+	if record := im.models[answer.Fields[i].Type.ReferenceName]; answer.Fields[i].Type.Type == definitions.Reference && record != nil && len(record.Fields) > 0 {
+		record.ExtraKeys = true
 	}
 }
 

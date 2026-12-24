@@ -84,4 +84,11 @@ func TestSeriesKeySetsAsideArticleAndWord(t *testing.T) {
 	if seriesKey("Series") == "" || seriesKey("The Series") != seriesKey("Series") {
 		t.Errorf("a series called Series is still something: %q %q", seriesKey("Series"), seriesKey("The Series"))
 	}
+
+	if a, b := seriesKey("Siege of Terra: The Horus Heresy"), seriesKey("Siege of Terra: Horus Heresy"); a != b {
+		t.Errorf("a The after the colon is set aside too: %q %q", a, b)
+	}
+	if a, b := seriesKey("Siege of Terra: Theory"), seriesKey("Siege of Terra: ory"); a == b {
+		t.Errorf("only the word The is set aside: %q %q", a, b)
+	}
 }

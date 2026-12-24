@@ -400,11 +400,13 @@ func registerLibraryTools(r *registry) {
 		}
 
 		items, paged, err := mcpregistry.Window(pageAt(in.Limit, in.Offset, defaultLimit), func(page, size int) ([]abs.LibraryItemMinified, int, error) {
-			res, ierr := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(size), Page: new(page - 1), Sort: sort, Desc: descFlag(in.Desc), Filter: filter, Minified: "1"}))
+			// read item by item, so a page of a thousand is never held as text as well
+			var rows []abs.LibraryItemMinified
+			res, ierr := client.Record(gen.LibraryGetLibraryItems(client.ListInto(ctx, &rows, "results"), lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(size), Page: new(page - 1), Sort: sort, Desc: descFlag(in.Desc), Filter: filter, Minified: "1"}))
 			if ierr != nil {
 				return nil, 0, ierr
 			}
-			return res.Results, res.Total, nil
+			return rows, res.Total, nil
 		})
 		if err != nil {
 			return nil, itemsOut{}, err
@@ -442,13 +444,12 @@ func registerLibraryTools(r *registry) {
 		}
 		limit := min(mcpregistry.LimitOr(in.Limit, defaultLimit), mcpregistry.MaxLimit)
 
+		// each library's newest are read straight into the one list, item by item
 		var all []abs.LibraryItemMinified
 		for i := range libs {
-			res, err := client.Record(gen.LibraryGetLibraryItems(ctx, libs[i].Id, abs.LibraryGetLibraryItemsOptions{Limit: new(limit), Page: new(0), Sort: "addedAt", Desc: "1", Minified: "1"}))
-			if err != nil {
+			if _, err := client.Record(gen.LibraryGetLibraryItems(client.ListInto(ctx, &all, "results"), libs[i].Id, abs.LibraryGetLibraryItemsOptions{Limit: new(limit), Page: new(0), Sort: "addedAt", Desc: "1", Minified: "1"})); err != nil {
 				return nil, recentOut{}, err
 			}
-			all = append(all, res.Results...)
 		}
 		slices.SortStableFunc(all, func(a, b abs.LibraryItemMinified) int { return b.AddedAt.Compare(a.AddedAt.Time) })
 		if len(all) > limit {

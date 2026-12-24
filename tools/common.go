@@ -308,20 +308,39 @@ func itemsBatch(ctx context.Context, gen *abs.Client, ids []abs.LibraryItemID) (
 	return got.LibraryItems, nil
 }
 
-// eachItem hands fn every item of a library as its list sends them, a page at a time, until fn returns false.
+// errEnough stops reading a library once the caller has what it wants.
+var errEnough = errors.New("read as far as was wanted")
+
+// eachItem hands fn every item of a library as its list sends them, a page at a time, until fn returns false. Each item is read as it arrives
+// and let go once fn returns, so a page is never held whole.
 func eachItem(ctx context.Context, gen *abs.Client, library abs.LibraryID, opts abs.LibraryGetLibraryItemsOptions, fn func(it *abs.LibraryItemMinified) bool) error {
 	opts.Limit, opts.Minified = new(sweepPageSize), "1"
-	for it, err := range gen.LibraryGetLibraryItemsEach(ctx, library, opts) {
+	for page := 0; ; page++ {
+		opts.Page = new(page)
+		read := 0
+		each := client.EachItem(ctx, func(it abs.LibraryItemMinified) error {
+			read++
+			filledMinified(&it)
+			if !fn(&it) {
+				return errEnough
+			}
+
+			return nil
+		}, "results")
+
+		res, err := client.Record(gen.LibraryGetLibraryItems(each, library, opts))
+		if errors.Is(err, errEnough) {
+			return nil
+		}
 		if err != nil {
 			return err
 		}
-		filledMinified(&it)
-		if !fn(&it) {
+
+		// a short page is the last; so is the page that reaches the total
+		if read < sweepPageSize || res.Total > 0 && (page+1)*sweepPageSize >= res.Total {
 			return nil
 		}
 	}
-
-	return nil
 }
 
 // filledMinified and filledExpanded give an item its media and metadata, empty, where the server sent none, which it never does for an item

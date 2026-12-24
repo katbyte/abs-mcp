@@ -220,12 +220,13 @@ func (im *importer) keepNull(groups map[string]*definitions.Group) {
 			}
 		}
 
-		// every field of the record that a pointer can keep the null of, the records and maps in it aside
+		// every field of the record that a pointer can keep the null of, its records, maps and lists aside: a list named alone keeps
+		// the nulls among its items, which is not the list's own null
 		if prop == "*" {
 			kept := 0
 			for i := 0; model != nil && i < len(model.Fields); i++ {
 				f := &model.Fields[i]
-				if list := f.Type.Type == definitions.List && f.Type.NestedItem != nil && plain(*f.Type.NestedItem); list || plain(f.Type) && (!f.Type.Numeric() || f.Nullable || sent[model.Name]) {
+				if plain(f.Type) && (!f.Type.Numeric() || f.Nullable || sent[model.Name]) {
 					f.KeepsNull = true
 					kept++
 				}

@@ -66,11 +66,18 @@ var languageAliases = map[string]string{
 	"la": "la", "lat": "la", "latin": "la",
 }
 
+// subtitleArticle is a "The" opening the part of a series name after a colon, set aside as the leading one is.
+var subtitleArticle = regexp.MustCompile(`(?i)(:\s*)the\s+`)
+
 // vocabKey is the value two spellings must share to count as the same thing.
 func vocabKey(field, value string) string {
 	if field == "authors" || field == "narrators" {
 		value = firstLast(value) // "Sanderson, Brandon" is Brandon Sanderson
 	}
+	if field == "series" { // "Siege of Terra: The Horus Heresy" and "Siege of Terra: Horus Heresy" are one series
+		value = subtitleArticle.ReplaceAllString(value, "$1")
+	}
+
 	n, _ := nameCore(field, norm(value))
 	if field == "series" { // "The Chronicles of Amber", "Chronicles of Amber" and "Chronicles of Amber Series" are one series
 		n = strings.TrimSuffix(strings.TrimPrefix(n, "the "), " series")

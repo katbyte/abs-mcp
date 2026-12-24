@@ -1,3 +1,13 @@
+## Unreleased
+
+### Changed
+
+- **Built with go-kt v0.9.9 and pandorest v0.17.1.** A library is read one book at a time as it arrives.
+
+### Fixed
+
+- **`audit_series` finds a series spelled with and without "The" after a colon**, such as "Siege of Terra: The Horus Heresy".
+
 ## 0.8.0 (2026-12-20)
 
 ### Changed
