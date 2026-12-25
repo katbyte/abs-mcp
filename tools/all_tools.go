@@ -1,13 +1,14 @@
 // Package tools defines the MCP tools exposed by abs-mcp, split by the resource they act on (server.go, libraries.go, items.go, ...). Tools are named
 // resource-first (library_*, item_*, me_*) so they group by what they act on.
 //
-// Every tool is registered through add with a kind: read tools never change server state, write tools do (and are dropped under --read-only), and
-// delete tools remove library records or files (and are only registered with --enable-delete). --toolsets and --allow-tools ask for tools, and
-// --deny-tools takes tools out of what they asked for. Which tools a session gets from all that, and what each tells a client about itself, is
-// go-kt's registry's work.
+// Every tool is registered through add with a kind: read tools never change server state, write tools do and are only registered with --enable-write,
+// and delete tools remove library records or files and are only registered with --enable-delete as well. A session reads until it is told it may do
+// more. --toolsets and --allow-tools ask for tools, and --deny-tools takes tools out of what they asked for. Which tools a session gets from all
+// that, and what each tells a client about itself, is go-kt's registry's work.
 package tools
 
 import (
+	"errors"
 	"slices"
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
@@ -18,17 +19,18 @@ import (
 
 // Options controls which tools are registered.
 type Options struct {
-	// ReadOnly registers only tools that never change server state.
-	ReadOnly bool
-	// EnableDelete registers the tools that delete library items, podcast episodes and authors. Off unless the operator opts in.
+	// EnableWrite registers the tools that change something. Off unless the operator opts in: with nothing said, a session only reads.
+	EnableWrite bool
+	// EnableDelete registers the tools that delete library items, podcast episodes and authors. A delete is a change, so it needs EnableWrite beside
+	// it.
 	EnableDelete bool
-	// Ask has each call of a tool that changes or deletes wait for the person at the client to say yes first. It loads no tool itself, and a client
-	// that cannot ask its user is refused those calls.
+	// Ask has each call of a write or delete tool the other options load wait for the person at the client to say yes. It needs EnableWrite: with
+	// nothing loaded that changes, there is nothing to ask about. A client that cannot ask its user is refused the call.
 	Ask bool
 	// Toolsets, when set, restricts registration to the named groups (see Toolsets). "core" is always included, so a set can be asked for on its own.
 	Toolsets []string
 	// Allow asks for tools by name: exact names, prefix/suffix globs (library_*, *_delete) or the "essential" preset. Beside Toolsets it adds to
-	// them, "these sets and these tools as well"; on its own it is only the tools it names. It lets nothing past ReadOnly or EnableDelete.
+	// them, "these sets and these tools as well"; on its own it is only the tools it names. It lets nothing past EnableWrite or EnableDelete.
 	Allow []string
 	// Deny removes matching tools from whatever Toolsets and Allow asked for: it is how a toolset is narrowed.
 	Deny []string
@@ -197,6 +199,10 @@ func queuedFor(gen *abs.Client, opts Options) (*registry, error) {
 // RegisterAll adds every tool permitted by opts to the MCP server and returns the names registered. It fails when an allow/deny pattern matches no
 // tool, so a typo cannot silently hide one.
 func RegisterAll(server *mcp.Server, gen *abs.Client, opts Options) ([]string, error) {
+	if err := opts.check(); err != nil {
+		return nil, err
+	}
+
 	r, err := queuedFor(gen, opts)
 	if err != nil {
 		return nil, err
@@ -205,10 +211,23 @@ func RegisterAll(server *mcp.Server, gen *abs.Client, opts Options) ([]string, e
 	return r.queued().Register(server, opts.selection())
 }
 
-// selection is the part of the options that chooses tools, as go-kt's registry takes it.
+// check refuses options that contradict themselves.
+func (o *Options) check() error {
+	if o.EnableDelete && !o.EnableWrite {
+		return errors.New("--enable-delete needs --enable-write (ABS_ENABLE_WRITE=true) beside it: a delete is a change, and no change is made without that")
+	}
+	if o.Ask && !o.EnableWrite {
+		return errors.New("--ask needs --enable-write (ABS_ENABLE_WRITE=true) beside it: it asks before each change that loads, and with none there is nothing to ask about")
+	}
+
+	return nil
+}
+
+// selection is the part of the options that chooses tools, as go-kt's registry takes it: its read-only is this server's default, which EnableWrite
+// lifts.
 func (o *Options) selection() mcpregistry.Selection {
 	return mcpregistry.Selection{
-		ReadOnly:     o.ReadOnly,
+		ReadOnly:     !o.EnableWrite,
 		EnableDelete: o.EnableDelete,
 		Ask:          o.Ask,
 		Toolsets:     o.Toolsets,
@@ -267,6 +286,10 @@ func described(opts Options) (*registry, error) {
 
 // Describe lists the tools opts would register, for `abs-mcp tools`. It needs no connectivity, and makes the same choice RegisterAll does.
 func Describe(opts Options) ([]ToolInfo, error) {
+	if err := opts.check(); err != nil {
+		return nil, err
+	}
+
 	r, err := described(opts)
 	if err != nil {
 		return nil, err

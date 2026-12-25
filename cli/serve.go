@@ -23,7 +23,11 @@ clients must send "Authorization: Bearer <token>"; to serve with no token at all
 lets anyone who can reach the port use every tool, say so with --allow-no-auth
 (ABS_ALLOW_NO_AUTH=true).
 
-With --ask (ABS_ASK=true), each call of a tool that changes or deletes asks the person at the client first.`,
+Every tool only reads unless --enable-write (ABS_ENABLE_WRITE=true) is given; the
+tools that delete need --enable-delete as well.
+
+With --ask (ABS_ASK=true), each call of a tool that changes or deletes asks the person
+at the client first. It loads no tool the other flags leave out, so it needs --enable-write.`,
 		Args:          cobra.NoArgs,
 		PreRunE:       ValidateParams(connectionParams),
 		SilenceErrors: true,
@@ -31,7 +35,7 @@ With --ask (ABS_ASK=true), each call of a tool that changes or deletes asks the 
 			cmd.SilenceUsage = true
 
 			f := GetFlags()
-			if err := f.CheckAsk(); err != nil {
+			if err := f.check(); err != nil {
 				return err
 			}
 

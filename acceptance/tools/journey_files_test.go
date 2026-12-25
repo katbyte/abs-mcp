@@ -1326,7 +1326,7 @@ func TestJourneyFoldersNameTheirBooks(t *testing.T) {
 		}
 
 		// filing by series is one collector's way, and a server told to leave the rule out says nothing of it, here or in audit_all's count
-		other := newUserWith(t, "zzyzx-files-another-way", abs.UserCreateRequest{}, tools.Options{AuditSkip: []string{"path-series"}})
+		other := newUserWith(t, "zzyzx-files-another-way", abs.UserCreateRequest{}, tools.Options{EnableWrite: true, AuditSkip: []string{"path-series"}})
 		if got := diskFindingIDs(t, other.call(t, "audit_path", map[string]any{"library": s.name})); len(got) != 0 {
 			t.Errorf("audit_path = %v on a server that leaves the series rule out", got)
 		}

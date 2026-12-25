@@ -86,7 +86,7 @@ func TestAsk(t *testing.T) {
 			f := newFakeABS(t)
 			oneLibrary(f)
 			f.json("POST /api/users", `{"user":{"id":"`+readerID+`","username":"reader","type":"user","isActive":true,"librariesAccessible":["`+libID+`"],"permissions":{"download":true,"accessAllLibraries":false,"accessAllTags":true,"accessExplicitContent":false}}}`)
-			cs, questions := askingSession(t, f, Options{Ask: true}, reply)
+			cs, questions := askingSession(t, f, Options{EnableWrite: true, Ask: true}, reply)
 
 			if said := refusal(t, cs, "library_list", nil); said != "" || len(questions()) != 0 {
 				t.Errorf("a read was %q, and asked about %d times", said, len(questions()))
@@ -145,7 +145,7 @@ func TestAskNeedsAClientThatAsks(t *testing.T) {
 
 	f := newFakeABS(t)
 	oneLibrary(f)
-	cs, _ := askingSession(t, f, Options{Ask: true}, "")
+	cs, _ := askingSession(t, f, Options{EnableWrite: true, Ask: true}, "")
 	if said := refusal(t, cs, "user_create", map[string]any{"username": "reader", "libraries": []any{"books"}}); !strings.Contains(said, "cannot ask its user") {
 		t.Errorf("a client that cannot ask was told %q", said)
 	}

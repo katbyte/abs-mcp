@@ -303,7 +303,7 @@ func TestJourneyListsDeletedAndReadBack(t *testing.T) {
 	})
 
 	t.Run("a session without the delete tools", func(t *testing.T) {
-		keeper := newUserWith(t, "zzyzx-no-deletes", abs.UserCreateRequest{}, tools.Options{})
+		keeper := newUserWith(t, "zzyzx-no-deletes", abs.UserCreateRequest{}, tools.Options{EnableWrite: true})
 		listed, err := keeper.suite.Session.ListTools(ctx, nil)
 		if err != nil {
 			t.Fatal(err)

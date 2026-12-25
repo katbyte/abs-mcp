@@ -141,7 +141,7 @@ func TestLookupRefusesALibraryOnGoogle(t *testing.T) {
 	if out, err := call("audit_matched", map[string]any{"providers": []any{"audible"}}); err != nil || num(t, out["items_scanned"]) != 1 {
 		t.Errorf("with providers: %v %v", out, err)
 	}
-	if out, err := callerWith(t, f, Options{Providers: []string{"audible.ca", "audible"}})("audit_matched", nil); err != nil || num(t, out["items_scanned"]) != 1 {
+	if out, err := callerWith(t, f, Options{EnableWrite: true, Providers: []string{"audible.ca", "audible"}})("audit_matched", nil); err != nil || num(t, out["items_scanned"]) != 1 {
 		t.Errorf("with --providers: %v %v", out, err)
 	}
 	// and a title search takes google as it is
@@ -296,8 +296,8 @@ func TestServersKeepTheirOwnProviderSettings(t *testing.T) {
 		f.json("POST /api/items/"+id+"/match", `{"updated":true,"libraryItem":`+item(id, "Dune", `"asin":"B0DUNE"`, "")+`}`)
 		f.json("PATCH /api/items/"+id+"/media", `{"updated":true}`)
 	}
-	callA := callerWith(t, f, Options{ProviderTag: "provider:", Providers: []string{"audible.ca"}})
-	callB := callerWith(t, f, Options{})
+	callA := callerWith(t, f, Options{EnableWrite: true, ProviderTag: "provider:", Providers: []string{"audible.ca"}})
+	callB := callerWith(t, f, Options{EnableWrite: true})
 
 	var wg sync.WaitGroup
 	for range 5 {
@@ -361,7 +361,7 @@ func TestProvidersAreCheckedAgainstTheServer(t *testing.T) {
 	}
 
 	// the server's own default is checked where it is used
-	callBad := callerWith(t, f, Options{Providers: []string{"audible.cq"}})
+	callBad := callerWith(t, f, Options{EnableWrite: true, Providers: []string{"audible.cq"}})
 	if _, err := callBad("audit_matched", nil); err == nil || !strings.Contains(err.Error(), `"audible.cq"`) {
 		t.Errorf("a misspelt --providers: %v", err)
 	}
@@ -373,7 +373,7 @@ func TestProviderTagTextSaysItIsTheDefault(t *testing.T) {
 
 	f := newFakeABS(t)
 	srv := newServer()
-	if _, err := RegisterAll(srv, f.gen(t), Options{}); err != nil {
+	if _, err := RegisterAll(srv, f.gen(t), Options{EnableWrite: true}); err != nil {
 		t.Fatal(err)
 	}
 	st, ct := mcp.NewInMemoryTransports()
@@ -514,7 +514,7 @@ func TestItemMatchDefaultsToTheConfiguredProviders(t *testing.T) {
 	oneLibrary(f)
 	f.json("GET /api/items/"+itemID, item(itemID, "Dune", `"authorName":"Frank Herbert"`, `"tags":["zz-provider:audible"]`))
 	storesHolding(f)
-	call := callerWith(t, f, Options{Providers: []string{"audible.ca", "audible"}})
+	call := callerWith(t, f, Options{EnableWrite: true, Providers: []string{"audible.ca", "audible"}})
 
 	if _, err := call("item_match", map[string]any{"item": itemID}); err != nil {
 		t.Fatal(err)

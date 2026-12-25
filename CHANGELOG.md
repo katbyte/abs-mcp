@@ -1,3 +1,9 @@
+## Unreleased
+
+### Breaking
+
+- **Every tool only reads unless `--enable-write` is given.** Add `ABS_ENABLE_WRITE=true` to keep the writes; `--enable-delete` and `--ask` need it too.
+
 ## 0.8.1 (2026-12-25)
 
 ### Added

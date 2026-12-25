@@ -63,12 +63,12 @@ with its kind (read, write or delete) and what it does.
 
 Needs no server: it reports what would be registered, not what a server accepts.
 
-  abs-mcp tools                        # the default set (core)
-  abs-mcp tools --toolsets all         # every tool
-  abs-mcp tools --toolsets curation    # audits and the tools that fix what they find
-  abs-mcp tools --read-only            # only the tools that never change state
-  abs-mcp tools --toolsets all --ask   # every tool but the deletes, each that changes asking first
-  abs-mcp tools -q                     # names only`,
+  abs-mcp tools                                      # the default set (core)
+  abs-mcp tools --toolsets all                       # every tool that reads
+  abs-mcp tools --toolsets all --enable-write        # and every one that writes, but the deletes
+  abs-mcp tools --toolsets curation --enable-write   # audits and the tools that fix what they find
+  abs-mcp tools --toolsets all --enable-write --ask  # each write asked about first
+  abs-mcp tools -q                                   # names only`,
 		Args:          cobra.NoArgs,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -77,7 +77,7 @@ Needs no server: it reports what would be registered, not what a server accepts.
 			quiet, _ := cmd.Flags().GetBool("quiet")
 
 			f := GetFlags()
-			if err := f.CheckAsk(); err != nil {
+			if err := f.check(); err != nil {
 				return err
 			}
 
@@ -132,7 +132,10 @@ Needs no server: it reports what would be registered, not what a server accepts.
 			if asks > 0 {
 				_, _ = fmt.Fprintf(out, "%d ask the person at the client before each call (--ask)\n", asks)
 			}
-			if !f.EnableDelete {
+			switch {
+			case !f.EnableWrite:
+				_, _ = fmt.Fprintln(out, "tools that write or delete are hidden; --enable-write registers the writes, and --enable-delete beside it the deletes")
+			case !f.EnableDelete:
 				_, _ = fmt.Fprintln(out, "delete tools are hidden; --enable-delete registers them")
 			}
 			_, _ = fmt.Fprintf(out, "\ntoolsets: all, %s\n", strings.Join(tools.ToolsetNames(), ", "))

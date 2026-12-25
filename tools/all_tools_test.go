@@ -21,7 +21,7 @@ func TestAnnotationsSayWhatAToolCanDo(t *testing.T) {
 	t.Parallel()
 
 	srv := newServer()
-	r := &registry{gen: newTestClient(t), opts: Options{EnableDelete: true}}
+	r := &registry{gen: newTestClient(t), opts: Options{EnableWrite: true, EnableDelete: true}}
 	queueTools(r)
 	kinds := map[string]string{}
 	for name, tool := range queuedTools(t, r) {
@@ -155,7 +155,7 @@ func TestAPanicInAToolIsAnErrorNotACrash(t *testing.T) {
 func TestEveryToolsSchemasBuild(t *testing.T) {
 	t.Parallel()
 
-	r := &registry{gen: newTestClient(t), opts: Options{EnableDelete: true}}
+	r := &registry{gen: newTestClient(t), opts: Options{EnableWrite: true, EnableDelete: true}}
 	queueTools(r)
 	if err := r.queued().CheckSchemas(); err != nil {
 		t.Fatal(err)
@@ -165,28 +165,28 @@ func TestEveryToolsSchemasBuild(t *testing.T) {
 func TestRegisterAllKinds(t *testing.T) {
 	t.Parallel()
 
-	all := register(t, Options{EnableDelete: true})
+	all := register(t, Options{EnableWrite: true, EnableDelete: true})
+	writes := register(t, Options{EnableWrite: true})
 	dflt := register(t, Options{})
-	ro := register(t, Options{ReadOnly: true})
 
-	if len(all) <= len(dflt) || len(dflt) <= len(ro) || len(ro) == 0 {
-		t.Fatalf("counts all=%d default=%d read-only=%d", len(all), len(dflt), len(ro))
+	if len(all) <= len(writes) || len(writes) <= len(dflt) || len(dflt) == 0 {
+		t.Fatalf("counts all=%d with writes=%d default=%d", len(all), len(writes), len(dflt))
 	}
 	for _, name := range []string{"item_delete", "podcast_episode_delete", "author_delete", "library_issues_remove", "library_issues_merge", "user_history_remove"} {
-		if slices.Contains(dflt, name) {
+		if slices.Contains(writes, name) {
 			t.Errorf("%s registered without --enable-delete", name)
 		}
 		if !slices.Contains(all, name) {
 			t.Errorf("%s missing with --enable-delete", name)
 		}
 	}
-	for _, name := range ro {
+	for _, name := range dflt {
 		if strings.HasSuffix(name, "_set") || strings.HasSuffix(name, "_delete") || strings.HasSuffix(name, "_scan") || strings.HasSuffix(name, "_edit") {
-			t.Errorf("%s registered under --read-only", name)
+			t.Errorf("%s registered without --enable-write", name)
 		}
 	}
 	for _, name := range EssentialTools {
-		if !slices.Contains(dflt, name) {
+		if !slices.Contains(writes, name) {
 			t.Errorf("essential tool %s does not exist", name)
 		}
 	}
@@ -195,17 +195,31 @@ func TestRegisterAllKinds(t *testing.T) {
 	}
 }
 
+// A delete is a change and asking is about changes, so both are refused without the writes, whether the tools are registered or only described.
+func TestDeletesAndAskingNeedWrites(t *testing.T) {
+	t.Parallel()
+
+	for name, opts := range map[string]Options{"deletes": {EnableDelete: true}, "asking": {Ask: true}} {
+		if _, err := RegisterAll(newServer(), newTestClient(t), opts); err == nil || !strings.Contains(err.Error(), "--enable-write") {
+			t.Errorf("%s without writes registered: %v, want a refusal that names --enable-write", name, err)
+		}
+		if _, err := Describe(opts); err == nil || !strings.Contains(err.Error(), "--enable-write") {
+			t.Errorf("%s without writes described: %v, want a refusal that names --enable-write", name, err)
+		}
+	}
+}
+
 func TestRegisterAllFilters(t *testing.T) {
 	t.Parallel()
 
-	got := register(t, Options{Allow: []string{"essential"}})
+	got := register(t, Options{EnableWrite: true, Allow: []string{"essential"}})
 	want := slices.Clone(EssentialTools)
 	slices.Sort(want)
 	if !slices.Equal(got, want) {
 		t.Errorf("essential = %v", got)
 	}
 
-	got = register(t, Options{Allow: []string{"library_*,user_get"}, Deny: []string{"*_scan"}})
+	got = register(t, Options{EnableWrite: true, Allow: []string{"library_*,user_get"}, Deny: []string{"*_scan"}})
 	for _, name := range got {
 		if !strings.HasPrefix(name, "library_") && name != "user_get" {
 			t.Errorf("unexpected %s", name)
@@ -218,10 +232,10 @@ func TestRegisterAllFilters(t *testing.T) {
 		t.Errorf("allow list not honoured: %v", got)
 	}
 
-	if _, err := RegisterAll(newServer(), newTestClient(t), Options{Allow: []string{"bogus_*"}}); err == nil {
+	if _, err := RegisterAll(newServer(), newTestClient(t), Options{EnableWrite: true, Allow: []string{"bogus_*"}}); err == nil {
 		t.Error("unknown allow pattern accepted")
 	}
-	if _, err := RegisterAll(newServer(), newTestClient(t), Options{Deny: []string{"nope"}}); err == nil {
+	if _, err := RegisterAll(newServer(), newTestClient(t), Options{EnableWrite: true, Deny: []string{"nope"}}); err == nil {
 		t.Error("unknown deny pattern accepted")
 	}
 }
@@ -231,26 +245,26 @@ func TestRegisterAllFilters(t *testing.T) {
 func TestAnAllowListAddsToToolsets(t *testing.T) {
 	t.Parallel()
 
-	curation := register(t, Options{Toolsets: []string{"curation"}})
+	curation := register(t, Options{EnableWrite: true, Toolsets: []string{"curation"}})
 	if slices.Contains(curation, "library_scan") {
 		t.Fatal("library_scan is in the curation set, so this test shows nothing: pick a tool of another set")
 	}
 
-	got := register(t, Options{Toolsets: []string{"curation"}, Allow: []string{"library_scan"}})
+	got := register(t, Options{EnableWrite: true, Toolsets: []string{"curation"}, Allow: []string{"library_scan"}})
 	want := slices.Sorted(slices.Values(append(slices.Clone(curation), "library_scan")))
 	if !slices.Equal(got, want) {
 		t.Errorf("curation and library_scan registered %d tools, want curation's %d and the scan", len(got), len(curation))
 	}
 
-	got = register(t, Options{Toolsets: []string{"curation"}, Allow: []string{"library_scan"}, Deny: []string{"audit_*"}})
+	got = register(t, Options{EnableWrite: true, Toolsets: []string{"curation"}, Allow: []string{"library_scan"}, Deny: []string{"audit_*"}})
 	if !slices.Contains(got, "library_scan") || slices.ContainsFunc(got, func(n string) bool { return strings.HasPrefix(n, "audit_") }) || len(got) >= len(want) {
 		t.Errorf("with the audits denied: %v, want curation without them, and the scan", got)
 	}
 
-	if got := register(t, Options{Toolsets: []string{"core"}, Allow: []string{"item_delete"}}); slices.Contains(got, "item_delete") {
+	if got := register(t, Options{EnableWrite: true, Toolsets: []string{"core"}, Allow: []string{"item_delete"}}); slices.Contains(got, "item_delete") {
 		t.Error("an allow list got a delete tool registered with deletes off")
 	}
-	if got := register(t, Options{Toolsets: []string{"core"}, Allow: []string{"item_delete"}, EnableDelete: true}); !slices.Contains(got, "item_delete") {
+	if got := register(t, Options{EnableWrite: true, Toolsets: []string{"core"}, Allow: []string{"item_delete"}, EnableDelete: true}); !slices.Contains(got, "item_delete") {
 		t.Error("an allow list naming a delete tool, with deletes on, did not register it")
 	}
 }
@@ -260,7 +274,7 @@ func TestAnAllowListAddsToToolsets(t *testing.T) {
 func TestToolsetsPartition(t *testing.T) {
 	t.Parallel()
 
-	all := register(t, Options{EnableDelete: true})
+	all := register(t, Options{EnableWrite: true, EnableDelete: true})
 
 	seen := map[string]string{}
 	for set, names := range Toolsets {
@@ -295,7 +309,7 @@ func TestToolsetsPartition(t *testing.T) {
 func TestToolsetsIncludeCore(t *testing.T) {
 	t.Parallel()
 
-	got := register(t, Options{Toolsets: []string{"podcast"}, EnableDelete: true})
+	got := register(t, Options{EnableWrite: true, Toolsets: []string{"podcast"}, EnableDelete: true})
 
 	for _, name := range Toolsets["core"] {
 		if !slices.Contains(got, name) {
@@ -314,9 +328,9 @@ func TestToolsetsIncludeCore(t *testing.T) {
 func TestToolsetsResourceFamily(t *testing.T) {
 	t.Parallel()
 
-	got := register(t, Options{Toolsets: []string{"item"}, EnableDelete: true})
+	got := register(t, Options{EnableWrite: true, Toolsets: []string{"item"}, EnableDelete: true})
 
-	all := register(t, Options{EnableDelete: true})
+	all := register(t, Options{EnableWrite: true, EnableDelete: true})
 	for _, name := range all {
 		want := strings.HasPrefix(name, "item_") || slices.Contains(Toolsets["core"], name)
 		if has := slices.Contains(got, name); has != want {
@@ -330,7 +344,7 @@ func TestToolsetsResourceFamily(t *testing.T) {
 func TestToolsetsFamilyAndSet(t *testing.T) {
 	t.Parallel()
 
-	got := register(t, Options{Toolsets: []string{"listening", "audit"}})
+	got := register(t, Options{EnableWrite: true, Toolsets: []string{"listening", "audit"}})
 
 	for _, want := range []string{"user_in_progress", "audit_all", "item_get", "library_search"} {
 		if !slices.Contains(got, want) {
@@ -346,7 +360,7 @@ func TestToolsetsFamilyAndSet(t *testing.T) {
 func TestToolsetsComposeWithDeny(t *testing.T) {
 	t.Parallel()
 
-	got := register(t, Options{Toolsets: []string{"listening"}, Deny: []string{"user_stats"}})
+	got := register(t, Options{EnableWrite: true, Toolsets: []string{"listening"}, Deny: []string{"user_stats"}})
 
 	if slices.Contains(got, "user_stats") {
 		t.Error("user_stats survived a deny")
@@ -359,7 +373,7 @@ func TestToolsetsComposeWithDeny(t *testing.T) {
 func TestToolsetsUnknown(t *testing.T) {
 	t.Parallel()
 
-	_, err := RegisterAll(newServer(), newTestClient(t), Options{Toolsets: []string{"nope"}})
+	_, err := RegisterAll(newServer(), newTestClient(t), Options{EnableWrite: true, Toolsets: []string{"nope"}})
 	if err == nil {
 		t.Fatal("an unknown toolset should abort startup")
 	}
@@ -372,14 +386,14 @@ func TestToolsetsUnknown(t *testing.T) {
 func TestToolsetsAll(t *testing.T) {
 	t.Parallel()
 
-	all := register(t, Options{EnableDelete: true})
-	got := register(t, Options{EnableDelete: true, Toolsets: []string{"all"}})
+	all := register(t, Options{EnableWrite: true, EnableDelete: true})
+	got := register(t, Options{EnableWrite: true, EnableDelete: true, Toolsets: []string{"all"}})
 
 	if len(got) != len(all) {
 		t.Errorf("--toolsets all registered %d tools, want all %d", len(got), len(all))
 	}
 	// and it still composes with deny
-	less := register(t, Options{EnableDelete: true, Toolsets: []string{"all"}, Deny: []string{"*_delete"}})
+	less := register(t, Options{EnableWrite: true, EnableDelete: true, Toolsets: []string{"all"}, Deny: []string{"*_delete"}})
 	if len(less) >= len(got) {
 		t.Errorf("deny had no effect on --toolsets all: %d vs %d", len(less), len(got))
 	}
@@ -389,7 +403,7 @@ func TestToolsetsAll(t *testing.T) {
 func TestToolsetsEmptyMeansEverything(t *testing.T) {
 	t.Parallel()
 
-	if got, all := register(t, Options{}), register(t, Options{Toolsets: []string{"all"}}); len(got) != len(all) {
+	if got, all := register(t, Options{EnableWrite: true}), register(t, Options{EnableWrite: true, Toolsets: []string{"all"}}); len(got) != len(all) {
 		t.Errorf("no toolsets registered %d, want %d", len(got), len(all))
 	}
 }
@@ -416,7 +430,7 @@ func TestToolsetAndFamilyNames(t *testing.T) {
 		t.Errorf("family names are not sorted: %v", families)
 	}
 	// every registered tool's prefix must be offered as a family
-	for _, name := range register(t, Options{EnableDelete: true}) {
+	for _, name := range register(t, Options{EnableWrite: true, EnableDelete: true}) {
 		prefix, _, ok := strings.Cut(name, "_")
 		if !ok {
 			t.Errorf("%q has no resource prefix", name)

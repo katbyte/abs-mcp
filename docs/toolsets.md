@@ -4,7 +4,9 @@
 
 `--toolsets` / `ABS_TOOLSETS` loads the groups a session needs. `core` comes along with whatever else is asked for, because nothing else can find a library or open an item.
 
-**Curating a library needs `ABS_TOOLSETS=curation`.** That is the audits and everything that fixes what they find. `ABS_TOOLSETS=all` loads every tool.
+**Curating a library needs `ABS_TOOLSETS=curation` and `ABS_ENABLE_WRITE=true`.** That is the audits and everything that fixes what they find. `ABS_TOOLSETS=all` loads every tool the other settings allow.
+
+The counts below are with `--enable-write`. Without it only the read tools of each set load.
 
 | toolset | for | tools | ~tokens | with `--enable-delete` |
 |---|---|---|---|---|
@@ -25,7 +27,7 @@ Tokens are what the model sees: each tool's name, description and input schema, 
 `--toolsets` also takes a resource family, which is every tool with that prefix: `audit`, `author`, `collection`, `feed`, `item`, `library`, `metadata`, `narrator`, `playlist`, `podcast`, `series`, `server`, `user`.
 
 ```sh
-ABS_TOOLSETS=all                # every tool, which was the default before 0.2.0
+ABS_TOOLSETS=all                # every tool the other settings allow
 ABS_TOOLSETS=curation           # audits plus everything that fixes what they find
 ABS_TOOLSETS=listening,podcasts # a client that plays things rather than curates them
 ABS_TOOLSETS=audit              # read-only detection, nothing that writes
@@ -37,9 +39,10 @@ ABS_TOOLSETS=core,item,series   # core plus two whole families
 `abs-mcp tools` prints what the current flags would load, grouped by toolset. It needs no server.
 
 ```sh
-abs-mcp tools                   # the default set
-abs-mcp tools --toolsets all    # every tool
-abs-mcp tools --read-only -q    # names only
+abs-mcp tools                                 # the default set
+abs-mcp tools --toolsets all                  # every tool that reads
+abs-mcp tools --toolsets all --enable-write   # and every one that writes, but the deletes
+abs-mcp tools -q                              # names only
 ```
 
 ## One tool more, or a few less
@@ -49,7 +52,7 @@ abs-mcp tools --read-only -q    # names only
 - `--deny-tools` takes tools out of whatever was asked for. That is how a toolset is narrowed.
 - Both take comma-separated tool names, and globs with a leading or trailing `*`.
 - `--allow-tools` also takes the `essential` preset: `library_list`, `library_search`, `library_items`, `item_get`, `user_in_progress`, `user_progress_get` and `user_progress_set`.
-- Neither gets a tool past `--read-only` or the delete gate.
+- Neither gets a tool that changes anything past a missing `--enable-write`, or a delete past the delete gate.
 
 ```sh
 ABS_TOOLSETS=curation ABS_ALLOW_TOOLS=library_scan    # the curation set, and the scan as well

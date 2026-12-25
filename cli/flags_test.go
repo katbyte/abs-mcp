@@ -58,14 +58,14 @@ func TestAnAllowListAsksForTools(t *testing.T) {
 		return out
 	}
 
-	if got := names(FlagData{AllowTools: []string{scanTool}}); !slices.Equal(got, []string{scanTool}) {
+	if got := names(FlagData{EnableWrite: true, AllowTools: []string{scanTool}}); !slices.Equal(got, []string{scanTool}) {
 		t.Errorf("--allow-tools library_scan registered %v, want that tool alone", got)
 	}
 
 	core := slices.Clone(tools.Toolsets[coreSet])
 	slices.Sort(core)
 	want := slices.Sorted(slices.Values(append(slices.Clone(core), scanTool)))
-	if got := names(FlagData{Toolsets: []string{coreSet}, AllowTools: []string{scanTool}}); !slices.Equal(got, want) {
+	if got := names(FlagData{EnableWrite: true, Toolsets: []string{coreSet}, AllowTools: []string{scanTool}}); !slices.Equal(got, want) {
 		t.Errorf("--toolsets core --allow-tools library_scan registered %v, want core and the scan", got)
 	}
 
@@ -75,13 +75,13 @@ func TestAnAllowListAsksForTools(t *testing.T) {
 	}
 
 	// an allow list lets nothing past the gates
-	if got := names(FlagData{AllowTools: []string{deleteTool, scanTool, listTool}, ReadOnly: true}); !slices.Equal(got, []string{listTool}) {
-		t.Errorf("a read-only allow list registered %v, want the one read tool it names", got)
+	if got := names(FlagData{AllowTools: []string{deleteTool, scanTool, listTool}}); !slices.Equal(got, []string{listTool}) {
+		t.Errorf("an allow list with writes off registered %v, want the one read tool it names", got)
 	}
-	if got := names(FlagData{AllowTools: []string{deleteTool, listTool}}); !slices.Equal(got, []string{listTool}) {
+	if got := names(FlagData{EnableWrite: true, AllowTools: []string{deleteTool, listTool}}); !slices.Equal(got, []string{listTool}) {
 		t.Errorf("an allow list naming a delete tool, with deletes off, registered %v", got)
 	}
-	if got := names(FlagData{AllowTools: []string{deleteTool, listTool}, EnableDelete: true}); !slices.Equal(got, []string{deleteTool, listTool}) {
+	if got := names(FlagData{EnableWrite: true, EnableDelete: true, AllowTools: []string{deleteTool, listTool}}); !slices.Equal(got, []string{deleteTool, listTool}) {
 		t.Errorf("an allow list naming a delete tool, with deletes on, registered %v", got)
 	}
 }

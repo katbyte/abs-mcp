@@ -297,7 +297,7 @@ func start() error {
 
 	ctx = context.Background()
 	srv := mcp.NewServer(&mcp.Implementation{Name: "abs-mcp", Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
-	if _, err := tools.RegisterAll(srv, gen, tools.Options{EnableDelete: true}); err != nil {
+	if _, err := tools.RegisterAll(srv, gen, tools.Options{EnableWrite: true, EnableDelete: true}); err != nil {
 		return err
 	}
 	connected, err := acctest.Connect(ctx, srv)

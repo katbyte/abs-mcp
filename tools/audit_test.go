@@ -188,7 +188,7 @@ func TestAuditSkips(t *testing.T) {
 		}
 	}
 
-	typo := Options{AuditSkip: []string{"path-serie"}}
+	typo := Options{EnableWrite: true, AuditSkip: []string{"path-serie"}}
 	_, err := auditSkips(typo.AuditSkip)
 	if err == nil || !strings.Contains(err.Error(), `"path-serie"`) || !strings.Contains(err.Error(), rulePathSeries) {
 		t.Errorf("auditSkips(a typo) = %v, want the name refused and the rules listed", err)
@@ -206,7 +206,7 @@ func TestAuditSkips(t *testing.T) {
 func TestAuditDescriptionsSayWhatTheCodeDoes(t *testing.T) {
 	t.Parallel()
 
-	r := &registry{opts: Options{EnableDelete: true}}
+	r := &registry{opts: Options{EnableWrite: true, EnableDelete: true}}
 	queueTools(r)
 	desc := map[string]string{}
 	for _, p := range queuedTools(t, r) {
@@ -868,7 +868,7 @@ func TestAuditAllNamesEveryAudit(t *testing.T) {
 			named[strings.Fields(name)[0]] = true // "audit_missing cover"
 		}
 	}
-	for _, name := range register(t, Options{EnableDelete: true}) {
+	for _, name := range register(t, Options{EnableWrite: true, EnableDelete: true}) {
 		if strings.HasPrefix(name, "audit_") && name != "audit_all" && !named[name] {
 			t.Errorf("audit_all does not name %s", name)
 		}

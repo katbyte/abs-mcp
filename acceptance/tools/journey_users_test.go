@@ -316,7 +316,7 @@ func TestJourneyWritesAnAccountMayNotMake(t *testing.T) {
 	account := newUserWith(t, "zzyzx-no-rights", abs.UserCreateRequest{
 		Permissions:         &abs.UserPermissions{Download: new(true), Update: &no, Delete: &no, Upload: &no, AccessAllLibraries: &no, AccessAllTags: new(true), AccessExplicitContent: new(true)},
 		LibrariesAccessible: []string{fiction, messy, podcastsID},
-	}, tools.Options{EnableDelete: true})
+	}, tools.Options{EnableWrite: true, EnableDelete: true})
 
 	racket := itemID(t, "Non-Fiction", "War Is a Racket")
 	shelf := acctest.Str(suite.Call(t, "collection_create", map[string]any{"library": "Fiction", "name": "Zzyzx Rights Shelf", "items": []any{"Foundation"}})["id"])
@@ -453,7 +453,7 @@ func TestJourneyAnAdminWithoutDelete(t *testing.T) {
 	s.open(t, 1)
 	id := s.ids(t)[book]
 
-	account := newUserWith(t, "zzyzx-admin-no-delete", abs.UserCreateRequest{Type: "admin"}, tools.Options{EnableDelete: true})
+	account := newUserWith(t, "zzyzx-admin-no-delete", abs.UserCreateRequest{Type: "admin"}, tools.Options{EnableWrite: true, EnableDelete: true})
 	for tool, out := range map[string]map[string]any{"user_get": account.call(t, "user_get", nil), "server_info": account.call(t, "server_info", nil)} {
 		if !acctest.IsBool(out["can_delete"], false) || !acctest.BoolOf(out["can_update"]) {
 			t.Errorf("%s = can_delete %v, can_update %v, want an admin that may update and may not delete", tool, out["can_delete"], out["can_update"])

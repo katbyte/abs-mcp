@@ -207,7 +207,7 @@ func TestServerInfoNonAdmin(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv := mcp.NewServer(&mcp.Implementation{Name: "abs-mcp", Version: "test"}, &mcp.ServerOptions{Capabilities: server.FixedTools()})
-	if _, err := tools.RegisterAll(srv, plain, tools.Options{}); err != nil {
+	if _, err := tools.RegisterAll(srv, plain, tools.Options{EnableWrite: true}); err != nil {
 		t.Fatal(err)
 	}
 	st, ct := mcp.NewInMemoryTransports()

@@ -22,6 +22,7 @@ type FlagData struct {
 	Server       string   `mapstructure:"server"`
 	Token        string   `mapstructure:"token"`
 	ReadOnly     bool     `mapstructure:"read-only"`
+	EnableWrite  bool     `mapstructure:"enable-write"`
 	EnableDelete bool     `mapstructure:"enable-delete"`
 	Ask          bool     `mapstructure:"ask"`
 	Toolsets     []string `mapstructure:"toolsets"`
@@ -40,9 +41,10 @@ func configureFlags(root *cobra.Command) error {
 
 	pflags.StringP("server", "s", "", "the Audiobookshelf server url, e.g. http://nas:13378")
 	pflags.StringP("token", "t", "", "an Audiobookshelf API key (consider exporting to ABS_TOKEN instead)")
-	pflags.Bool("read-only", false, "register only tools that never change server state")
-	pflags.Bool("enable-delete", false, "register the tools that delete items, episodes, authors, collections and playlists")
-	pflags.Bool("ask", false, "ask the person at the client before each call of a tool that changes or deletes, and run it only on a yes. It loads no tool itself: the deletes still need --enable-delete, and it cannot go with --read-only. A client that cannot ask is refused those calls")
+	pflags.Bool("enable-write", false, "register the tools that change something; without it every tool only reads")
+	pflags.Bool("enable-delete", false, "register the tools that delete items, episodes, authors, collections and playlists; needs --enable-write")
+	pflags.Bool("ask", false, "ask the person at the client before each call of a tool that changes or deletes, refusing a client that cannot ask; needs --enable-write")
+	pflags.Bool("read-only", false, "register only tools that never change anything: the default, said out loud, and refused beside --enable-write or --ask")
 	pflags.StringSlice("toolsets", nil, "groups of tools to register: all, core (default), curation, listening, podcasts, organise, admin, or a resource family like item (core is always included)")
 	pflags.StringSlice("allow-tools", nil, "register these tools as well as the toolsets asked for, or only these when no toolset is: names, prefix globs like library_*, or the essential preset")
 	pflags.StringSlice("deny-tools", nil, "never register these tools, whatever asked for them: names or prefix globs like *_delete")
@@ -58,6 +60,7 @@ func configureFlags(root *cobra.Command) error {
 		"server":        "ABS_SERVER",
 		"token":         "ABS_TOKEN",
 		"read-only":     "ABS_READ_ONLY",
+		"enable-write":  "ABS_ENABLE_WRITE",
 		"enable-delete": "ABS_ENABLE_DELETE",
 		"ask":           "ABS_ASK",
 		"toolsets":      "ABS_TOOLSETS",
@@ -162,10 +165,15 @@ func (f *FlagData) NewClient() (*abs.Client, error) {
 // context on by default. Ask for more with --toolsets, or --toolsets all for everything.
 var DefaultToolsets = []string{"core"}
 
-// CheckAsk refuses --ask beside --read-only: with no tool that changes or deletes there is nothing to ask about.
-func (f *FlagData) CheckAsk() error {
-	if f.Ask && f.ReadOnly {
-		return errors.New("--ask asks before each call of a tool that changes or deletes, and --read-only loads none: drop --read-only to be asked about writes, or drop --ask")
+// check refuses flags that cannot go together, before anything is served or listed. A session only reads unless --enable-write says otherwise, so
+// --read-only says what is already so, and is taken because the other katbyte MCP servers are started with it: beside --enable-write or --ask it is a
+// contradiction.
+func (f *FlagData) check() error {
+	if f.ReadOnly && f.EnableWrite {
+		return errors.New("--read-only and --enable-write contradict each other: give one")
+	}
+	if f.ReadOnly && f.Ask {
+		return errors.New("--read-only and --ask contradict each other: give one")
 	}
 
 	return nil
@@ -180,7 +188,7 @@ func (f *FlagData) ToolOptions() tools.Options {
 	}
 
 	return tools.Options{
-		ReadOnly:     f.ReadOnly,
+		EnableWrite:  f.EnableWrite,
 		EnableDelete: f.EnableDelete,
 		Ask:          f.Ask,
 		Toolsets:     sets,

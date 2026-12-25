@@ -10,13 +10,13 @@ Which tools load is covered in [toolsets.md](toolsets.md).
 
 ## What needs a flag, and what waits for `confirm`
 
-**Deleting.** These load only with `--enable-delete` / `ABS_ENABLE_DELETE`: `item_delete`, `podcast_episode_delete`, `author_delete`, `library_issues_remove`, `library_issues_merge`, `collection_delete`, `playlist_delete` and `user_history_remove`.
+**Changing anything.** Every tool only reads unless `--enable-write` / `ABS_ENABLE_WRITE` is set. Without it the 59 read tools are all that load, so a write tool is absent from the client's list, not refused when called.
+
+**Deleting.** These load only with `--enable-delete` / `ABS_ENABLE_DELETE` beside it: `item_delete`, `podcast_episode_delete`, `author_delete`, `library_issues_remove`, `library_issues_merge`, `collection_delete`, `playlist_delete` and `user_history_remove`.
 
 **Erasing files or many records.** These say what they would remove, and change nothing until called again with `confirm`: `item_delete`, `podcast_episode_delete`, `library_issues_remove`, `user_history_remove`, and `metadata_rename` with `remove`.
 
 **Writing a store's details over a book's.** These wait for `confirm` too: `item_match_apply`, `item_match_apply_batch` and `item_cover_upgrade`.
-
-**Read-only.** `--read-only` loads the 59 read tools and nothing else. A write tool is then absent from the client's list, not refused when called.
 
 ## server
 

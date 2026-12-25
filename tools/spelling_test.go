@@ -201,7 +201,7 @@ func TestAuditSpellingLeavesMarkerTagsOut(t *testing.T) {
 	c := newSpellingCounts([]string{"tags"})
 	c.addValue("tags", "Store/audible.ca", 3)
 	c.addValue("tags", "Store/audible.uk", 1)
-	c.dropMarkers((&registry{opts: Options{ProviderTag: "Store/"}}).providerConfig())
+	c.dropMarkers((&registry{opts: Options{EnableWrite: true, ProviderTag: "Store/"}}).providerConfig())
 	if got := c.report("tags"); len(got) != 0 {
 		t.Errorf("configured provider tags grouped: %+v", got)
 	}

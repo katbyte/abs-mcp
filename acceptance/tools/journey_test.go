@@ -185,7 +185,7 @@ func (u *userSession) callErr(t *testing.T, name string, args map[string]any) st
 func newUser(t *testing.T, username string, create abs.UserCreateRequest) *userSession {
 	t.Helper()
 
-	return newUserWith(t, username, create, tools.Options{})
+	return newUserWith(t, username, create, tools.Options{EnableWrite: true})
 }
 
 // newUserWith is newUser with the account's MCP server registering the tools opts allows, such as the delete tools.

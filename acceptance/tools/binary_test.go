@@ -243,47 +243,53 @@ func TestBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 		},
 		{
 			name: "a toolset from the environment",
-			env:  []string{"ABS_TOOLSETS=curation"},
+			env:  []string{"ABS_TOOLSETS=curation", "ABS_ENABLE_WRITE=true"},
 			want: []string{"audit_all", "item_edit", "library_list"},
 		},
 		{
-			name:     "--read-only drops every tool that writes",
+			name:     "every tool only reads unless told to write",
+			args:     []string{"--toolsets", "all"},
+			want:     []string{"library_list", "audit_all"},
+			unwanted: []string{"item_edit", "item_delete", "collection_create", "user_progress_set"},
+		},
+		{
+			name:     "--read-only says the default out loud",
 			args:     []string{"--toolsets", "all", "--read-only"},
 			want:     []string{"library_list", "audit_all"},
 			unwanted: []string{"item_edit", "item_delete", "collection_create", "user_progress_set"},
 		},
 		{
 			name:     "delete tools need --enable-delete",
-			args:     []string{"--toolsets", "all"},
+			args:     []string{"--toolsets", "all", "--enable-write"},
 			want:     []string{"item_edit"},
 			unwanted: []string{"item_delete", "author_delete", "podcast_episode_delete", "collection_delete", "playlist_delete"},
 		},
 		{
 			name: "--enable-delete from the environment",
-			env:  []string{"ABS_TOOLSETS=all", "ABS_ENABLE_DELETE=true"},
+			env:  []string{"ABS_TOOLSETS=all", "ABS_ENABLE_WRITE=true", "ABS_ENABLE_DELETE=true"},
 			want: []string{"item_delete", "author_delete", "collection_delete", "playlist_delete"},
 		},
 		{
 			name:     "--allow-tools alone is only the tools it names",
-			args:     []string{"--allow-tools", "library_*"},
+			args:     []string{"--enable-write", "--allow-tools", "library_*"},
 			want:     []string{"library_list", "library_items", "library_scan"},
 			unwanted: []string{"item_get", "audit_all", "server_info"},
 		},
 		{
 			name:     "--allow-tools beside a toolset adds to it",
-			args:     []string{"--toolsets", "core", "--allow-tools", "library_scan"},
+			args:     []string{"--enable-write", "--toolsets", "core", "--allow-tools", "library_scan"},
 			want:     []string{"library_scan", "item_get", "library_list", "server_info"},
 			unwanted: []string{"audit_all", "item_edit"},
 		},
 		{
 			name:     "and gets nothing past the delete gate",
-			args:     []string{"--toolsets", "core", "--allow-tools", "item_delete"},
+			args:     []string{"--enable-write", "--toolsets", "core", "--allow-tools", "item_delete"},
 			want:     []string{"item_get"},
 			unwanted: []string{"item_delete"},
 		},
 		{
 			name:     "--deny-tools removes from it",
-			args:     []string{"--toolsets", "curation", "--deny-tools", "item_*"},
+			args:     []string{"--enable-write", "--toolsets", "curation", "--deny-tools", "item_*"},
 			want:     []string{"audit_all"},
 			unwanted: []string{"item_edit", "item_match"},
 		},
@@ -523,6 +529,16 @@ func TestBinaryRefusesAStartItCannotMake(t *testing.T) {
 			says: "--auth-token",
 		},
 		{
+			name: "deletes without writes",
+			args: []string{"--enable-delete"},
+			says: "--enable-delete needs --enable-write",
+		},
+		{
+			name: "told to only read and to write",
+			args: []string{"--read-only", "--enable-write"},
+			says: "contradict each other",
+		},
+		{
 			name: "a toolset that does not exist",
 			args: []string{"--toolsets", "zzyzx"},
 			says: "zzyzx",
@@ -590,7 +606,7 @@ func TestBinaryCommands(t *testing.T) {
 		t.Errorf("version = %q", got)
 	}
 	// tools needs no server, and says what it would register
-	if got := run(t, "tools", "-q", "--toolsets", "all", "--enable-delete"); !strings.Contains(got, "item_delete\n") {
+	if got := run(t, "tools", "-q", "--toolsets", "all", "--enable-write", "--enable-delete"); !strings.Contains(got, "item_delete\n") {
 		t.Errorf("tools -q listed %d tools, none of them item_delete", len(strings.Fields(got)))
 	}
 	if got := run(t, "info"); !strings.Contains(got, "audiobookshelf ") || !strings.Contains(got, "library \"Fiction\"") {

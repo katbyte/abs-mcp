@@ -169,7 +169,7 @@ func newFakeABS(t *testing.T) *fakeABS {
 func toolCaller(t *testing.T, f *fakeABS) func(name string, args map[string]any) (map[string]any, error) {
 	t.Helper()
 
-	return callerWith(t, f, Options{EnableDelete: true})
+	return callerWith(t, f, Options{EnableWrite: true, EnableDelete: true})
 }
 
 // callerWith registers the tools against the fake with opts and returns a function that calls one.
@@ -189,7 +189,7 @@ func registryCaller(t *testing.T, f *fakeABS) (r *registry, call func(name strin
 	t.Helper()
 
 	srv := newServer()
-	r = &registry{gen: f.gen(t), opts: Options{EnableDelete: true}}
+	r = &registry{gen: f.gen(t), opts: Options{EnableWrite: true, EnableDelete: true}}
 	queueTools(r)
 	registerEvery(t, r, srv)
 

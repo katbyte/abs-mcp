@@ -126,6 +126,7 @@ func TestEnvironmentBindings(t *testing.T) {
 		{"ABS_SERVER", testServer, func(f *FlagData) bool { return f.Server == testServer }},
 		{"ABS_TOKEN", "tok", func(f *FlagData) bool { return f.Token == "tok" }},
 		{"ABS_READ_ONLY", on, func(f *FlagData) bool { return f.ReadOnly }},
+		{"ABS_ENABLE_WRITE", on, func(f *FlagData) bool { return f.EnableWrite }},
 		{"ABS_ENABLE_DELETE", on, func(f *FlagData) bool { return f.EnableDelete }},
 		{"ABS_ASK", on, func(f *FlagData) bool { return f.Ask }},
 		{"ABS_LISTEN", ":8080", func(f *FlagData) bool { return f.Listen == ":8080" }},
@@ -165,14 +166,14 @@ func TestNewClientValidation(t *testing.T) {
 }
 
 // A config file spells a setting the way the environment does, with or without the prefix. viper matched only the flag's own spelling, so every
-// two-word setting in a file - READ_ONLY, DENY_TOOLS - was ignored without a word, and a file asking for read-only registered every write tool.
+// two-word setting in a file - ENABLE_WRITE, DENY_TOOLS - was ignored without a word.
 func TestConfigFileTwoWordSettings(t *testing.T) {
 	home := t.TempDir()
-	write(t, home, "SERVER=http://from-home\nREAD_ONLY=true\nABS_ENABLE_DELETE=true\nDENY_TOOLS=*_delete\nPROVIDER_TAG=off\nALLOW_NO_AUTH=true\n")
+	write(t, home, "SERVER=http://from-home\nENABLE_WRITE=true\nABS_ENABLE_DELETE=true\nDENY_TOOLS=*_delete\nPROVIDER_TAG=off\nALLOW_NO_AUTH=true\n")
 
 	f := load(t, home, t.TempDir())
-	if !f.ReadOnly || !f.EnableDelete || !f.AllowNoAuth {
-		t.Errorf("read-only, enable-delete, allow-no-auth = %v, %v, %v: the file's two-word settings were ignored", f.ReadOnly, f.EnableDelete, f.AllowNoAuth)
+	if !f.EnableWrite || !f.EnableDelete || !f.AllowNoAuth {
+		t.Errorf("enable-write, enable-delete, allow-no-auth = %v, %v, %v: the file's two-word settings were ignored", f.EnableWrite, f.EnableDelete, f.AllowNoAuth)
 	}
 	if len(f.DenyTools) != 1 || f.DenyTools[0] != denyDeletes || f.ProviderTag != tagOff {
 		t.Errorf("deny-tools, provider-tag = %v, %q", f.DenyTools, f.ProviderTag)

@@ -6,9 +6,10 @@ Every setting can be a command-line flag, an environment variable or a line in a
 |---|---|---|
 | `ABS_SERVER` | `--server`, `-s` | the Audiobookshelf address, such as `http://nas:13378` |
 | `ABS_TOKEN` | `--token`, `-t` | an API key, from Settings → Users → API Keys |
-| `ABS_READ_ONLY` | `--read-only` | load only tools that never change the server |
-| `ABS_ENABLE_DELETE` | `--enable-delete` | load the tools that delete items, episodes, authors, collections and playlists |
-| `ABS_ASK` | `--ask` | ask the person at the client before each change or delete; not beside `--read-only` |
+| `ABS_ENABLE_WRITE` | `--enable-write` | load the tools that change something; without it every tool only reads |
+| `ABS_ENABLE_DELETE` | `--enable-delete` | load the tools that delete items, episodes, authors, collections and playlists; needs `--enable-write` |
+| `ABS_ASK` | `--ask` | ask the person at the client before each change or delete; needs `--enable-write` |
+| `ABS_READ_ONLY` | `--read-only` | load only tools that never change the server: the default, said out loud, and refused beside `--enable-write` or `--ask` |
 | `ABS_TOOLSETS` | `--toolsets` | groups of tools to load; `core` by default. See [toolsets.md](toolsets.md) |
 | `ABS_ALLOW_TOOLS` | `--allow-tools` | load these tools as well as the toolsets, or only these when no toolset is named |
 | `ABS_DENY_TOOLS` | `--deny-tools` | never load these tools, whatever asked for them |
@@ -45,7 +46,7 @@ Keys are the environment variable names, with or without the `ABS_` prefix, in `
 ```env
 SERVER=http://nas:13378
 TOKEN=ey...
-READ_ONLY=true
+ENABLE_WRITE=true
 ```
 
 A flag or an environment variable beats either file.

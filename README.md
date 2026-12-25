@@ -25,12 +25,12 @@ Needs Audiobookshelf 2.26 or newer.
 Make an API key in Audiobookshelf under Settings → Users → API Keys. Then register the server with Claude Code:
 
 ```bash
-claude mcp add audiobookshelf -e ABS_SERVER=http://nas:13378 -e ABS_TOKEN=... -e ABS_TOOLSETS=curation -- abs-mcp serve
+claude mcp add audiobookshelf -e ABS_SERVER=http://nas:13378 -e ABS_TOKEN=... -e ABS_TOOLSETS=curation -e ABS_ENABLE_WRITE=true -- abs-mcp serve
 ```
 
 Ask the client to run `audit_all`. It shows where the library needs work.
 
-Without `ABS_TOOLSETS` only five read-only tools load. `curation` adds the audits and the tools that fix what they find.
+Without `ABS_TOOLSETS` only five read-only tools load. `curation` adds the audits, and with `ABS_ENABLE_WRITE` the tools that fix what they find.
 
 ## The audits
 
@@ -68,8 +68,8 @@ Each audit sweeps the whole library for one kind of mistake. Each name links to 
 
 ## What keeps a library safe
 
-- `--read-only` loads only the tools that change nothing.
-- The tools that delete load only with `--enable-delete`.
+- Every tool only reads unless `--enable-write` is given.
+- The tools that delete load only with `--enable-delete` beside it.
 - `--ask` has each change and delete wait for your yes at the client.
 - A tool that erases files, removes many records, or writes a store's details over a book's first says what it would do. It changes nothing until called again with `confirm`.
 

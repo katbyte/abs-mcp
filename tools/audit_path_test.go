@@ -274,11 +274,11 @@ func TestAuditPathSeriesRuleIsTheServers(t *testing.T) {
 		opts Options
 		want map[string]string
 	}{
-		{Options{}, map[string]string{
+		{Options{EnableWrite: true}, map[string]string{
 			"b1": `folder "Salvation Lost" does not say it is "The Salvation Sequence #2"`,
 			"b3": `folder "Ringworld" does not say it is "Ringworld #1"`,
 		}},
-		{Options{AuditSkip: []string{" Path-Series "}}, map[string]string{}},
+		{Options{EnableWrite: true, AuditSkip: []string{" Path-Series "}}, map[string]string{}},
 	} {
 		call := callerWith(t, f, tc.opts)
 		out, err := call("audit_path", nil)

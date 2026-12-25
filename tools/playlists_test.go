@@ -156,7 +156,7 @@ func TestEmptyingAPlaylistNeedsDeletesOn(t *testing.T) {
 	shelfRoutes(f)
 	f.json("GET /api/playlists/"+playlistP, `{"id":"`+playlistP+`","libraryId":"`+libID+`","name":"Books List","items":[{"libraryItemId":"`+bookB1+`"}]}`)
 	f.json("POST /api/playlists/"+playlistP+"/batch/remove", `{}`)
-	call := callerWith(t, f, Options{})
+	call := callerWith(t, f, Options{EnableWrite: true})
 
 	_, err := call("playlist_edit", map[string]any{"playlist": playlistP, "remove_entries": []any{map[string]any{"item": bookB1}}})
 	if err == nil || !strings.Contains(err.Error(), "--enable-delete") {
@@ -184,7 +184,7 @@ func TestPlaylistEditAddsAndRemovesAtOnce(t *testing.T) {
 	f.inTurn("GET /api/playlists/"+playlistP, list(bookB1), list(bookB1), list(bookB2))
 	f.json("POST /api/playlists/"+playlistP+"/batch/add", list(bookB1, bookB2))
 	f.json("POST /api/playlists/"+playlistP+"/batch/remove", list(bookB1, bookB2))
-	call := callerWith(t, f, Options{})
+	call := callerWith(t, f, Options{EnableWrite: true})
 
 	out, err := call("playlist_edit", map[string]any{"playlist": playlistP, "add_entries": []any{map[string]any{"item": bookB2}}, "remove_entries": []any{map[string]any{"item": bookB1}}})
 	if err != nil {

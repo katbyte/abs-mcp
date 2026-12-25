@@ -80,7 +80,7 @@ func TestToolsCommand(t *testing.T) {
 
 //nolint:paralleltest // viper is global state; Make mutates it
 func TestToolsCommandToolsets(t *testing.T) {
-	out, err := run(t, "tools", "--toolsets", "curation", "-q")
+	out, err := run(t, "tools", "--toolsets", "curation", "--enable-write", "-q")
 	if err != nil {
 		t.Fatalf("tools --toolsets curation: %v", err)
 	}
@@ -110,20 +110,54 @@ func TestToolsCommandToolsets(t *testing.T) {
 	}
 }
 
-// With --ask the listing marks each tool that changes and counts them, and --ask beside --read-only is refused.
+// With --ask the listing marks each tool that changes and counts them, and --ask without --enable-write or beside --read-only is refused.
 //
 //nolint:paralleltest // viper is global state; Make mutates it
 func TestToolsCommandWithAsk(t *testing.T) {
-	out, err := run(t, "tools", "--toolsets", "all", "--ask")
+	out, err := run(t, "tools", "--toolsets", "all", "--enable-write", "--ask")
 	if err != nil || !strings.Contains(out, "write, asks") || strings.Contains(out, "read, asks") || !strings.Contains(out, "ask the person at the client before each call (--ask)") {
 		t.Errorf("tools --ask: %v\n%s", err, out)
 	}
 
-	if out, err = run(t, "tools", "--toolsets", "all"); err != nil || strings.Contains(out, ", asks") || strings.Contains(out, "(--ask)") {
+	if out, err = run(t, "tools", "--toolsets", "all", "--enable-write"); err != nil || strings.Contains(out, ", asks") || strings.Contains(out, "(--ask)") {
 		t.Errorf("tools without --ask says a tool asks: %v\n%s", err, out)
 	}
-	if _, err = run(t, "tools", "--read-only", "--ask"); err == nil || !strings.Contains(err.Error(), "drop --read-only to be asked about writes") {
-		t.Errorf("tools --read-only --ask = %v", err)
+	if _, err = run(t, "tools", "--ask"); err == nil || !strings.Contains(err.Error(), "--ask needs --enable-write") {
+		t.Errorf("tools --ask = %v, want it refused", err)
+	}
+	if _, err = run(t, "tools", "--read-only", "--ask"); err == nil || !strings.Contains(err.Error(), "contradict each other") {
+		t.Errorf("tools --read-only --ask = %v, want it refused", err)
+	}
+}
+
+// Every tool only reads until --enable-write says otherwise, the deletes need it beside them, and --read-only says the default out loud, so beside
+// --enable-write it is refused.
+//
+//nolint:paralleltest // viper is global state; Make mutates it
+func TestToolsCommandOnlyReadsUnlessToldToWrite(t *testing.T) {
+	out, err := run(t, "tools", "--toolsets", "all")
+	if err != nil {
+		t.Fatalf("tools --toolsets all: %v", err)
+	}
+	if strings.Contains(out, "item_edit") || strings.Contains(out, "item_delete") || !strings.Contains(out, "0 write, 0 delete") || !strings.Contains(out, "tools that write or delete are hidden") {
+		t.Errorf("with nothing said, a tool that changes is listed, or the footer does not say how to get them:\n%s", out)
+	}
+
+	same, err := run(t, "tools", "--toolsets", "all", "--read-only")
+	if err != nil || same != out {
+		t.Errorf("--read-only listed something other than the default: %v\n%s", err, same)
+	}
+
+	out, err = run(t, "tools", "--toolsets", "all", "--enable-write")
+	if err != nil || !strings.Contains(out, "item_edit") || strings.Contains(out, "item_delete") || !strings.Contains(out, "delete tools are hidden") {
+		t.Errorf("--enable-write did not list the writes and leave out the deletes: %v\n%s", err, out)
+	}
+
+	if _, err := run(t, "tools", "--enable-delete"); err == nil || !strings.Contains(err.Error(), "--enable-delete needs --enable-write") {
+		t.Errorf("--enable-delete alone: %v, want it refused", err)
+	}
+	if _, err := run(t, "tools", "--read-only", "--enable-write"); err == nil || !strings.Contains(err.Error(), "contradict each other") {
+		t.Errorf("--read-only beside --enable-write: %v, want it refused", err)
 	}
 }
 

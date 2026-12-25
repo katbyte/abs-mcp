@@ -53,11 +53,11 @@ func TestCollectionEditReportsWhatChanged(t *testing.T) {
 func TestListDeletesAreDeleteTools(t *testing.T) {
 	t.Parallel()
 
-	infos, err := Describe(Options{EnableDelete: true})
+	infos, err := Describe(Options{EnableWrite: true, EnableDelete: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	without := register(t, Options{})
+	without := register(t, Options{EnableWrite: true})
 	for _, name := range []string{"collection_delete", "playlist_delete"} {
 		i := slices.IndexFunc(infos, func(ti ToolInfo) bool { return ti.Name == name })
 		if i < 0 {
