@@ -5254,13 +5254,6 @@
           "Nullable": true
         },
         {
-          "Name": "IsOldToken",
-          "JsonName": "isOldToken",
-          "Type": {
-            "Type": "Any"
-          }
-        },
-        {
           "Name": "ItemTagsSelected",
           "JsonName": "itemTagsSelected",
           "Type": {
@@ -5325,14 +5318,6 @@
               "Type": "String"
             }
           }
-        },
-        {
-          "Name": "Token",
-          "JsonName": "token",
-          "Type": {
-            "Type": "String"
-          },
-          "Nullable": true
         },
         {
           "Name": "Type",

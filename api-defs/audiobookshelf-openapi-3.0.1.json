@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Audiobookshelf API",
-    "version": "2.39.0",
-    "description": "Read from the Audiobookshelf 2.39.0 server source by abs-mcp (go run ./sdk/pandorest spec). Audiobookshelf publishes no complete document of its own."
+    "version": "3.0.1",
+    "description": "Read from the Audiobookshelf 3.0.1 server source by abs-mcp (go run ./sdk/pandorest spec). Audiobookshelf publishes no complete document of its own."
   },
   "security": [
     {
@@ -17485,7 +17485,6 @@
             "type": "boolean",
             "nullable": true
           },
-          "isOldToken": {},
           "itemTagsSelected": {
             "type": "array",
             "items": {
@@ -17520,10 +17519,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "token": {
-            "type": "string",
-            "nullable": true
           },
           "type": {
             "type": "string",

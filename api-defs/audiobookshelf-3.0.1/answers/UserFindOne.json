@@ -1,7 +1,7 @@
 {
-  "operation": "MeGetCurrentUser",
+  "operation": "UserFindOne",
   "method": "GET",
-  "path": "/api/me",
+  "path": "/api/users/{id}",
   "answers": {
     "200": [
       {
@@ -24,25 +24,28 @@
         "librariesAccessible": [],
         "mediaProgress": [
           {
-            "currentTime": 0.5,
-            "duration": 1,
+            "coverPath": "/metadata/items/336944bb-dcc6-4d14-bebe-2b9163a064e5/cover.jpg",
+            "currentTime": 0,
+            "displayTitle": "Foundation and Empire",
+            "duration": 0,
             "ebookLocation": null,
             "ebookProgress": 0,
             "episodeId": null,
-            "finishedAt": 1700000000000,
+            "finishedAt": 1792029533904,
             "hideFromContinueListening": false,
-            "id": "daffbde6-83e8-4c73-9780-35e2af478f61",
+            "id": "8320bf60-7e79-44cf-b3ea-35af0a182106",
             "isFinished": true,
-            "lastUpdate": 1700000500000,
-            "libraryItemId": "f9aea369-7047-4d60-895e-b5031b70458c",
-            "mediaItemId": "fbadb453-d559-4670-925c-a6b8134e827d",
+            "lastUpdate": 1792029533904,
+            "libraryItemId": "336944bb-dcc6-4d14-bebe-2b9163a064e5",
+            "mediaItemId": "e9159259-c340-4392-9c11-4158e2c15d5c",
             "mediaItemType": "book",
+            "mediaUpdatedAt": "2026-10-15T01:58:54.303Z",
             "progress": 1,
-            "startedAt": 1792029533819,
+            "startedAt": 1792029533904,
             "userId": "e2682b5d-a1fb-4847-b7e2-39b7c7564f87"
           },
           {
-            "currentTime": 0
+            "currentTime": 0.5
           }
         ],
         "permissions": {
@@ -57,7 +60,6 @@
           "upload": true
         },
         "seriesHideFromContinueListening": [],
-        "token": "REDACTED",
         "type": "root",
         "username": "root"
       },
@@ -69,6 +71,7 @@
       {
         "mediaProgress": [
           {
+            "coverPath": null,
             "progress": 0.3
           }
         ]
@@ -81,27 +84,23 @@
         ]
       },
       {
-        "mediaProgress": [
-          {
-            "duration": 1.031837,
-            "episodeId": "7b6f8191-b177-4386-82ca-a63ea1f9cf12"
-          }
-        ]
-      },
-      {
         "librariesAccessible": [
           "bc5ad08d-b2fe-402d-af4f-04846bf11cad"
         ]
       },
       {
-        "seriesHideFromContinueListening": [
-          "fc878528-d25b-40b8-b0e1-66e437df7dc1"
-        ]
+        "email": "newcomer@zzyzx.test"
       },
       {
         "bookmarks": [
           {
             "time": 5
+          }
+        ],
+        "mediaProgress": [
+          {
+            "displaySubtitle": "Well There's Your Problem",
+            "episodeId": "6b7b5d40-1a59-4f4c-baba-3688c7f6ada8"
           }
         ]
       }

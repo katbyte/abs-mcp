@@ -1,7 +1,7 @@
 {
-  "operation": "MeReaddSeriesFromContinueListening",
+  "operation": "MeRemoveSeriesFromContinueListening",
   "method": "GET",
-  "path": "/api/me/series/{id}/readd-to-continue-listening",
+  "path": "/api/me/series/{id}/remove-from-continue-listening",
   "answers": {
     "200": [
       {
@@ -56,8 +56,9 @@
           "update": true,
           "upload": true
         },
-        "seriesHideFromContinueListening": [],
-        "token": "REDACTED",
+        "seriesHideFromContinueListening": [
+          "21a8b758-65da-4d6d-8987-1f913eba0054"
+        ],
         "type": "root",
         "username": "root"
       }

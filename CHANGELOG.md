@@ -6,6 +6,7 @@
 
 ### Changed
 
+- **Works with Audiobookshelf 3.0.1.** The Go client drops the user's old sign-in token, which 3.0 no longer sends.
 - **Built with go-kt v0.10.0 and pandorest v0.19.0.** A library is read one book at a time as it arrives, and over HTTP it also serves clients on the newest MCP version.
 
 ### Fixed

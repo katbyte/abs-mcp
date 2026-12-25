@@ -1,18 +1,11 @@
 {
-  "operation": "MeRemoveSeriesFromContinueListening",
+  "operation": "MeRemoveItemFromContinueListening",
   "method": "GET",
-  "path": "/api/me/series/{id}/remove-from-continue-listening",
+  "path": "/api/me/progress/{id}/remove-from-continue-listening",
   "answers": {
     "200": [
       {
-        "bookmarks": [
-          {
-            "createdAt": 1792029533845,
-            "libraryItemId": "f9aea369-7047-4d60-895e-b5031b70458c",
-            "time": 0.4,
-            "title": "second"
-          }
-        ],
+        "bookmarks": [],
         "createdAt": 1792029516882,
         "email": null,
         "hasOpenIDLink": false,
@@ -29,20 +22,17 @@
             "ebookLocation": null,
             "ebookProgress": 0,
             "episodeId": null,
-            "finishedAt": 1700000000000,
-            "hideFromContinueListening": false,
-            "id": "daffbde6-83e8-4c73-9780-35e2af478f61",
-            "isFinished": true,
-            "lastUpdate": 1700000500000,
+            "finishedAt": null,
+            "hideFromContinueListening": true,
+            "id": "3e804466-4902-4f1a-8c6a-8b655c31c99a",
+            "isFinished": false,
+            "lastUpdate": 1792029533783,
             "libraryItemId": "f9aea369-7047-4d60-895e-b5031b70458c",
             "mediaItemId": "fbadb453-d559-4670-925c-a6b8134e827d",
             "mediaItemType": "book",
-            "progress": 1,
-            "startedAt": 1792029533819,
+            "progress": 0.5,
+            "startedAt": 1792029533767,
             "userId": "e2682b5d-a1fb-4847-b7e2-39b7c7564f87"
-          },
-          {
-            "currentTime": 0
           }
         ],
         "permissions": {
@@ -56,10 +46,7 @@
           "update": true,
           "upload": true
         },
-        "seriesHideFromContinueListening": [
-          "21a8b758-65da-4d6d-8987-1f913eba0054"
-        ],
-        "token": "REDACTED",
+        "seriesHideFromContinueListening": [],
         "type": "root",
         "username": "root"
       }

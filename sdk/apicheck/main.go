@@ -7,7 +7,7 @@
 //
 //	go run ./sdk/apicheck              # against the server's master branch
 //	go run ./sdk/apicheck -list        # also list every route not covered
-//	go run ./sdk/apicheck -ref v2.39.0 # against a release
+//	go run ./sdk/apicheck -ref v3.0.1  # against a release
 //
 // Run it from the repository root, as make apicheck does.
 package main

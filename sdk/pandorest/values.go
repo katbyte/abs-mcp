@@ -40,7 +40,7 @@ var valuesAt = []valueAt{
 	{"LibraryFilterData .languages[]", "string"},
 	{"LibraryFilterData .publishedDecades[]", "string"},
 	{"LibraryFilterData .publishers[]", "string"},
-	// objects/PodcastEpisodeDownload.js: finishedAt is Date.now() once done; startedAt is never set in 2.39.0, so is always null, and is
+	// objects/PodcastEpisodeDownload.js: finishedAt is Date.now() once done; startedAt is never set in 3.0.1, so is always null, and is
 	// the time it names
 	{"PodcastEpisodeDownload .finishedAt", "integer?"},
 	{"PodcastEpisodeDownload .startedAt", "integer?"},

@@ -2,8 +2,8 @@
   "Name": "audiobookshelf",
   "Package": "abs",
   "Title": "Audiobookshelf API",
-  "ApiVersion": "2.39.0",
-  "Source": "api-defs/audiobookshelf-openapi-2.39.0.json",
+  "ApiVersion": "3.0.1",
+  "Source": "api-defs/audiobookshelf-openapi-3.0.1.json",
   "Auth": "Bearer",
   "Workarounds": [
     "audiobookshelf-unix-dates"

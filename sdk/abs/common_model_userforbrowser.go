@@ -11,7 +11,6 @@ type UserForBrowser struct {
 	Id                              UserID           `json:"id,omitempty"`
 	IsActive                        *bool            `json:"isActive,omitempty"`
 	IsLocked                        *bool            `json:"isLocked,omitempty"`
-	IsOldToken                      any              `json:"isOldToken,omitempty"`
 	ItemTagsSelected                []string         `json:"itemTagsSelected,omitzero"`
 	LastSeen                        UnixMilli        `json:"lastSeen,omitzero"`
 	LatestSession                   *PlaybackSession `json:"latestSession,omitempty"`
@@ -19,7 +18,6 @@ type UserForBrowser struct {
 	MediaProgress                   []MediaProgress  `json:"mediaProgress,omitzero"`
 	Permissions                     *UserPermissions `json:"permissions,omitempty"`
 	SeriesHideFromContinueListening []string         `json:"seriesHideFromContinueListening,omitzero"`
-	Token                           string           `json:"token,omitempty"`
 	Type                            string           `json:"type,omitempty"`
 	Username                        string           `json:"username,omitempty"`
 }

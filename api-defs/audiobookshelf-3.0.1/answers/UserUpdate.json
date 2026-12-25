@@ -64,7 +64,6 @@
             "upload": false
           },
           "seriesHideFromContinueListening": [],
-          "token": "REDACTED",
           "type": "user",
           "username": "sdk-user"
         }

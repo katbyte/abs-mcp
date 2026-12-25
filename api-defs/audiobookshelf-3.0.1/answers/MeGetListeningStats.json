@@ -1,7 +1,7 @@
 {
-  "operation": "UserGetListeningStats",
+  "operation": "MeGetListeningStats",
   "method": "GET",
-  "path": "/api/users/{id}/listening-stats",
+  "path": "/api/me/listening-stats",
   "answers": {
     "200": [
       {
@@ -14,143 +14,121 @@
       },
       {
         "dayOfWeek": {
-          "Thursday": 0.8
+          "Thursday": 0.6
         },
         "days": {
-          "2026-10-15": 0.8
+          "2026-10-15": 0.6
         },
         "items": {
-          "b02cc1c1-debf-4a26-8bf3-309cc936fb79": {
-            "id": "b02cc1c1-debf-4a26-8bf3-309cc936fb79",
+          "a2143a8f-5922-45e0-bc55-79102a9d1fdd": {
+            "id": "a2143a8f-5922-45e0-bc55-79102a9d1fdd",
             "mediaMetadata": {
               "abridged": false,
               "asin": null,
               "authors": [
                 {
-                  "id": "36224802-6e1f-4c12-9688-12ce7fa1b008",
-                  "name": "Zzyzx Gone Author"
+                  "id": "4ea8538c-b74d-4945-af03-3d2dc36ad328",
+                  "name": "Tad Williams"
                 }
               ],
               "description": null,
               "explicit": false,
-              "genres": [],
+              "genres": [
+                "Science Fiction"
+              ],
               "isbn": null,
-              "language": null,
+              "language": "English",
               "narrators": [
-                "Zzyzx Gone Reader"
+                "George Newbern"
               ],
               "publishedDate": null,
-              "publishedYear": null,
-              "publisher": null,
+              "publishedYear": "2001",
+              "publisher": "DAW",
               "series": [
                 {
-                  "id": "d20b3aa0-5fe4-484b-ad1f-0906f08e1cf1",
-                  "name": "Zzyzx Gone Saga",
-                  "sequence": "1"
+                  "id": "7ea83159-fd9a-4ca1-8015-fb151af1f2fd",
+                  "name": "Otherland",
+                  "sequence": "4"
                 }
               ],
               "subtitle": null,
-              "title": "Zzyzx Gone One"
+              "title": "Sea of Silver Light"
             },
-            "timeListening": 0.8
+            "timeListening": 0.6
           }
         },
         "recentSessions": [
           {
-            "bookId": "877530d7-4bd6-46cd-b05f-f26cdd03aa65",
+            "bookId": "f5f7b288-bc60-414d-a9f3-cc82762b1e15",
             "chapters": [],
             "coverPath": null,
-            "currentTime": 0.4,
+            "currentTime": 0.6,
             "date": "2026-10-15",
             "dayOfWeek": "Thursday",
             "deviceInfo": {
-              "clientName": "Unknown",
+              "clientName": "Zzyzx Client",
               "clientVersion": "2.37.1",
-              "deviceId": "739032c9-d326-48d9-b6cd-5da446b8a69d",
+              "deviceId": "434de96f-5949-4c67-bace-9c318a6cb31c",
               "deviceName": "",
-              "id": "739032c9-d326-48d9-b6cd-5da446b8a69d",
+              "id": "434de96f-5949-4c67-bace-9c318a6cb31c",
               "ipAddress": "::ffff:172.17.0.1",
               "manufacturer": "",
               "model": "",
               "sdkVersion": "",
-              "userId": "9ac18392-15cb-486f-85c9-8bfac0f046bf"
+              "userId": "89f0a4bf-abdb-45e3-b34e-8d39d9b6519c"
             },
-            "displayAuthor": "Zzyzx Gone Author",
-            "displayTitle": "Zzyzx Gone One",
+            "displayAuthor": "Tad Williams",
+            "displayTitle": "Sea of Silver Light",
             "duration": 1,
             "episodeId": null,
-            "id": "3d846084-7215-411e-a5f0-8c85e198c0b5",
-            "libraryId": "6a526c72-6c0c-4aa8-b70e-c9e2267933da",
-            "libraryItemId": "b02cc1c1-debf-4a26-8bf3-309cc936fb79",
+            "id": "c6a5e52d-5cf1-45fc-8707-6f0a50962fca",
+            "libraryId": "bc5ad08d-b2fe-402d-af4f-04846bf11cad",
+            "libraryItemId": "a2143a8f-5922-45e0-bc55-79102a9d1fdd",
             "mediaMetadata": {
               "abridged": false,
               "asin": null,
               "authors": [
                 {
-                  "id": "36224802-6e1f-4c12-9688-12ce7fa1b008",
-                  "name": "Zzyzx Gone Author"
+                  "id": "4ea8538c-b74d-4945-af03-3d2dc36ad328",
+                  "name": "Tad Williams"
                 }
               ],
               "description": null,
               "explicit": false,
-              "genres": [],
+              "genres": [
+                "Science Fiction"
+              ],
               "isbn": null,
-              "language": null,
+              "language": "English",
               "narrators": [
-                "Zzyzx Gone Reader"
+                "George Newbern"
               ],
               "publishedDate": null,
-              "publishedYear": null,
-              "publisher": null,
+              "publishedYear": "2001",
+              "publisher": "DAW",
               "series": [
                 {
-                  "id": "d20b3aa0-5fe4-484b-ad1f-0906f08e1cf1",
-                  "name": "Zzyzx Gone Saga",
-                  "sequence": "1"
+                  "id": "7ea83159-fd9a-4ca1-8015-fb151af1f2fd",
+                  "name": "Otherland",
+                  "sequence": "4"
                 }
               ],
               "subtitle": null,
-              "title": "Zzyzx Gone One"
+              "title": "Sea of Silver Light"
             },
             "mediaPlayer": "zzyzx-player",
             "mediaType": "book",
             "playMethod": 0,
             "serverVersion": "2.37.1",
             "startTime": 0,
-            "startedAt": 1792029581447,
-            "timeListening": 0.8,
-            "updatedAt": 1792029581469,
-            "userId": "9ac18392-15cb-486f-85c9-8bfac0f046bf"
+            "startedAt": 1792029695878,
+            "timeListening": 0.6,
+            "updatedAt": 1792029696042,
+            "userId": "89f0a4bf-abdb-45e3-b34e-8d39d9b6519c"
           }
         ],
-        "today": 0.8,
-        "totalTime": 0.8
-      },
-      {
-        "items": {
-          "a2143a8f-5922-45e0-bc55-79102a9d1fdd": {
-            "mediaMetadata": {
-              "genres": [
-                "Science Fiction"
-              ],
-              "language": "English",
-              "publishedYear": "2001",
-              "publisher": "DAW"
-            }
-          }
-        },
-        "recentSessions": [
-          {
-            "mediaMetadata": {
-              "genres": [
-                "Science Fiction"
-              ],
-              "language": "English",
-              "publishedYear": "2001",
-              "publisher": "DAW"
-            }
-          }
-        ]
+        "today": 0.6,
+        "totalTime": 0.6
       },
       {
         "dayOfWeek": {
@@ -161,6 +139,11 @@
         },
         "items": {
           "4082b652-27e7-4238-a4cb-9949a40d71b5": {
+            "mediaMetadata": {
+              "language": null,
+              "publishedYear": null,
+              "publisher": null
+            },
             "timeListening": 30
           }
         },
@@ -168,6 +151,11 @@
           {
             "coverPath": "/metadata/items/4082b652-27e7-4238-a4cb-9949a40d71b5/cover.jpg",
             "currentTime": 40,
+            "mediaMetadata": {
+              "language": null,
+              "publishedYear": null,
+              "publisher": null
+            },
             "timeListening": 10
           }
         ]
@@ -206,7 +194,17 @@
       },
       {
         "dayOfWeek": {
-          "Sunday": 0.8
+          "Sunday": 0.6
+        }
+      },
+      {
+        "dayOfWeek": {
+          "Friday": 10
+        }
+      },
+      {
+        "dayOfWeek": {
+          "Friday": 0.6
         }
       }
     ]
