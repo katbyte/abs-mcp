@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- **`audit_covers` and `item_cover_upgrade` read covers again.** Since 0.7.1 they skipped each one as "unknown format".
 - **`audit_series` finds a series spelled with and without "The" after a colon**, such as "Siege of Terra: The Horus Heresy".
 - **A mistyped settings line is no longer logged.** The error names the file, not the line, which may hold a key.
 

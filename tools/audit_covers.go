@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	_ "image/jpeg" // without the readers every cover is "unknown format"; main_test.go checks the built program has them
+	_ "image/png"
 	"io"
 	"math"
 	"net/http"
