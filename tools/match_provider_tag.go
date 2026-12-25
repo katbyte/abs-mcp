@@ -15,14 +15,10 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// Audiobookshelf keeps the asin a match wrote and forgets which store it came
-// from, and an asin alone does not say: the same recording has another asin
-// in each Audible region, some titles are in one region only, and an isbn
-// from Google names a print edition. So the store is recorded as a tag,
-// "provider:audible.ca", written when a match is applied and read back to ask
-// that store first. "provider:none" is the collector's note that a book was
-// looked at and has nothing to match, so the unmatched audit stops listing
-// it and the batch search stops asking about it.
+// Audiobookshelf keeps the asin a match wrote and forgets which store it came from, and an asin alone does not say: the same recording has another
+// asin in each Audible region, some titles are in one region only, and an isbn from Google names a print edition. So the store is recorded as a tag,
+// "provider:audible.ca", written when a match is applied and read back to ask that store first. "provider:none" is the collector's note that a book
+// was looked at and has nothing to match, so the unmatched audit stops listing it and the batch search stops asking about it.
 
 const (
 	defaultProviderTag = "zz-provider:" // sorts last in the tag list, out of the subjects' way
@@ -31,11 +27,9 @@ const (
 	providerTagOff = "off"
 )
 
-// providerConfig is how one server records and asks the stores, from its
-// Options: the prefix of the provider tag and the stores to ask when a call
-// names none. It is handed to whatever reads it rather than kept in package
-// variables, where registering a second server, or a test running alongside,
-// changed the first one's while its tools were reading them.
+// providerConfig is how one server records and asks the stores, from its Options: the prefix of the provider tag and the stores to ask when a call
+// names none. It is handed to whatever reads it rather than kept in package variables, where registering a second server, or a test running
+// alongside, changed the first one's while its tools were reading them.
 type providerConfig struct {
 	tag       string   // Options.ProviderTag: empty is zz-provider:, off is none
 	providers []string // Options.Providers: empty is the library's own provider
@@ -46,8 +40,7 @@ func (r *registry) providerConfig() providerConfig {
 	return providerConfig{tag: r.opts.ProviderTag, providers: r.opts.Providers}
 }
 
-// prefix is the tag prefix in use: a collector who wants it read as a word
-// can make it "provider:", and one who wants none at all can turn it off.
+// prefix is the tag prefix in use: a collector who wants it read as a word can make it "provider:", and one who wants none at all can turn it off.
 func (p providerConfig) prefix() string {
 	if p.tag == "" {
 		return defaultProviderTag
@@ -55,8 +48,7 @@ func (p providerConfig) prefix() string {
 	return p.tag
 }
 
-// providersFor returns the providers a call should ask, in order: the ones
-// it named, else the configured default, else the library's own.
+// providersFor returns the providers a call should ask, in order: the ones it named, else the configured default, else the library's own.
 func (p providerConfig) providersFor(named []string, libraryProvider string) []string {
 	if len(named) > 0 {
 		return named
@@ -67,12 +59,9 @@ func (p providerConfig) providersFor(named []string, libraryProvider string) []s
 	return []string{libraryProvider}
 }
 
-// checkProviders refuses a store the server does not have, among the ones a
-// call named or else the configured default: the server answers a name it
-// does not know from Google, so every book comes back not found and the
-// region gets the blame. lookup is for a caller that looks an asin up, which
-// only an Audible store can. The library's own provider, the last fallback,
-// is the server's own setting and is not checked.
+// checkProviders refuses a store the server does not have, among the ones a call named or else the configured default: the server answers a name it
+// does not know from Google, so every book comes back not found and the region gets the blame. lookup is for a caller that looks an asin up, which
+// only an Audible store can. The library's own provider, the last fallback, is the server's own setting and is not checked.
 func (p providerConfig) checkProviders(ctx context.Context, gen *abs.Client, named []string, lookup bool) error {
 	names := named
 	if len(names) == 0 {
@@ -97,10 +86,8 @@ func (p providerConfig) checkProviders(ctx context.Context, gen *abs.Client, nam
 	return nil
 }
 
-// lookupRefusal refuses a library whose asins would all come back not found:
-// with no providers named and none configured, a lookup asks the library's
-// own provider, and only an Audible store can look an asin up. A new library
-// is on google unless someone changed it.
+// lookupRefusal refuses a library whose asins would all come back not found: with no providers named and none configured, a lookup asks the library's
+// own provider, and only an Audible store can look an asin up. A new library is on google unless someone changed it.
 func (p providerConfig) lookupRefusal(named []string, lib *abs.Library) error {
 	if len(named) > 0 || len(p.providers) > 0 || lib.IsPodcast() || isAudible(lib.Provider) {
 		return nil
@@ -117,8 +104,7 @@ func isAudible(provider string) bool {
 	return provider == "audible" || strings.HasPrefix(provider, "audible.")
 }
 
-// audibleRegion is an Audible store's region as the chapter lookup takes it:
-// audible.ca is ca, and audible alone is us. Empty for any other provider.
+// audibleRegion is an Audible store's region as the chapter lookup takes it: audible.ca is ca, and audible alone is us. Empty for any other provider.
 func audibleRegion(provider string) string {
 	provider = strings.ToLower(strings.TrimSpace(provider))
 	switch {
@@ -161,14 +147,12 @@ func (p providerConfig) providerTag(tags []string) string {
 	return ""
 }
 
-// markedUnmatchable reports whether the collector has said, in a book's
-// tags, that there is nothing to match it to.
+// markedUnmatchable reports whether the collector has said, in a book's tags, that there is nothing to match it to.
 func (p providerConfig) markedUnmatchable(tags []string) bool {
 	return strings.EqualFold(p.providerTag(tags), providerNone)
 }
 
-// withProviderTag returns tags with the provider tag set to provider and any
-// earlier provider tag dropped.
+// withProviderTag returns tags with the provider tag set to provider and any earlier provider tag dropped.
 func (p providerConfig) withProviderTag(tags []string, provider string) []string {
 	if !p.providerTagging() {
 		return tags
@@ -186,10 +170,8 @@ func (p providerConfig) withProviderTag(tags []string, provider string) []string
 	return out
 }
 
-// tagProvider records provider on the item unless it is already recorded. A
-// list that already holds it, and no other store, is left in the order the
-// collector has it: withProviderTag puts the tag last, and a list compared in
-// order was written back only to move it there.
+// tagProvider records provider on the item unless it is already recorded. A list that already holds it, and no other store, is left in the order the
+// collector has it: withProviderTag puts the tag last, and a list compared in order was written back only to move it there.
 func (p providerConfig) tagProvider(ctx context.Context, gen *abs.Client, itemID abs.LibraryItemID, tags []string, provider string) error {
 	want := p.withProviderTag(tags, provider)
 	have, next := slices.Clone(tags), slices.Clone(want)
@@ -202,8 +184,7 @@ func (p providerConfig) tagProvider(ctx context.Context, gen *abs.Client, itemID
 	return err
 }
 
-// providerOrder puts the provider a book's tags record first: the store that
-// had the book last time is the one to ask first.
+// providerOrder puts the provider a book's tags record first: the store that had the book last time is the one to ask first.
 func (p providerConfig) providerOrder(tags, providers []string) []string {
 	recorded := p.providerTag(tags)
 	if recorded == "" || strings.EqualFold(recorded, providerNone) {
@@ -218,8 +199,7 @@ func (p providerConfig) providerOrder(tags, providers []string) []string {
 	return out
 }
 
-// tagOne records a store on one book, from its tags as they are once held
-// rather than as a listing had them. The hold is let go however the call
+// tagOne records a store on one book, from its tags as they are once held rather than as a listing had them. The hold is let go however the call
 // ends: one left behind by a panic would stall every later edit of the book.
 func (r *registry) tagOne(ctx context.Context, itemID abs.LibraryItemID, provider string) error {
 	release := r.locks.By(itemLocks(itemID)...)
@@ -231,8 +211,7 @@ func (r *registry) tagOne(ctx context.Context, itemID abs.LibraryItemID, provide
 	return r.providerConfig().tagProvider(ctx, r.gen, itemID, fresh.Media.Tags, provider)
 }
 
-// registerMatchTagTool adds item_match_tag, the backfill: books matched
-// before the tag existed carry an asin and no record of where it came from.
+// registerMatchTagTool adds item_match_tag, the backfill: books matched before the tag existed carry an asin and no record of where it came from.
 func registerMatchTagTool(r *registry) {
 	gen := r.gen
 	prov := r.providerConfig()
@@ -311,8 +290,7 @@ func registerMatchTagTool(r *registry) {
 				continue
 			}
 			row := tagRow{ID: string(it.Id), Title: it.Title(), ASIN: asin, ISBN: isbn}
-			// the first store with a record; a search that fails says nothing
-			// about the store, so the book is not looked for at the next one
+			// the first store with a record; a search that fails says nothing about the store, so the book is not looked for at the next one
 			for _, provider := range providers {
 				_, err := providerRecord(ctx, gen, it.Id, provider, asin, isbn)
 				if err == nil {

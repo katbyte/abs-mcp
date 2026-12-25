@@ -1,8 +1,7 @@
 //go:build acceptance
 
-// The audits: the tools whose output is judgement of our own rather than a
-// projection of an API response. They sweep a real library and the assertions
-// are about what they conclude from it.
+// The audits: the tools whose output is judgement of our own rather than a projection of an API response. They sweep a real library and the
+// assertions are about what they conclude from it.
 package tools_test
 
 import (
@@ -15,8 +14,7 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// auditTools is every audit the server registers. TestEveryAuditRuns calls all
-// of them, so a tool cannot be added without acquiring coverage here.
+// auditTools is every audit the server registers. TestEveryAuditRuns calls all of them, so a tool cannot be added without acquiring coverage here.
 var auditTools = []string{
 	"audit_unmatched",
 	"audit_issues",
@@ -26,17 +24,14 @@ var auditTools = []string{
 	"audit_podcasts",
 }
 
-// missingFields are the values audit_missing accepts. They are one tool rather
-// than ten because they are one query with a variable.
+// missingFields are the values audit_missing accepts. They are one tool rather than ten because they are one query with a variable.
 var missingFields = []string{
 	"cover", "description", "narrator", "series", "author",
 	"genres", "year", "publisher", "language", "chapters",
 }
 
-// Every audit must answer against a real library with a well-formed worklist.
-// This is the plumbing check: the filter encoding the server accepts, the
-// projection decoding, the name resolution. What each one concludes is
-// asserted below.
+// Every audit must answer against a real library with a well-formed worklist. This is the plumbing check: the filter encoding the server accepts, the
+// projection decoding, the name resolution. What each one concludes is asserted below.
 func TestEveryAuditRuns(t *testing.T) {
 	registered := map[string]bool{}
 	for _, name := range suite.ToolNames(t) {
@@ -87,8 +82,7 @@ func TestEveryAuditRuns(t *testing.T) {
 	}
 }
 
-// The fixtures have no covers at all, so this is the audit with a known exact
-// answer - which also proves the server-side filter path.
+// The fixtures have no covers at all, so this is the audit with a known exact answer - which also proves the server-side filter path.
 func TestAuditMissingCover(t *testing.T) {
 	out := suite.Call(t, "audit_missing", map[string]any{"library": "Fiction", "field": "cover"})
 
@@ -125,8 +119,7 @@ func TestAuditMissingSeries(t *testing.T) {
 	}
 }
 
-// The fixtures are one-second files, so nothing is long enough to want
-// chapters. A clean result is the assertion.
+// The fixtures are one-second files, so nothing is long enough to want chapters. A clean result is the assertion.
 func TestAuditMissingChapters(t *testing.T) {
 	out := suite.Call(t, "audit_missing", map[string]any{"library": "Fiction", "field": "chapters"})
 
@@ -135,10 +128,8 @@ func TestAuditMissingChapters(t *testing.T) {
 	}
 }
 
-// The folders are laid out <author>/<title>, so every one names its book and
-// its author and none is flagged for those. A book the fixtures place in a
-// series is flagged for a folder that does not say so: every one of them,
-// Foundation too, though its series is named after it.
+// The folders are laid out <author>/<title>, so every one names its book and its author and none is flagged for those. A book the fixtures place in a
+// series is flagged for a folder that does not say so: every one of them, Foundation too, though its series is named after it.
 func TestAuditPath(t *testing.T) {
 	out := suite.Call(t, "audit_path", map[string]any{"library": "Fiction"})
 
@@ -159,8 +150,7 @@ func TestAuditPath(t *testing.T) {
 
 // The podcast audits must read the podcast library and leave the books alone.
 func TestAuditPodcasts(t *testing.T) {
-	// both shows have episodes, and neither was subscribed from a feed: each
-	// is a stale feed and neither is without episodes
+	// both shows have episodes, and neither was subscribed from a feed: each is a stale feed and neither is without episodes
 	out := suite.Call(t, "audit_podcasts", map[string]any{"library": "Podcasts"})
 	found := acctest.Rows(t, out["findings"], "findings")
 	for _, f := range found {
@@ -179,8 +169,7 @@ func TestAuditPodcasts(t *testing.T) {
 	}
 }
 
-// audit_all must run every per-item audit in one sweep and agree with what the
-// individual audits say.
+// audit_all must run every per-item audit in one sweep and agree with what the individual audits say.
 func TestAuditAll(t *testing.T) {
 	all := suite.Call(t, "audit_all", map[string]any{"library": "Fiction"})
 
@@ -200,9 +189,8 @@ func TestAuditAll(t *testing.T) {
 	}
 	clean := acctest.Strs(t, all["clean"], "clean")
 
-	// every audit appears exactly once, found, clean or not applicable (the
-	// podcast audits, in a library of books); the ones that fetch something
-	// per item are named as skipped instead
+	// every audit appears exactly once, found, clean or not applicable (the podcast audits, in a library of books); the ones that fetch something per
+	// item are named as skipped instead
 	var notApplicable []string
 	if all["not_applicable"] != nil {
 		notApplicable = acctest.Strs(t, all["not_applicable"], "not_applicable")
@@ -233,11 +221,8 @@ func TestAuditAll(t *testing.T) {
 		}
 	}
 
-	// with deep the covers and the embedded tags run as well, and agree
-	// with the tools themselves. Fiction is on the server's default
-	// provider, google, which cannot look an asin up, and no --providers is
-	// set: audit_matched and audit_abridged refuse it, and deep skips them
-	// saying so
+	// with deep the covers and the embedded tags run as well, and agree with the tools themselves. Fiction is on the server's default provider,
+	// google, which cannot look an asin up, and no --providers is set: audit_matched and audit_abridged refuse it, and deep skips them saying so
 	deep := suite.Call(t, "audit_all", map[string]any{"library": "Fiction", "deep": true})
 	if skipped := acctest.Strs(t, deep["skipped"], "skipped"); !slices.Equal(skipped, []string{"audit_matched", "audit_abridged"}) {
 		t.Errorf("deep skipped %v, want audit_matched and audit_abridged", skipped)
@@ -289,8 +274,7 @@ func TestAuditAll(t *testing.T) {
 	}
 }
 
-// audit_series must find both shapes of hole, invent none in a complete
-// series, and skip the podcast library without erroring.
+// audit_series must find both shapes of hole, invent none in a complete series, and skip the podcast library without erroring.
 func TestAuditSeriesGaps(t *testing.T) {
 	out := suite.Call(t, "audit_series", nil)
 
@@ -318,8 +302,7 @@ func TestAuditSeriesGaps(t *testing.T) {
 	}
 }
 
-// Nothing in the clean libraries is a duplicate of anything else; the Messy
-// library's pair is asserted in messy_test.go.
+// Nothing in the clean libraries is a duplicate of anything else; the Messy library's pair is asserted in messy_test.go.
 func TestAuditDuplicates(t *testing.T) {
 	out := suite.Call(t, "audit_duplicates", map[string]any{"library": "Fiction"})
 
@@ -328,10 +311,8 @@ func TestAuditDuplicates(t *testing.T) {
 	}
 }
 
-// audit_spelling groups spellings of the same value. The clean fixtures are
-// consistent, so a clean result is the assertion - and the language alias
-// table must not invent a group out of a single spelling. The Messy library
-// has the inconsistent ones.
+// audit_spelling groups spellings of the same value. The clean fixtures are consistent, so a clean result is the assertion - and the language alias
+// table must not invent a group out of a single spelling. The Messy library has the inconsistent ones.
 func TestAuditSpelling(t *testing.T) {
 	out := suite.Call(t, "audit_spelling", map[string]any{"library": "Fiction"})
 
@@ -386,9 +367,8 @@ func TestAuditNarrators(t *testing.T) {
 	}
 }
 
-// The non-fiction covers are one of each shape: square, a jacket scan, and
-// one too small to keep. The audit reads the files themselves, so the sizes it
-// reports are the ones the seed script wrote.
+// The non-fiction covers are one of each shape: square, a jacket scan, and one too small to keep. The audit reads the files themselves, so the sizes
+// it reports are the ones the seed script wrote.
 func TestAuditCovers(t *testing.T) {
 	out := suite.Call(t, "audit_covers", map[string]any{"library": "Non-Fiction"})
 
@@ -423,8 +403,7 @@ func TestAuditCovers(t *testing.T) {
 	}
 }
 
-// The fixtures are silent files ffmpeg wrote with no tags, so every book is
-// unembedded until item_embed_metadata runs. The embed waits for the
+// The fixtures are silent files ffmpeg wrote with no tags, so every book is unembedded until item_embed_metadata runs. The embed waits for the
 // background task and rescans, so the audit is clear as soon as it returns.
 func TestAuditUnembedded(t *testing.T) {
 	const item = "The Arms of Krupp"

@@ -55,8 +55,7 @@ type playlistEntryIn struct {
 	Episode string `json:"episode,omitempty" jsonschema:"episode id (podcasts); omit for books"`
 }
 
-// playlistEntry is an entry resolved against the server: the item it names
-// and, for a podcast, the episode.
+// playlistEntry is an entry resolved against the server: the item it names and, for a podcast, the episode.
 type playlistEntry struct {
 	Item    *abs.LibraryItemExpanded
 	Episode *abs.PodcastEpisode
@@ -92,13 +91,10 @@ func playlistKey(pi *abs.PlaylistItems) string {
 	return string(pi.LibraryItemId)
 }
 
-// resolvePlaylistEntries turns what a caller named into entries the server
-// can take, in one library. Audiobookshelf's batch add checks none of this:
-// a book sent with an episode id, or a podcast with an episode that is not
-// its own, crashes the server outright (an unhandled rejection that exits the
-// process); a podcast sent without an episode is stored as a broken book
-// entry; and an item from another library is accepted into the playlist. So
-// every entry is checked here first. An entry named twice is kept once.
+// resolvePlaylistEntries turns what a caller named into entries the server can take, in one library. Audiobookshelf's batch add checks none of this:
+// a book sent with an episode id, or a podcast with an episode that is not its own, crashes the server outright (an unhandled rejection that exits
+// the process); a podcast sent without an episode is stored as a broken book entry; and an item from another library is accepted into the playlist.
+// So every entry is checked here first. An entry named twice is kept once.
 func resolvePlaylistEntries(ctx context.Context, gen *abs.Client, libraryID abs.LibraryID, entries []playlistEntryIn) ([]playlistEntry, error) {
 	if len(entries) == 0 {
 		return nil, errors.New("at least one entry is required")
@@ -142,9 +138,8 @@ func resolvePlaylistEntries(ctx context.Context, gen *abs.Client, libraryID abs.
 	return out, nil
 }
 
-// playlistNameInUse refuses a name the API key's user already has a playlist
-// by in a library: the server would make a second, and a name that means two
-// playlists can no longer be looked up by name.
+// playlistNameInUse refuses a name the API key's user already has a playlist by in a library: the server would make a second, and a name that means
+// two playlists can no longer be looked up by name.
 func playlistNameInUse(ctx context.Context, gen *abs.Client, libraryID abs.LibraryID, name string, except abs.PlaylistID) error {
 	pls, err := libraryPlaylists(ctx, gen, libraryID)
 	if err != nil {
@@ -279,8 +274,7 @@ func registerPlaylistTools(r *registry) {
 			if err != nil {
 				return nil, row{}, err
 			}
-			// the server makes the copy with the collection's name and
-			// description; either asked for is set on it afterwards
+			// the server makes the copy with the collection's name and description; either asked for is set on it afterwards
 			rename := ""
 			if !strings.EqualFold(name, p.Name) {
 				rename = name
@@ -353,8 +347,7 @@ func registerPlaylistTools(r *registry) {
 		if err != nil {
 			return nil, editOut{}, err
 		}
-		// what it holds is judged once held, so two adds of one entry at once
-		// do not both say they added it
+		// what it holds is judged once held, so two adds of one entry at once do not both say they added it
 		defer r.locks.By(lock.ID[abs.Playlist](string(p.Id)))()
 		if p, err = getPlaylist(ctx, gen, p.Id); err != nil {
 			return nil, editOut{}, err
@@ -365,8 +358,7 @@ func registerPlaylistTools(r *registry) {
 			}
 		}
 
-		// everything is resolved before anything is sent, so an entry named
-		// wrongly changes nothing at all
+		// everything is resolved before anything is sent, so an entry named wrongly changes nothing at all
 		var adding, removing []playlistEntry
 		if len(in.AddEntries) > 0 {
 			if adding, err = resolvePlaylistEntries(ctx, gen, p.LibraryId, in.AddEntries); err != nil {
@@ -387,8 +379,7 @@ func registerPlaylistTools(r *registry) {
 		for i := range p.Items {
 			held[playlistKey(&p.Items[i])] = true
 		}
-		// the server answers 200 to adding what it holds and to removing what
-		// it does not, and changes nothing: split them here, so what comes back
+		// the server answers 200 to adding what it holds and to removing what it does not, and changes nothing: split them here, so what comes back
 		// says what was actually done
 		out := editOut{}
 		var add, remove []playlistEntry
@@ -406,8 +397,7 @@ func registerPlaylistTools(r *registry) {
 				out.NotHeld = append(out.NotHeld, removing[i].label())
 			}
 		}
-		// the server deletes a playlist its last entry leaves, so emptying one
-		// is a delete, and is only done where deleting is switched on
+		// the server deletes a playlist its last entry leaves, so emptying one is a delete, and is only done where deleting is switched on
 		if len(remove) > 0 && len(p.Items)+len(add)-len(remove) == 0 && !r.opts.EnableDelete {
 			return nil, editOut{}, fmt.Errorf("removing every entry of %q deletes the playlist, as Audiobookshelf keeps no empty one; that needs the delete tools switched on (--enable-delete), and then playlist_delete says so plainly", p.Name)
 		}
@@ -418,8 +408,7 @@ func registerPlaylistTools(r *registry) {
 			return refs, labels
 		}
 
-		// each change after the first is said to have followed it when it
-		// fails, so a partial edit is never reported as none
+		// each change after the first is said to have followed it when it fails, so a partial edit is never reported as none
 		var done []string
 		failed := func(what string, err error) error {
 			if len(done) == 0 {
@@ -460,8 +449,7 @@ func registerPlaylistTools(r *registry) {
 				return nil, editOut{}, failed("removing the entries", err)
 			}
 			out.Removed = labels
-			// the reply is the playlist as it was before the server deleted
-			// an emptied one, so the playlist is read back rather than trusted
+			// the reply is the playlist as it was before the server deleted an emptied one, so the playlist is read back rather than trusted
 			var after *abs.Playlist
 			after, err = getPlaylist(ctx, gen, p.Id)
 			switch {
@@ -490,8 +478,7 @@ func registerPlaylistTools(r *registry) {
 		Deleted string `json:"deleted"`
 		ID      string `json:"id"`
 	}
-	// a delete tool, registered only with --enable-delete, like every tool
-	// that removes a record rather than changing one
+	// a delete tool, registered only with --enable-delete, like every tool that removes a record rather than changing one
 	add(r, deleteTool, &mcp.Tool{
 		Name:        "playlist_delete",
 		Description: "Delete one of the API key user's playlists (its items stay in the library).",
@@ -503,8 +490,7 @@ func registerPlaylistTools(r *registry) {
 		if _, err := gen.PlaylistDelete(ctx, p.Id); err != nil {
 			return nil, deleteOut{}, err
 		}
-		// read back rather than trusted: the answer to a delete is not the
-		// playlist gone
+		// read back rather than trusted: the answer to a delete is not the playlist gone
 		left, err := libraryPlaylists(ctx, gen, p.LibraryId)
 		if err != nil {
 			return nil, deleteOut{}, fmt.Errorf("deleted %q, but reading the playlists back failed: %w", p.Name, err)

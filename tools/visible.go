@@ -11,17 +11,12 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// An account can be kept from some of the books in a library it can open:
-// by tag (only books carrying, or not carrying, the tags an admin picked) or
-// by the explicit flag, which plain users cannot see by default. The server
-// hides those books from its item, author and series routes, but its filter
-// data, library stats, narrator list and the name groups of its search are
-// built over the whole library, so they name the authors, narrators, series
-// and titles of books the account is not allowed to see. For such a key the
-// tools that report those build the answer from the books the key can see.
+// An account can be kept from some of the books in a library it can open: by tag (only books carrying, or not carrying, the tags an admin picked) or
+// by the explicit flag, which plain users cannot see by default. The server hides those books from its item, author and series routes, but its filter
+// data, library stats, narrator list and the name groups of its search are built over the whole library, so they name the authors, narrators, series
+// and titles of books the account is not allowed to see. For such a key the tools that report those build the answer from the books the key can see.
 
-// restrictedKey reports whether the API key's user is kept from some books by
-// tag or by the explicit flag.
+// restrictedKey reports whether the API key's user is kept from some books by tag or by the explicit flag.
 func restrictedKey(ctx context.Context, gen *abs.Client) (bool, error) {
 	me, err := client.Record(gen.MeGetCurrentUser(ctx))
 	if err != nil {
@@ -32,8 +27,7 @@ func restrictedKey(ctx context.Context, gen *abs.Client) (bool, error) {
 	return !pointer.From(perms.AccessAllTags) || !pointer.From(perms.AccessExplicitContent), nil
 }
 
-// visibleLibrary is a library as one account sees it: counts and vocabulary
-// taken from the books the item listing gives that account.
+// visibleLibrary is a library as one account sees it: counts and vocabulary taken from the books the item listing gives that account.
 type visibleLibrary struct {
 	Items, AudioFiles, Issues int
 	Duration                  float64
@@ -50,8 +44,7 @@ type visibleLibrary struct {
 
 const visibleTop = 10
 
-// sweepVisible reads a library through the item listing, as the API key's
-// user is allowed to see it.
+// sweepVisible reads a library through the item listing, as the API key's user is allowed to see it.
 func sweepVisible(ctx context.Context, gen *abs.Client, lib *abs.Library) (*visibleLibrary, error) {
 	v := &visibleLibrary{
 		Genres: map[string]int{}, Tags: map[string]int{}, Narrators: map[string]int{},

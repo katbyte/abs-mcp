@@ -56,10 +56,8 @@ func TestProgressAndBookmarks(t *testing.T) {
 	}
 }
 
-// Progress carried from one record to another keeps when the book was
-// finished and when it was last listened to, which are otherwise stamped with
-// the moment of the call. The position goes first and the finish after it: in
-// one call the server takes a new position on a finished book for a restart.
+// Progress carried from one record to another keeps when the book was finished and when it was last listened to, which are otherwise stamped with the
+// moment of the call. The position goes first and the finish after it: in one call the server takes a new position on a finished book for a restart.
 func TestProgressKeepsTheDatesItIsGiven(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)

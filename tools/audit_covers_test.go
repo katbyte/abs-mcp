@@ -28,8 +28,8 @@ func TestFullSizeCoverURL(t *testing.T) {
 	}
 }
 
-// A cover's size is the file's own, and a cover that is not there, named but gone or sent empty, is told apart from one Go cannot read and
-// from a server that failed to send it: the first is missing, the second skipped, the third an error.
+// A cover's size is the file's own, and a cover that is not there, named but gone or sent empty, is told apart from one Go cannot read and from a
+// server that failed to send it: the first is missing, the second skipped, the third an error.
 func TestCoverSize(t *testing.T) {
 	t.Parallel()
 
@@ -73,20 +73,16 @@ func TestCoverSize(t *testing.T) {
 	}
 }
 
-// coverBook is a book of a cover fixture: the asin it was matched to, none
-// for a book never matched; the store's picture for that asin, by name; and
-// the cover on disk. listed is whether the book says it has a cover, which it
-// can say of a file that is gone.
+// coverBook is a book of a cover fixture: the asin it was matched to, none for a book never matched; the store's picture for that asin, by name; and
+// the cover on disk. listed is whether the book says it has a cover, which it can say of a file that is gone.
 type coverBook struct {
 	id, title, asin, store string
 	listed                 bool
 	disk                   image.Image
 }
 
-// coverLibrary is an Audible library of these books and the store's image
-// host beside it, a test server whose "_SL500_" renditions have a full-size
-// original: a is one picture, b another, r one wearing the ribbon, and any
-// other name a picture the store no longer has. The book coverFails sends
+// coverLibrary is an Audible library of these books and the store's image host beside it, a test server whose "_SL500_" renditions have a full-size
+// original: a is one picture, b another, r one wearing the ribbon, and any other name a picture the store no longer has. The book coverFails sends
 // its picture but fails the read of its size.
 func coverLibrary(t *testing.T, books []coverBook) (*fakeABS, *httptest.Server) {
 	t.Helper()
@@ -139,8 +135,7 @@ func coverLibrary(t *testing.T, books []coverBook) (*fakeABS, *httptest.Server) 
 			http.Error(w, "boom", http.StatusInternalServerError)
 			return
 		case r.PathValue("id") == coverFails:
-			// the picture comes through: the store's copy is the same
-			// picture, a little bigger
+			// the picture comes through: the store's copy is the same picture, a little bigger
 			img = artwork(300, 0)
 		case !ok:
 			http.NotFound(w, r)
@@ -156,10 +151,8 @@ func coverLibrary(t *testing.T, books []coverBook) (*fakeABS, *httptest.Server) 
 	return f, store
 }
 
-// coverFixture is a library against a store: a book whose cover is the
-// store's picture at a third of the size, one with no cover, one whose cover
-// is another picture, one never matched, one with a jacket scan for a cover,
-// and one whose store copy wears the ribbon.
+// coverFixture is a library against a store: a book whose cover is the store's picture at a third of the size, one with no cover, one whose cover is
+// another picture, one never matched, one with a jacket scan for a cover, and one whose store copy wears the ribbon.
 func coverFixture(t *testing.T) (*fakeABS, *httptest.Server) {
 	t.Helper()
 
@@ -208,8 +201,7 @@ func TestAuditCoversAgainstTheStore(t *testing.T) {
 	if _, reported := rows["li_4"]; reported {
 		t.Errorf("an unmatched book was compared: %v", rows["li_4"])
 	}
-	// the jacket is a ratio row twice: once from the library sweep, once
-	// from the store with the square art attached, and never a differs row
+	// the jacket is a ratio row twice: once from the library sweep, once from the store with the square art attached, and never a differs row
 	ratioRows := 0
 	for _, row := range list(t, out["findings"]) {
 		if str(t, row["id"]) == "li_5" {
@@ -280,8 +272,7 @@ func TestItemCoverUpgrade(t *testing.T) {
 		t.Error("the other picture was set without any_picture")
 	}
 
-	// Other Art is 900px against the store's 1500px, under the factor: with
-	// any_picture the size rule does not apply, since it is another picture
+	// Other Art is 900px against the store's 1500px, under the factor: with any_picture the size rule does not apply, since it is another picture
 	out, err = call("item_cover_upgrade", map[string]any{"confirm": true, "items": []any{"li_3"}, "providers": []any{"audible"}, "any_picture": true})
 	if err != nil || num(t, out["upgraded"]) != 1 {
 		t.Errorf("any_picture: %v %v", out, err)
@@ -345,8 +336,7 @@ func TestAuditCoversFindsTheBanner(t *testing.T) {
 	}
 }
 
-// storeFixture is a library of three matched books: one whose cover is the
-// store's picture too small, one whose store image is gone, and one whose
+// storeFixture is a library of three matched books: one whose cover is the store's picture too small, one whose store image is gone, and one whose
 // own cover file is gone.
 func storeFixture(t *testing.T) *fakeABS {
 	t.Helper()
@@ -359,8 +349,7 @@ func storeFixture(t *testing.T) *fakeABS {
 	return f
 }
 
-// One book's store or cover failing stopped the whole window, and it could
-// never be got past; every later window repeated the library-wide rows.
+// One book's store or cover failing stopped the whole window, and it could never be got past; every later window repeated the library-wide rows.
 func TestAuditCoversStoreCarriesOnPastABook(t *testing.T) {
 	t.Parallel()
 
@@ -375,8 +364,7 @@ func TestAuditCoversStoreCarriesOnPastABook(t *testing.T) {
 	for _, row := range list(t, out["findings"]) {
 		rows[str(t, row["id"])] = append(rows[str(t, row["id"])], str(t, row["problem"]))
 	}
-	// the gone file is missing, as a book with no cover is, and the store's
-	// copy an upgrade over it
+	// the gone file is missing, as a book with no cover is, and the store's copy an upgrade over it
 	if !slices.Contains(rows["li_1"], "upgrade") || !slices.Equal(rows["li_2"], []string{"skipped"}) || !slices.Equal(rows["li_3"], []string{"missing", "upgrade"}) {
 		t.Errorf("rows = %v, want an upgrade, a skipped store, and the gone file missing with an upgrade over it", rows)
 	}
@@ -416,8 +404,7 @@ func TestAuditCoversStoreCarriesOnPastABook(t *testing.T) {
 	}
 }
 
-// A batch that fails part way has already set covers: those are reported,
-// with the failure and what was never tried, rather than only an error.
+// A batch that fails part way has already set covers: those are reported, with the failure and what was never tried, rather than only an error.
 func TestItemCoverUpgradeReportsWhatItDidBeforeAFailure(t *testing.T) {
 	t.Parallel()
 
@@ -447,8 +434,7 @@ func TestItemCoverUpgradeReportsWhatItDidBeforeAFailure(t *testing.T) {
 // coverFails is a book whose cover the fake server fails to send.
 const coverFails = "li_fail"
 
-// A cover the server fails to send is no clean cover, and a cover file that
-// is gone is a missing one: the library sweep says both, book by book, and
+// A cover the server fails to send is no clean cover, and a cover file that is gone is a missing one: the library sweep says both, book by book, and
 // audit_all says how many covers it could not judge.
 func TestCoversTheServerFailsToSendAreSaid(t *testing.T) {
 	t.Parallel()
@@ -490,9 +476,8 @@ func TestCoversTheServerFailsToSendAreSaid(t *testing.T) {
 		t.Errorf("skipped %v checked %v, want one each", out["skipped"], out["covers_checked"])
 	}
 
-	// audit_all counts findings only, so it says the cover it could not
-	// judge, or an outage would read as clean covers. Its deep audits read
-	// every book's files and ask the store about each
+	// audit_all counts findings only, so it says the cover it could not judge, or an outage would read as clean covers. Its deep audits read every
+	// book's files and ask the store about each
 	f.json("POST /api/items/batch/get", `{"libraryItems":[`+item("li_ok", "Fine", "", "")+`,`+item("li_gone", "File Gone", "", "")+`,`+item(coverFails, "Fails", "", "")+`]}`)
 	f.json("GET /api/libraries/"+libID+"/authors", `{"results":[],"total":0}`)
 	f.json("GET /api/libraries/"+libID+"/series", `{"results":[],"total":0}`)
@@ -510,8 +495,7 @@ func TestCoversTheServerFailsToSendAreSaid(t *testing.T) {
 	}
 }
 
-// A cover whose size the server fails to give is not replaced as if it had
-// none: the store's copy may be smaller.
+// A cover whose size the server fails to give is not replaced as if it had none: the store's copy may be smaller.
 func TestACoverUpgradeWithTheSizeUnreadWritesNothing(t *testing.T) {
 	t.Parallel()
 
@@ -525,8 +509,7 @@ func TestACoverUpgradeWithTheSizeUnreadWritesNothing(t *testing.T) {
 		t.Errorf("the cover was replaced: %v", got)
 	}
 
-	// and the store comparison lists the book as skipped, saying why,
-	// rather than dropping its size and comparing on
+	// and the store comparison lists the book as skipped, saying why, rather than dropping its size and comparing on
 	f.json("GET /api/libraries/"+libID+"/items", page(item(coverFails, "Fails", `"asin":"B001"`, `"coverPath":"/fail.jpg"`)))
 	out, err := call("audit_covers", map[string]any{"store": true, "providers": []any{"audible"}, "library": "Books"})
 	if err != nil {
@@ -544,8 +527,7 @@ func TestACoverUpgradeWithTheSizeUnreadWritesNothing(t *testing.T) {
 	}
 }
 
-// A cover in a format Go cannot read is the file's problem: the sweep skips
-// it, saying so, and goes on.
+// A cover in a format Go cannot read is the file's problem: the sweep skips it, saying so, and goes on.
 func TestAnUndecodableCoverIsSkippedNotAnError(t *testing.T) {
 	t.Parallel()
 
@@ -567,8 +549,8 @@ func TestAnUndecodableCoverIsSkippedNotAnError(t *testing.T) {
 	}
 }
 
-// The cover audit measures the file on disk (raw=1, not the server's 400-wide
-// cache), and does not ask for a cover the listing already says is absent.
+// The cover audit measures the file on disk (raw=1, not the server's 400-wide cache), and does not ask for a cover the listing already says is
+// absent.
 func TestAuditCoversMeasuresTheFile(t *testing.T) {
 	t.Parallel()
 

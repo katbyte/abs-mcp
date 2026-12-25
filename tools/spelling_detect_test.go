@@ -7,12 +7,9 @@ import (
 	ktspelling "github.com/katbyte/go-kt/spelling"
 )
 
-// The narrator list that motivated these: every shape in it has to come back
-// with the right kind and the right spelling to keep. All but one: "Peter
-// Whickam" beside "Peter Wickham" is a letter moved two places, which go-kt's
-// check for a slip of the keyboard does not take for one, where the check
-// this audit had before did. It is the price of no longer reporting two short
-// names a letter apart ("Jim Dale", "Jim Dole") as one misspelt.
+// The narrator list that motivated these: every shape in it has to come back with the right kind and the right spelling to keep. All but one: "Peter
+// Whickam" beside "Peter Wickham" is a letter moved two places, which go-kt's check for a slip of the keyboard does not take for one, where the check
+// this audit had before did. It is the price of no longer reporting two short names a letter apart ("Jim Dale", "Jim Dole") as one misspelt.
 func TestAuditSpellingFindsNameShapes(t *testing.T) {
 	t.Parallel()
 
@@ -91,8 +88,7 @@ func TestAuditSpellingFindsNameShapes(t *testing.T) {
 		}
 	}
 
-	// the affix group keeps the clean spelling even though the wrapped one is
-	// on more books
+	// the affix group keeps the clean spelling even though the wrapped one is on more books
 	for _, g := range groups {
 		sp := list(t, g["spellings"])
 		if str(t, sp[0]["value"]) == "Sean Barrett" {
@@ -103,8 +99,7 @@ func TestAuditSpellingFindsNameShapes(t *testing.T) {
 	}
 }
 
-// The detectors on their own, so a change to one threshold is caught here
-// rather than in a fixture.
+// The detectors on their own, so a change to one threshold is caught here rather than in a fixture.
 func TestNameShapeDetectors(t *testing.T) {
 	t.Parallel()
 
@@ -194,9 +189,8 @@ func TestNameShapeDetectors(t *testing.T) {
 		}
 	}
 
-	// what the spelling audit asks is go-kt's check, which is stricter in
-	// one way: two short words a letter apart are more likely two names
-	// than one misspelt, and are not reported
+	// what the spelling audit asks is go-kt's check, which is stricter in one way: two short words a letter apart are more likely two names than one
+	// misspelt, and are not reported
 	for _, tc := range []struct {
 		a, b string
 		want bool
@@ -225,8 +219,7 @@ func TestNameShapeDetectors(t *testing.T) {
 	}
 }
 
-// Genres that are one another a typo apart come back as one cluster, not as a
-// pair for every edge, and the most used spelling is the one to keep.
+// Genres that are one another a typo apart come back as one cluster, not as a pair for every edge, and the most used spelling is the one to keep.
 func TestAuditSpellingClustersNearMisses(t *testing.T) {
 	t.Parallel()
 

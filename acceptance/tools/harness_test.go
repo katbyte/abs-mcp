@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// The harness: .scripts/abs-testenv.sh brings the container up and exports
-// ABS_SERVER, ABS_TOKEN and ABS_TEST_DATA, and everything here drives it
-// through the MCP tools rather than the HTTP API, so building the fixtures is
-// itself a test of library_create, library_scan, item_edit and the rest.
+// The harness: .scripts/abs-testenv.sh brings the container up and exports ABS_SERVER, ABS_TOKEN and ABS_TEST_DATA, and everything here drives it
+// through the MCP tools rather than the HTTP API, so building the fixtures is itself a test of library_create, library_scan, item_edit and the rest.
 package tools_test
 
 import (
@@ -27,16 +25,14 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// libraryFixture is one of the seeded libraries. The catalogue is shaped so every
-// audit has both something to find and something it must leave alone.
+// libraryFixture is one of the seeded libraries. The catalogue is shaped so every audit has both something to find and something it must leave alone.
 type libraryFixture struct {
 	Name, MediaType, Folder string
 	Items                   int
 	Provider                string // "" leaves the server's default
 }
 
-// libraries are created by library_create and filled by library_scan. Messy
-// is an Audible library, so the audits that look a matched book up go to
+// libraries are created by library_create and filled by library_scan. Messy is an Audible library, so the audits that look a matched book up go to
 // the store its asin came from.
 var libraries = []libraryFixture{
 	{"Fiction", "book", "/fiction", 7, ""},
@@ -45,10 +41,9 @@ var libraries = []libraryFixture{
 	{"Messy", "book", "/messy", 31, "audible"},
 }
 
-// bookFixture is a seeded item. Foundation is complete, The Expanse skips one book
-// and Otherland skips two, so a clean series, a single gap and a run of gaps
-// are all represented. Non-fiction carries no series but its own tags, which
-// is what makes server_tags (server-wide) differ from library_filters.
+// bookFixture is a seeded item. Foundation is complete, The Expanse skips one book and Otherland skips two, so a clean series, a single gap and a run
+// of gaps are all represented. Non-fiction carries no series but its own tags, which is what makes server_tags (server-wide) differ from
+// library_filters.
 type bookFixture struct {
 	Title, Author, Narrator, Publisher, Year, Language string
 	Series                                             []string
@@ -71,10 +66,8 @@ var books = []bookFixture{
 // podcasts are the shows laid out on disk, each with two episodes.
 var podcasts = []string{"Well There's Your Problem", "Behind the Bastards"}
 
-// messyBook is one book of the Messy library, addressed by its folder because
-// two of them end up with the same title. Each carries one of the defects
-// the curation audits are for; the layout itself (.scripts/abs-testenv.sh)
-// supplies the rest: a series folder with no series on the book, files named
+// messyBook is one book of the Messy library, addressed by its folder because two of them end up with the same title. Each carries one of the defects
+// the curation audits are for; the layout itself (.scripts/abs-testenv.sh) supplies the rest: a series folder with no series on the book, files named
 // after another book, one book twice, a single-file m4b, a ribboned cover.
 type messyBook struct {
 	Path, Title, Author string
@@ -138,9 +131,8 @@ var messyBooks = []messyBook{
 	{Path: "Brandon Sanderson/Warbreaker", Title: "Warbreaker", Author: "Warbreaker", Narrators: []string{"James Yaegashi"}, Genres: []string{"Fantasy"}, Description: filler},
 	{Path: "Sanderson, Brandon/Stormlight Archive - 03 - Oathbringer", Title: "Oathbringer", Author: "Sanderson, Brandon", Narrators: []string{"Michael Kramer", "Kate Reading"}, Series: []string{"Stormlight Archive #3"}, Genres: []string{"Fantasy"}, Description: filler},
 
-	// matched already: the asin Audible's own search returns for it, so the
-	// audits that look a matched book up have one to look up. The title
-	// carries an importer's suffix, so it is not the Fiction library's Foundation
+	// matched already: the asin Audible's own search returns for it, so the audits that look a matched book up have one to look up. The title carries
+	// an importer's suffix, so it is not the Fiction library's Foundation
 	{Path: "Isaac Asimov/Foundation", Title: "Foundation (Unabridged)", Author: "Isaac Asimov", Narrators: []string{"Scott Brick"}, Genres: []string{"Science Fiction"}, Description: filler, ASIN: "B003D8W5VS"},
 }
 
@@ -152,13 +144,11 @@ var (
 // notReady is what a test says as it skips because no container is up.
 const notReady = "ABS_SERVER and ABS_TOKEN are not set; run: eval \"$(.scripts/abs-testenv.sh up)\""
 
-// suite drives the tools as a client does, through go-kt's live-suite
-// helpers, and keeps count of what each tool was asked. Until start connects
-// it, every call skips.
+// suite drives the tools as a client does, through go-kt's live-suite helpers, and keeps count of what each tool was asked. Until start connects it,
+// every call skips.
 var suite = &acctest.Suite{NotReady: notReady}
 
-// providersReady reports whether the provider proxy came up, so the tests that
-// need it can skip rather than fail confusingly when it did not.
+// providersReady reports whether the provider proxy came up, so the tests that need it can skip rather than fail confusingly when it did not.
 func providersReady() bool { return proxy != nil }
 
 // configured reports whether the container environment is present.
@@ -166,12 +156,10 @@ func configured() bool {
 	return suiteEnv.Configured()
 }
 
-// dataDir is the host path the container's library folders are bind-mounted
-// from, so a test can add or remove files and rescan.
+// dataDir is the host path the container's library folders are bind-mounted from, so a test can add or remove files and rescan.
 func dataDir() string { return suiteEnv.DataDir() }
 
-// runSuite is the suite's TestMain: it connects, starts the provider proxy,
-// seeds the fixtures, and runs.
+// runSuite is the suite's TestMain: it connects, starts the provider proxy, seeds the fixtures, and runs.
 func runSuite(m *testing.M) {
 	if !configured() {
 		os.Exit(m.Run()) // every test skips
@@ -190,8 +178,7 @@ func runSuite(m *testing.M) {
 	stopProxy()
 	removeBinary()
 
-	// a replay miss means a test ran against a 502 rather than a recording, so
-	// say so loudly even when the assertions happened to survive it
+	// a replay miss means a test ran against a 502 rather than a recording, so say so loudly even when the assertions happened to survive it
 	if misses := proxyMisses; len(misses) > 0 {
 		fmt.Fprintf(os.Stderr, "\nprovider proxy: %d request(s) had no recording:\n", len(misses))
 		for _, m := range misses {
@@ -203,9 +190,8 @@ func runSuite(m *testing.M) {
 		}
 	}
 
-	// every registered tool must have answered something above, not only
-	// refused it. Only a whole-suite run can say that, so a -run or -skip
-	// filter skips the check.
+	// every registered tool must have answered something above, not only refused it. Only a whole-suite run can say that, so a -run or -skip filter
+	// skips the check.
 	if acctest.WholeRun() {
 		report, err := suite.CoverageReport()
 		if err != nil {
@@ -218,8 +204,7 @@ func runSuite(m *testing.M) {
 		}
 	}
 
-	// drift is only collected under ABS_TEST_VERIFY: the providers still
-	// answer, but no longer in the shape the client decodes
+	// drift is only collected under ABS_TEST_VERIFY: the providers still answer, but no longer in the shape the client decodes
 	if drifts := proxyDrifts; len(drifts) > 0 {
 		fmt.Fprintf(os.Stderr, "\nprovider proxy: %d response(s) changed shape since recording:\n", len(drifts))
 		for _, d := range drifts {
@@ -246,14 +231,11 @@ var (
 	proxyDrifts []replayproxy.Drift
 )
 
-// suiteEnv is the environment .scripts/abs-testenv.sh exports for a live
-// suite, read the way go-kt's test plumbing reads it for every tool.
+// suiteEnv is the environment .scripts/abs-testenv.sh exports for a live suite, read the way go-kt's test plumbing reads it for every tool.
 var suiteEnv = env.New("ABS")
 
-// startProxy brings up the record/replay proxy the container's HTTP_PROXY
-// already points at. Audiobookshelf makes the provider calls, not us, so this
-// is the only layer that can intercept them. The proxy is go-kt's: replaying
-// unless ABS_TEST_RECORD or ABS_TEST_VERIFY says otherwise.
+// startProxy brings up the record/replay proxy the container's HTTP_PROXY already points at. Audiobookshelf makes the provider calls, not us, so this
+// is the only layer that can intercept them. The proxy is go-kt's: replaying unless ABS_TEST_RECORD or ABS_TEST_VERIFY says otherwise.
 func startProxy() error {
 	port, err := suiteEnv.ProxyPort()
 	if err != nil {
@@ -288,8 +270,8 @@ func stopProxy() {
 	proxy = nil
 }
 
-// recorder saves what the server answers when ABS_TEST_ANSWERS is set, for the API document; nil otherwise. Every client a test makes goes
-// through it (connect), so what it is answered as another account is saved too.
+// recorder saves what the server answers when ABS_TEST_ANSWERS is set, for the API document; nil otherwise. Every client a test makes goes through it
+// (connect), so what it is answered as another account is saved too.
 var recorder *answers.Recorder
 
 // connect is a client for the suite's server on a key, its exchanges recorded when the suite records them.
@@ -328,8 +310,7 @@ func start() error {
 	return seed()
 }
 
-// seed builds the fixtures through the tools. It is idempotent: a library that
-// already exists is left alone, so either suite can run first.
+// seed builds the fixtures through the tools. It is idempotent: a library that already exists is left alone, so either suite can run first.
 func seed() error {
 	existing, err := suite.Invoke("library_list", nil)
 	if err != nil {
@@ -392,8 +373,7 @@ func seed() error {
 	return seedMessy()
 }
 
-// seedMessy sets the metadata of the Messy library. Its books are addressed
-// by folder: the scan titled each after its folder, and two end up titled
+// seedMessy sets the metadata of the Messy library. Its books are addressed by folder: the scan titled each after its folder, and two end up titled
 // Mort, so the ids are taken from a listing first.
 func seedMessy() error {
 	ids := map[string]string{}
@@ -480,8 +460,7 @@ func waitForItems(library string, want int) error {
 	return fmt.Errorf("library %s never reached %d items (%s)", library, want, last)
 }
 
-// object reads a decoded JSON object, nil when it is anything else: for a
-// value a test goes on to compare, where one of the wrong kind fails the
+// object reads a decoded JSON object, nil when it is anything else: for a value a test goes on to compare, where one of the wrong kind fails the
 // comparison. go-kt's acctest.Object is the strict one, which fails the test.
 func object(v any) map[string]any {
 	m, _ := acctest.Answer(v)

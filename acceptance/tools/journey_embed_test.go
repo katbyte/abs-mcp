@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// Journey 11: what item_embed_metadata writes is what a scan reads. A book is
-// edited and given chapters, embedded, and then its record is thrown away and
-// scanned back from the file alone: every field and chapter the journey set
-// has to come back, because the tags are all that is left to read.
+// Journey 11: what item_embed_metadata writes is what a scan reads. A book is edited and given chapters, embedded, and then its record is thrown away
+// and scanned back from the file alone: every field and chapter the journey set has to come back, because the tags are all that is left to read.
 package tools_test
 
 import (
@@ -29,8 +27,7 @@ func unembedded(t *testing.T, library, id string) (string, bool) {
 	return "", false
 }
 
-// embed runs item_embed_metadata, which waits for the embed and reads the
-// tags back, and checks the audit agrees with what it said.
+// embed runs item_embed_metadata, which waits for the embed and reads the tags back, and checks the audit agrees with what it said.
 func embed(t *testing.T, library, id string, args map[string]any) {
 	t.Helper()
 

@@ -19,8 +19,7 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// fetch gets a url as a listener would, with no account: the status and the
-// start of the body.
+// fetch gets a url as a listener would, with no account: the status and the start of the body.
 func fetch(t *testing.T, url string) (status int, body string) {
 	t.Helper()
 
@@ -37,8 +36,7 @@ func fetch(t *testing.T, url string) (status int, body string) {
 	return res.StatusCode, string(head)
 }
 
-// download opens a link as a visitor's browser does and then asks for the
-// book's files: the server gives the download only to a visitor it has given
+// download opens a link as a visitor's browser does and then asks for the book's files: the server gives the download only to a visitor it has given
 // the link's page, whom it knows by a cookie.
 func download(t *testing.T, server, slug string) (status int, body string) {
 	t.Helper()
@@ -64,8 +62,7 @@ func download(t *testing.T, server, slug string) (status int, body string) {
 	return status, body
 }
 
-// Feeds of a book, a series and a collection: each opens at a url a podcast
-// player can read with no account, is listed, is handed back rather than
+// Feeds of a book, a series and a collection: each opens at a url a podcast player can read with no account, is listed, is handed back rather than
 // opened twice, and closes.
 func TestFeedEdit(t *testing.T) {
 	server := strings.TrimRight(os.Getenv("ABS_SERVER"), "/")
@@ -113,8 +110,7 @@ func TestFeedEdit(t *testing.T) {
 	}
 }
 
-// A link to one book: a page anyone holding it can play, named so it cannot
-// be guessed, handed back rather than made twice, and closed.
+// A link to one book: a page anyone holding it can play, named so it cannot be guessed, handed back rather than made twice, and closed.
 func TestFeedEditLink(t *testing.T) {
 	server := strings.TrimRight(os.Getenv("ABS_SERVER"), "/")
 	book := map[string]any{"item": "Leviathan Wakes", "library": "Fiction", "link": true}
@@ -146,10 +142,8 @@ func TestFeedEditLink(t *testing.T) {
 	}
 }
 
-// A link that closes on its own and lets whoever holds it download the
-// book: the server keeps both as asked, and the download answers. Opened
-// again with other settings it is handed back as it is. A link opened with
-// neither never closes and refuses the download.
+// A link that closes on its own and lets whoever holds it download the book: the server keeps both as asked, and the download answers. Opened again
+// with other settings it is handed back as it is. A link opened with neither never closes and refuses the download.
 func TestFeedEditLinkExpiresAndDownloads(t *testing.T) {
 	server := strings.TrimRight(os.Getenv("ABS_SERVER"), "/")
 	admin := adminClient(t)

@@ -25,9 +25,8 @@ const (
 	brokenFile = "broken"
 )
 
-// fakeFiles is Audiobookshelf's file route over files made at runtime:
-// /api/items/li_1/file/<ino>, served with ranges the way the server's own
-// static file handler serves them, noting every request.
+// fakeFiles is Audiobookshelf's file route over files made at runtime: /api/items/li_1/file/<ino>, served with ranges the way the server's own static
+// file handler serves them, noting every request.
 type fakeFiles struct {
 	files map[string][]byte // by ino
 	srv   *httptest.Server
@@ -54,8 +53,7 @@ func newFakeFiles(t *testing.T, files map[string][]byte) *fakeFiles {
 		case !ok:
 			http.NotFound(w, r)
 		case ino == brokenFile:
-			// the whole file promised, a third of it sent, and the
-			// connection dropped: a server or a disk failing mid-file
+			// the whole file promised, a third of it sent, and the connection dropped: a server or a disk failing mid-file
 			w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write(body[:len(body)/3])
@@ -138,8 +136,7 @@ func rms(pcm []int16) float64 {
 	return math.Sqrt(sum / float64(max(len(pcm), 1)))
 }
 
-// A stretch across the join of two files comes back whole, in play order:
-// the end of a loud mp3 and then the start of a quiet m4b, at the rate asked
+// A stretch across the join of two files comes back whole, in play order: the end of a loud mp3 and then the start of a quiet m4b, at the rate asked
 // for, every request carrying the key the sampler added.
 func TestReadCrossesFromFileToFile(t *testing.T) {
 	t.Parallel()
@@ -156,8 +153,7 @@ func TestReadCrossesFromFileToFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// an mp3's fast seek lands a few milliseconds late, so the mp3's part is
-	// a little short
+	// an mp3's fast seek lands a few milliseconds late, so the mp3's part is a little short
 	if len(pcm) < 15500 || len(pcm) > 16000 {
 		t.Fatalf("2 s at 8 kHz = %d samples, want about 16000", len(pcm))
 	}
@@ -177,8 +173,7 @@ func TestReadCrossesFromFileToFile(t *testing.T) {
 	}
 }
 
-// A stretch near the end of a long mp3 is one ranged request to near where
-// it lies, not the book read from the start: over a network that is the
+// A stretch near the end of a long mp3 is one ranged request to near where it lies, not the book read from the start: over a network that is the
 // difference between a few hundred kilobytes and the whole file.
 func TestReadSeeksRatherThanReadingThrough(t *testing.T) {
 	t.Parallel()
@@ -209,8 +204,7 @@ func TestReadSeeksRatherThanReadingThrough(t *testing.T) {
 	}
 }
 
-// A file the server will not hand over says why, in the server's words,
-// rather than as ffmpeg's report of an HTTP error.
+// A file the server will not hand over says why, in the server's words, rather than as ffmpeg's report of an HTTP error.
 func TestReadSaysWhyTheServerRefused(t *testing.T) {
 	t.Parallel()
 	needFFmpeg(t)
@@ -222,8 +216,7 @@ func TestReadSaysWhyTheServerRefused(t *testing.T) {
 	}
 }
 
-// A file the server stops sending partway is an error, not a stretch that
-// comes back short as if the book ended there.
+// A file the server stops sending partway is an error, not a stretch that comes back short as if the book ended there.
 func TestReadSaysWhenTheServerBrokeOff(t *testing.T) {
 	t.Parallel()
 	needFFmpeg(t)
@@ -236,8 +229,7 @@ func TestReadSaysWhenTheServerBrokeOff(t *testing.T) {
 	}
 }
 
-// A file that ends before the length the server gives it is an error, not
-// a stretch that comes back short as if the rest were silence.
+// A file that ends before the length the server gives it is an error, not a stretch that comes back short as if the rest were silence.
 func TestReadSaysWhenAFileEndsEarly(t *testing.T) {
 	t.Parallel()
 	needFFmpeg(t)
@@ -250,8 +242,7 @@ func TestReadSaysWhenAFileEndsEarly(t *testing.T) {
 	}
 }
 
-// The proxy is no open door to the library while it runs: only its own
-// random path, only the items it was asked to read, only GET.
+// The proxy is no open door to the library while it runs: only its own random path, only the items it was asked to read, only GET.
 func TestTheProxyServesOnlyWhatItWasAskedFor(t *testing.T) {
 	t.Parallel()
 	needFFmpeg(t)
@@ -287,8 +278,7 @@ func TestTheProxyServesOnlyWhatItWasAskedFor(t *testing.T) {
 	}
 }
 
-// Without ffmpeg the sampler says so by name, rather than failing somewhere
-// inside a decode.
+// Without ffmpeg the sampler says so by name, rather than failing somewhere inside a decode.
 func TestNoFFmpegIsNamed(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 
@@ -302,8 +292,7 @@ func TestNoFFmpegIsNamed(t *testing.T) {
 	}
 }
 
-// The play order is the server's track list, file ids from the track or
-// its url; without one, the included audio files in index order.
+// The play order is the server's track list, file ids from the track or its url; without one, the included audio files in index order.
 func TestBookOfReadsThePlayOrder(t *testing.T) {
 	t.Parallel()
 

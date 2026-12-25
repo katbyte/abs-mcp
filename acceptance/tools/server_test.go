@@ -43,8 +43,8 @@ func TestServerInfo(t *testing.T) {
 	}
 }
 
-// the server-wide totals server_info absorbed from the former server_stats.
-// They are admin-only and best-effort, so an admin key must actually see them.
+// the server-wide totals server_info absorbed from the former server_stats. They are admin-only and best-effort, so an admin key must actually see
+// them.
 func TestServerInfoTotals(t *testing.T) {
 	out := suite.Call(t, "server_info", nil)
 
@@ -67,8 +67,7 @@ func TestServerInfoTotals(t *testing.T) {
 		t.Errorf("total_size = %d bytes, want the books' %v and more", size, totals["books_size"])
 	}
 
-	// nobody is playing anything, and that is a real answer rather than a
-	// missing one: the field has to be there and say zero
+	// nobody is playing anything, and that is a real answer rather than a missing one: the field has to be there and say zero
 	if _, present := totals["open_sessions"]; !present {
 		t.Error("open_sessions is absent; zero sessions is an answer, not a gap")
 	}
@@ -83,8 +82,7 @@ func TestServerTasks(t *testing.T) {
 	acctest.Rows(t, out["tasks"], "tasks")
 }
 
-// nothing is playing, so this is the empty case - which still has to come back
-// as a well-formed list rather than null.
+// nothing is playing, so this is the empty case - which still has to come back as a well-formed list rather than null.
 func TestServerSessions(t *testing.T) {
 	out := suite.Call(t, "server_sessions", nil)
 
@@ -96,8 +94,7 @@ func TestServerSessions(t *testing.T) {
 func TestServerBackups(t *testing.T) {
 	before := suite.Call(t, "server_backups", nil)
 
-	// the backup made, by name: a count of the list cannot say, as a backup
-	// made in the minute of another replaces it and the oldest are pruned
+	// the backup made, by name: a count of the list cannot say, as a backup made in the minute of another replaces it and the oldest are pruned
 	after := suite.Call(t, "server_backup_create", nil)
 	created := object(after["created"])
 	id := acctest.Str(created["id"])
@@ -119,15 +116,13 @@ func TestServerBackups(t *testing.T) {
 			t.Errorf("backup %v has no size in bytes", b)
 		}
 	}
-	// the create response carries only the list; the location comes from the
-	// list endpoint
+	// the create response carries only the list; the location comes from the list endpoint
 	if loc := acctest.Str(before["location"]); loc == "" {
 		t.Error("server_backups reported no location")
 	}
 }
 
-// server_tags is server-wide, so it must see tags from every library at
-// once - which is what library_filters, being per-library, cannot do.
+// server_tags is server-wide, so it must see tags from every library at once - which is what library_filters, being per-library, cannot do.
 func TestServerTags(t *testing.T) {
 	out := suite.Call(t, "server_tags", nil)
 	tags := acctest.Strs(t, out["tags"], "tags")
@@ -153,8 +148,7 @@ func TestServerTags(t *testing.T) {
 	}
 }
 
-// rename and rename back, so the rest of the suite still sees the original.
-// Tags are server-wide, which is why the rename lives in metadata_rename
+// rename and rename back, so the rest of the suite still sees the original. Tags are server-wide, which is why the rename lives in metadata_rename
 // rather than under server_.
 func TestServerRenameTag(t *testing.T) {
 	out := suite.Call(t, "metadata_rename", map[string]any{"field": "tags", "from": "humour", "to": "humor"})
@@ -170,9 +164,8 @@ func TestServerRenameTag(t *testing.T) {
 	}
 }
 
-// The degradation path, which nothing covered before: a key for a non-admin
-// account cannot read the server-wide totals, and has to be told so. A missing
-// count read as zero would have the model report an empty server.
+// The degradation path, which nothing covered before: a key for a non-admin account cannot read the server-wide totals, and has to be told so. A
+// missing count read as zero would have the model report an empty server.
 func TestServerInfoNonAdmin(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
@@ -182,8 +175,7 @@ func TestServerInfoNonAdmin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// isActive has to be set explicitly: an account created without it cannot
-	// log in, and so can never activate an API key either
+	// isActive has to be set explicitly: an account created without it cannot log in, and so can never activate an API key either
 	made, err := client.Record(admin.UserCreate(ctx, abs.UserCreateRequest{
 		Username: "plainuser", Password: "plainuser-password", Type: "user", IsActive: new(true),
 	}))
@@ -193,10 +185,9 @@ func TestServerInfoNonAdmin(t *testing.T) {
 	user := made.User.Id
 	t.Cleanup(func() { _, _ = admin.UserDelete(ctx, user) })
 
-	// Audiobookshelf will not honour an API key for an account that has never
-	// logged in: the key is created, and then every authenticated route answers
-	// 401 rather than 403. One login activates it. /login is a root-level route
-	// rather than an /api/ one, so it is outside ApiRouter and the generated client.
+	// Audiobookshelf will not honour an API key for an account that has never logged in: the key is created, and then every authenticated route
+	// answers 401 rather than 403. One login activates it. /login is a root-level route rather than an /api/ one, so it is outside ApiRouter and the
+	// generated client.
 	if err := login("plainuser", "plainuser-password"); err != nil {
 		t.Fatalf("activating the account with a login: %v", err)
 	}
@@ -270,8 +261,7 @@ func TestServerInfoNonAdmin(t *testing.T) {
 	}
 }
 
-// login posts to the root-level /login route to activate an account, which
-// Audiobookshelf requires before any API key issued for it is accepted.
+// login posts to the root-level /login route to activate an account, which Audiobookshelf requires before any API key issued for it is accepted.
 func login(username, password string) error {
 	body, err := json.Marshal(map[string]string{"username": username, "password": password})
 	if err != nil {
@@ -294,11 +284,9 @@ func login(username, password string) error {
 	return nil
 }
 
-// Nothing in the fixtures has ever been played, so every session-shaped answer
-// was only ever tested empty - which left summarizeSession and
-// DeviceInfo.Describe, the projection behind server_sessions and user_history,
-// never executed by any test. This opens a real playback session so both are
-// asserted against actual data.
+// Nothing in the fixtures has ever been played, so every session-shaped answer was only ever tested empty - which left summarizeSession and
+// DeviceInfo.Describe, the projection behind server_sessions and user_history, never executed by any test. This opens a real playback session so both
+// are asserted against actual data.
 func TestServerSessionsWithAPlaybackSession(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
@@ -308,8 +296,7 @@ func TestServerSessionsWithAPlaybackSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// a book no other test asserts on: opening a session and syncing time
-	// against it writes progress, which would knock it off another test's
+	// a book no other test asserts on: opening a session and syncing time against it writes progress, which would knock it off another test's
 	// continue-listening shelf
 	const book = "City of Golden Shadow"
 	item := suite.Call(t, "item_get", map[string]any{"item": book})
@@ -352,8 +339,7 @@ func TestServerSessionsWithAPlaybackSession(t *testing.T) {
 	if found["title"] != book {
 		t.Errorf("title = %v, want %s", found["title"], book)
 	}
-	// an open session carries userId but not the expanded user object; the
-	// tool looks the name up
+	// an open session carries userId but not the expanded user object; the tool looks the name up
 	if uid := acctest.Str(found["user_id"]); uid == "" {
 		t.Errorf("no user_id on the open session: %v", found)
 	}
@@ -365,9 +351,8 @@ func TestServerSessionsWithAPlaybackSession(t *testing.T) {
 		t.Errorf("device = %q, want the player name in it", device)
 	}
 
-	// a session only reaches the history once it has listened time against it.
-	// The fixtures are one second long, so stay inside that: syncing past the
-	// end marks the book finished.
+	// a session only reaches the history once it has listened time against it. The fixtures are one second long, so stay inside that: syncing past
+	// the end marks the book finished.
 	if _, err := player.SessionSync(ctx, session.Id, abs.SessionSyncRequest{CurrentTime: 0.3, TimeListened: 0.3}); err != nil {
 		t.Fatalf("syncing listened time: %v", err)
 	}
@@ -391,8 +376,7 @@ func TestServerSessionsWithAPlaybackSession(t *testing.T) {
 	}
 }
 
-// rows2 is rows without the t.Helper fatal, for a list that may legitimately
-// be short.
+// rows2 is rows without the t.Helper fatal, for a list that may legitimately be short.
 func rows2(t *testing.T, v any) []map[string]any {
 	t.Helper()
 
@@ -407,8 +391,7 @@ func rows2(t *testing.T, v any) []map[string]any {
 	return out
 }
 
-// Today's log, newest first: the server logs every scan, and a match picks
-// lines out of it.
+// Today's log, newest first: the server logs every scan, and a match picks lines out of it.
 func TestServerTasksLog(t *testing.T) {
 	out := suite.Call(t, "server_tasks", map[string]any{"log": true, "level": "info", "limit": 5})
 	lines := acctest.Rows(t, out["log"], "log")

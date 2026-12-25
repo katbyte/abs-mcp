@@ -16,8 +16,8 @@ type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
-// A client acting as another account sends that account's key through the first client's own transport, and never repeats the key in an
-// error, even one whose body the server wrote it into.
+// A client acting as another account sends that account's key through the first client's own transport, and never repeats the key in an error, even
+// one whose body the server wrote it into.
 func TestAs(t *testing.T) {
 	t.Parallel()
 

@@ -9,10 +9,8 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// The server's search also answers on subtitle, asin and isbn (and older
-// servers on authors and narrators), without saying which field matched. A
-// lone hit whose title does not contain the words asked for is not the item
-// that was named: it is refused with the id on offer, never acted on.
+// The server's search also answers on subtitle, asin and isbn (and older servers on authors and narrators), without saying which field matched. A
+// lone hit whose title does not contain the words asked for is not the item that was named: it is refused with the id on offer, never acted on.
 func TestResolveItemRejectsNonTitleMatch(t *testing.T) {
 	t.Parallel()
 
@@ -34,8 +32,7 @@ func TestResolveItemRejectsNonTitleMatch(t *testing.T) {
 		t.Errorf("the item was touched: %v", got)
 	}
 
-	// a title that contains the words asked for is the partial match a
-	// lookup has always accepted when it is the only one
+	// a title that contains the words asked for is the partial match a lookup has always accepted when it is the only one
 	out, err := call("item_get", map[string]any{"item": "Messiah"})
 	if err != nil {
 		t.Fatal(err)
@@ -45,8 +42,7 @@ func TestResolveItemRejectsNonTitleMatch(t *testing.T) {
 	}
 }
 
-// Two records with one name cannot be told apart by name: lookups refuse the
-// name with both ids, and creates and renames refuse a name already taken.
+// Two records with one name cannot be told apart by name: lookups refuse the name with both ids, and creates and renames refuse a name already taken.
 func TestNamesThatMeanTwoThingsAreRefused(t *testing.T) {
 	t.Parallel()
 
@@ -104,8 +100,8 @@ func TestNamesThatMeanTwoThingsAreRefused(t *testing.T) {
 	}
 }
 
-// page is gone from every tool that paged by number: a caller still sending
-// it is refused by the schema, which names it, rather than read from the start.
+// page is gone from every tool that paged by number: a caller still sending it is refused by the schema, which names it, rather than read from the
+// start.
 func TestPageIsRefused(t *testing.T) {
 	t.Parallel()
 
@@ -132,11 +128,9 @@ func TestPageIsRefused(t *testing.T) {
 	}
 }
 
-// A tool that changes an item needs its whole title: a title that is only part
-// of one book's would change that book, which is not the one named - asking to
-// delete "Foundation" once Foundation is gone must not delete Foundation and
-// Empire. A lookup still takes the part, and the refusal names the book so its
-// id can be passed.
+// A tool that changes an item needs its whole title: a title that is only part of one book's would change that book, which is not the one named -
+// asking to delete "Foundation" once Foundation is gone must not delete Foundation and Empire. A lookup still takes the part, and the refusal names
+// the book so its id can be passed.
 func TestAChangeNeedsTheWholeTitle(t *testing.T) {
 	t.Parallel()
 

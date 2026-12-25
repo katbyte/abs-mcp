@@ -7,8 +7,8 @@ import (
 
 // This file is written by hand, beside the generated ones.
 
-// TextOrNumber is text the server passes on from elsewhere as it came, which may be a number: FantLab's year for a book in a provider search.
-// It reads either as text, a number as it was written, and writes as text.
+// TextOrNumber is text the server passes on from elsewhere as it came, which may be a number: FantLab's year for a book in a provider search. It
+// reads either as text, a number as it was written, and writes as text.
 type TextOrNumber string
 
 // UnmarshalJSON reads text, a number as its digits, and null as empty.

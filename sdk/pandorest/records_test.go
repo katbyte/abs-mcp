@@ -24,8 +24,8 @@ func recordsDoc() *document {
 	}
 }
 
-// Each place is pointed at its record: an untyped field made a list of it, a copy in a list replaced, a whole answer replaced, and a field the
-// record lacks made.
+// Each place is pointed at its record: an untyped field made a list of it, a copy in a list replaced, a whole answer replaced, and a field the record
+// lacks made.
 func TestApplyRecordsAt(t *testing.T) {
 	t.Parallel()
 
@@ -96,8 +96,8 @@ func TestApplyRecordsAtMakesStoredRecords(t *testing.T) {
 	}
 }
 
-// A place stated inside a body the scan saw nothing of makes the records on the way to it, and they stay open to what a client sends, as the
-// untyped body was.
+// A place stated inside a body the scan saw nothing of makes the records on the way to it, and they stay open to what a client sends, as the untyped
+// body was.
 func TestApplyRecordsAtLeavesAnUnseenBodyOpen(t *testing.T) {
 	t.Parallel()
 
@@ -136,8 +136,8 @@ func TestApplyRecordsAtKeepsAStoredRecordOpen(t *testing.T) {
 	}
 }
 
-// A place whose record or operation the document does not have is reported, as is one inside a record the document names, where the answer
-// is that record alone; one inside them that is not as stated is an error naming it.
+// A place whose record or operation the document does not have is reported, as is one inside a record the document names, where the answer is that
+// record alone; one inside them that is not as stated is an error naming it.
 func TestApplyRecordsAtRefuses(t *testing.T) {
 	t.Parallel()
 

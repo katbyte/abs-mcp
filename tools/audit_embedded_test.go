@@ -8,8 +8,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// The server joins genres with "; " on embed and writes an m4b's publisher
-// only as its copyright, so neither could ever read back as embedded.
+// The server joins genres with "; " on embed and writes an m4b's publisher only as its copyright, so neither could ever read back as embedded.
 func TestEmbeddedReadsTheTagsTheServerWrites(t *testing.T) {
 	t.Parallel()
 
@@ -26,8 +25,7 @@ func TestEmbeddedReadsTheTagsTheServerWrites(t *testing.T) {
 	if got := embedMismatches(m, mp3); len(got) != 0 {
 		t.Errorf("an mp3 embedded by the server = %v, want nothing stale", got)
 	}
-	// a genre really split three ways is still stale, and another tool's
-	// slashes still read as a list
+	// a genre really split three ways is still stale, and another tool's slashes still read as a list
 	if sameList("Mystery; Thriller & Suspense; Fiction", m.Genres) {
 		t.Error("three genres read as the two the item has")
 	}
@@ -36,9 +34,8 @@ func TestEmbeddedReadsTheTagsTheServerWrites(t *testing.T) {
 	}
 }
 
-// audit_unembedded reads the tags off the expanded items, fetched in batches:
-// a book with nothing in its files, one whose tags are behind an edit, and
-// one that was embedded after its last edit.
+// audit_unembedded reads the tags off the expanded items, fetched in batches: a book with nothing in its files, one whose tags are behind an edit,
+// and one that was embedded after its last edit.
 func TestAuditUnembeddedReadsFileTags(t *testing.T) {
 	t.Parallel()
 

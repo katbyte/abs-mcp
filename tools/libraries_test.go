@@ -13,10 +13,8 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// A share not mounted during a scan marks every book on it missing, and one
-// call used to drop all their records and everyone's progress unseen. Without
-// confirm it says how many and which and sends nothing; with it, what it
-// removed is read back rather than taken from the count before.
+// A share not mounted during a scan marks every book on it missing, and one call used to drop all their records and everyone's progress unseen.
+// Without confirm it says how many and which and sends nothing; with it, what it removed is read back rather than taken from the count before.
 func TestLibraryIssuesRemoveNeedsConfirm(t *testing.T) {
 	t.Parallel()
 
@@ -74,8 +72,7 @@ func TestLibraryIssuesRemoveNeedsConfirm(t *testing.T) {
 	}
 }
 
-// The server ignores a filter group or value it does not know and answers the
-// whole library, which library_items presented as the filtered answer and
+// The server ignores a filter group or value it does not know and answers the whole library, which library_items presented as the filtered answer and
 // item_match_tag would tag. Only what the server knows is sent.
 func TestLibraryItemsRefusesAFilterTheServerDoesNotKnow(t *testing.T) {
 	t.Parallel()
@@ -132,8 +129,7 @@ func TestLibraryItemsRefusesAFilterTheServerDoesNotKnow(t *testing.T) {
 	}
 }
 
-// Audiobookshelf lets two authors or series share a name. A name that is
-// both is refused with the ids, not settled by whichever came first.
+// Audiobookshelf lets two authors or series share a name. A name that is both is refused with the ids, not settled by whichever came first.
 func TestBuildFilterRefusesANameTwoRecordsShare(t *testing.T) {
 	t.Parallel()
 
@@ -165,8 +161,7 @@ func TestBuildFilterRefusesANameTwoRecordsShare(t *testing.T) {
 	}
 }
 
-// Audiobookshelf pages by page number, and an offset that was not a whole
-// page was rounded down: limit=50 offset=25 answered items 0-49 as offset 0.
+// Audiobookshelf pages by page number, and an offset that was not a whole page was rounded down: limit=50 offset=25 answered items 0-49 as offset 0.
 // A negative offset was sent as a negative page and no limit was capped.
 func TestLibraryItemsPagesFromTheOffsetAsked(t *testing.T) {
 	t.Parallel()
@@ -213,8 +208,7 @@ func TestLibraryItemsPagesFromTheOffsetAsked(t *testing.T) {
 	}
 }
 
-// The server orders by nothing at all for a sort it does not know, so a typo
-// came back unsorted as if sorted; a podcast library knows fewer sorts.
+// The server orders by nothing at all for a sort it does not know, so a typo came back unsorted as if sorted; a podcast library knows fewer sorts.
 func TestLibraryItemsRefusesAnUnknownSort(t *testing.T) {
 	t.Parallel()
 
@@ -260,8 +254,7 @@ func TestLibraryItemsRefusesAnUnknownSort(t *testing.T) {
 	}
 }
 
-// A name of spaces was sent as the new name, and a provider the server does
-// not have was stored as the library's default.
+// A name of spaces was sent as the new name, and a provider the server does not have was stored as the library's default.
 func TestLibraryEditAndCreateRefuseABlankNameAndAnUnknownProvider(t *testing.T) {
 	t.Parallel()
 
@@ -307,11 +300,9 @@ func TestLibraryEditAndCreateRefuseABlankNameAndAnUnknownProvider(t *testing.T) 
 	}
 }
 
-// library_search is how a title someone typed becomes an item id, and the
-// first row is the one taken. The server lists its hits in an order of its
-// own - a live server answers "Foundation" with Second Foundation, then
-// Foundation and Empire, then Foundation - so the book whose title is the
-// query goes first, and the rest keep the server's order.
+// library_search is how a title someone typed becomes an item id, and the first row is the one taken. The server lists its hits in an order of its
+// own - a live server answers "Foundation" with Second Foundation, then Foundation and Empire, then Foundation - so the book whose title is the query
+// goes first, and the rest keep the server's order.
 func TestLibrarySearchPutsTheTitleAskedForFirst(t *testing.T) {
 	t.Parallel()
 
@@ -461,8 +452,7 @@ func TestLibraryGetInSecondsAndBytes(t *testing.T) {
 	})
 }
 
-// library_filters pages every list alike, says how long each is in full, and
-// with fields answers only the lists asked for.
+// library_filters pages every list alike, says how long each is in full, and with fields answers only the lists asked for.
 func TestLibraryFiltersPagesAndNarrows(t *testing.T) {
 	t.Parallel()
 

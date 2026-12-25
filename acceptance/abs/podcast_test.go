@@ -10,8 +10,7 @@ import (
 	pclient "github.com/katbyte/pandorest/client"
 )
 
-// The episode endpoints have no book equivalent: a podcast is one item whose
-// episodes are nested inside it, addressed by their own ids.
+// The episode endpoints have no book equivalent: a podcast is one item whose episodes are nested inside it, addressed by their own ids.
 func TestEpisodeMethods(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := podcastLibrary(t)
@@ -52,8 +51,7 @@ func TestClearDownloadQueue(t *testing.T) {
 	}
 }
 
-// Deleting an episode is destructive, so it runs against a copy the test makes
-// and then restores by rescanning: the audio file is still on disk.
+// Deleting an episode is destructive, so it runs against a copy the test makes and then restores by rescanning: the audio file is still on disk.
 func TestDeleteEpisode(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := podcastLibrary(t)
@@ -73,8 +71,8 @@ func TestDeleteEpisode(t *testing.T) {
 	}
 }
 
-// rescan scans a library again and waits until the show holds every episode it did, as a scan answers before it runs and the tests after a
-// delete read the show whole.
+// rescan scans a library again and waits until the show holds every episode it did, as a scan answers before it runs and the tests after a delete
+// read the show whole.
 func rescan(t *testing.T, lib abs.LibraryID, show *abs.LibraryItemExpanded) {
 	t.Helper()
 	ctx := afterwards(t)

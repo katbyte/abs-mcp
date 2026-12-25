@@ -9,11 +9,9 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// A match with override_details is all or nothing: the server replaces every
-// field the provider has a value for, and a collector's series numbering goes
-// with the file-tag title it was meant to fix. keep names the fields to put
-// back afterwards, from the item as it was before the match, so an override
-// can be everything except what the collector has already curated.
+// A match with override_details is all or nothing: the server replaces every field the provider has a value for, and a collector's series numbering
+// goes with the file-tag title it was meant to fix. keep names the fields to put back afterwards, from the item as it was before the match, so an
+// override can be everything except what the collector has already curated.
 
 var keepFields = []string{"title", "subtitle", "authors", "narrators", "series", "genres", "tags", "publisher", "year", "language", "description"}
 
@@ -42,8 +40,7 @@ func parseKeep(keep []string) ([]string, error) {
 	return out, nil
 }
 
-// keptUpdate is the update that restores the named fields to what the item
-// held before the match. An empty field is restored as empty: keeping the
+// keptUpdate is the update that restores the named fields to what the item held before the match. An empty field is restored as empty: keeping the
 // series means the provider's does not arrive either.
 func keptUpdate(before *abs.LibraryItemExpanded, keep []string) abs.MediaUpdate {
 	m := before.Media.Metadata
@@ -102,10 +99,8 @@ func keptUpdate(before *abs.LibraryItemExpanded, keep []string) abs.MediaUpdate 
 	return upd
 }
 
-// tagsAfter is a book's tag list once a match, and the fields kept from it,
-// are written: the match's own, since it fills an empty list, unless the tags
-// were kept. The provider tag is added to this list, and one read from before
-// the match would wipe the tags the match had just filled.
+// tagsAfter is a book's tag list once a match, and the fields kept from it, are written: the match's own, since it fills an empty list, unless the
+// tags were kept. The provider tag is added to this list, and one read from before the match would wipe the tags the match had just filled.
 func tagsAfter(before *abs.LibraryItemExpanded, res *abs.LibraryItemMatchAnswer, keep []string) []string {
 	if slices.Contains(keep, "tags") {
 		return before.Media.Tags

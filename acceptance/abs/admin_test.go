@@ -10,8 +10,7 @@ import (
 	pclient "github.com/katbyte/pandorest/client"
 )
 
-// User administration: the whole account lifecycle against a real server,
-// which is the only way to see the permissions payload as it really arrives.
+// User administration: the whole account lifecycle against a real server, which is the only way to see the permissions payload as it really arrives.
 func TestUserAdmin(t *testing.T) {
 	ctx := skipUnlessLive(t)
 
@@ -42,8 +41,8 @@ func TestUserAdmin(t *testing.T) {
 	}
 }
 
-// Backups: create one, list it, delete it. Applying a backup is deliberately
-// not exercised, since it would replace the database the suite is running on.
+// Backups: create one, list it, delete it. Applying a backup is deliberately not exercised, since it would replace the database the suite is running
+// on.
 func TestBackupAdmin(t *testing.T) {
 	ctx := skipUnlessLive(t)
 
@@ -69,8 +68,7 @@ func TestBackupAdmin(t *testing.T) {
 	}
 }
 
-// Deleting a tag drops it entirely, which is what a placeholder value needs
-// rather than the merge a rename does.
+// Deleting a tag drops it entirely, which is what a placeholder value needs rather than the merge a rename does.
 func TestDeleteTagAndGenre(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)

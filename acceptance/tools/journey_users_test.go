@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// Journeys 3, 6 and 14: other accounts. A listener's playback has to reach
-// every tool that reports on listening, whichever account asks; an account
-// kept from some libraries or some books has to be kept from them by every
-// tool that reads a library on its behalf; and an account without the rights
+// Journeys 3, 6 and 14: other accounts. A listener's playback has to reach every tool that reports on listening, whichever account asks; an account
+// kept from some libraries or some books has to be kept from them by every tool that reads a library on its behalf; and an account without the rights
 // to change the library has to be refused by every tool that would.
 package tools_test
 
@@ -21,11 +19,9 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// A non-admin account plays a book the way an app does - open a session,
-// sync, close - and every tool that reports on listening agrees about it,
-// asked by the listener and asked by an admin naming them. The fixtures are
-// one second long, so the times are too; what is asserted is that every field
-// the tools promise is filled, and that the two views match.
+// A non-admin account plays a book the way an app does - open a session, sync, close - and every tool that reports on listening agrees about it,
+// asked by the listener and asked by an admin naming them. The fixtures are one second long, so the times are too; what is asserted is that every
+// field the tools promise is filled, and that the two views match.
 func TestJourneyPlaybackReachesEveryListeningTool(t *testing.T) {
 	requireProviders(t)
 
@@ -145,14 +141,12 @@ func TestJourneyPlaybackReachesEveryListeningTool(t *testing.T) {
 		if acctest.Num(t, year["sessions"], "sessions") != 1 || acctest.Num(t, year["books_listened"], "books_listened") != 1 {
 			t.Errorf("year in review = %v, want one session of one book", year)
 		}
-		// the server keeps a year in review only for the caller, so an admin
-		// asking for the listener's is told so rather than handed their own
+		// the server keeps a year in review only for the caller, so an admin asking for the listener's is told so rather than handed their own
 		if msg := suite.CallErr(t, "user_stats", map[string]any{"user": listener.Name, "year": 2026}); !strings.Contains(msg, "only available") {
 			t.Errorf("an admin asking for the listener's year in review: %q", msg)
 		}
 
-		// closing a session a second from the end of a one-second book marks
-		// it finished: off the shelf, and counted
+		// closing a session a second from the end of a one-second book marks it finished: off the shelf, and counted
 		if shelf := acctest.Rows(t, listener.call(t, "user_in_progress", nil)["items"], "items"); len(shelf) != 0 {
 			t.Errorf("a finished book is still on the shelf: %v", shelf)
 		}
@@ -177,9 +171,8 @@ func sameJSON(a, b any) bool {
 	return bytes.Equal(ja, jb)
 }
 
-// An account limited to one library, and an account limited to books
-// carrying one tag. user_get says so, and every tool that reads a library on
-// their behalf shows them only what they may see.
+// An account limited to one library, and an account limited to books carrying one tag. user_get says so, and every tool that reads a library on their
+// behalf shows them only what they may see.
 func TestJourneyRestrictedAccounts(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
@@ -264,8 +257,7 @@ func TestJourneyRestrictedAccounts(t *testing.T) {
 			t.Errorf("Fiction for the account = %v, want %v", titles, visible)
 		}
 
-		// the vocabulary the server caches per library names hidden books'
-		// authors and narrators; the tools do not pass it on
+		// the vocabulary the server caches per library names hidden books' authors and narrators; the tools do not pass it on
 		hidden := []string{"Isaac Asimov", "James S. A. Corey", "Scott Brick", "Jefferson Mays", "Foundation", "Leviathan Wakes", "Robert Evans", "Grover Gardner", "Warbreaker", "History"}
 		for _, tc := range []struct {
 			tool string
@@ -304,10 +296,8 @@ func TestJourneyRestrictedAccounts(t *testing.T) {
 	})
 }
 
-// writeCall is one write a journey makes as another account. refused, when
-// set, judges a reply that is not an error: the batch tools report a failed
-// row rather than failing the call. mayPass is a call that has nothing to
-// write with these fixtures, which the snapshot still has to agree with.
+// writeCall is one write a journey makes as another account. refused, when set, judges a reply that is not an error: the batch tools report a failed
+// row rather than failing the call. mayPass is a call that has nothing to write with these fixtures, which the snapshot still has to agree with.
 type writeCall struct {
 	tool    string
 	args    map[string]any
@@ -315,12 +305,9 @@ type writeCall struct {
 	mayPass bool
 }
 
-// An account with no update, delete, upload or admin rights, kept out of
-// Non-Fiction, calls every tool that changes the server with arguments that
-// would work for an admin. Each is refused, and the server read back
-// afterwards is as it was. Then its own listening and its own playlists,
-// which need no rights, work in the libraries it can open. A new write tool
-// fails the test until it is added to one list or the other.
+// An account with no update, delete, upload or admin rights, kept out of Non-Fiction, calls every tool that changes the server with arguments that
+// would work for an admin. Each is refused, and the server read back afterwards is as it was. Then its own listening and its own playlists, which
+// need no rights, work in the libraries it can open. A new write tool fails the test until it is added to one list or the other.
 func TestJourneyWritesAnAccountMayNotMake(t *testing.T) {
 	requireProviders(t)
 
@@ -455,10 +442,8 @@ func TestJourneyWritesAnAccountMayNotMake(t *testing.T) {
 	})
 }
 
-// An admin without the delete permission, which is what a new admin is: the
-// server refuses its deletes, so the tools say it may not delete, and
-// item_delete refuses before it touches the account's bookmarks on the book,
-// which a refused delete would otherwise have cost it.
+// An admin without the delete permission, which is what a new admin is: the server refuses its deletes, so the tools say it may not delete, and
+// item_delete refuses before it touches the account's bookmarks on the book, which a refused delete would otherwise have cost it.
 func TestJourneyAnAdminWithoutDelete(t *testing.T) {
 	const book = "Zzyzx Kept Author/Zzyzx Kept Book"
 

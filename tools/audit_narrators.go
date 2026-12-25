@@ -11,24 +11,19 @@ import (
 
 // audit_narrators is everything wrong with the narrator field, in two parts.
 //
-// Roles: a name that wrote some books in the library and read others. Authors
-// who narrate their own work are ordinary and are not reported; a name that
-// is the author of one volume of a series and the narrator of the rest is the
-// two fields swapped on import (four light novels arrived that way in one
-// batch), and a narrator listed as a co-author is the other common shape.
+// Roles: a name that wrote some books in the library and read others. Authors who narrate their own work are ordinary and are not reported; a name
+// that is the author of one volume of a series and the narrator of the rest is the two fields swapped on import (four light novels arrived that way
+// in one batch), and a narrator listed as a co-author is the other common shape.
 //
-// Names: the spelling detectors, run on narrators only. A list of four hundred
-// narrators held "Narrator..........Sean Barrett" beside "Sean Barrett", a
-// "Fajer Al" cut off from "Fajer Al-Kaisi", "Read by" on four names, two names
-// in one field and a stray "Ph.D.", and audit_spelling saw none of it.
+// Names: the spelling detectors, run on narrators only. A list of four hundred narrators held "Narrator..........Sean Barrett" beside "Sean Barrett",
+// a "Fajer Al" cut off from "Fajer Al-Kaisi", "Read by" on four names, two names in one field and a stray "Ph.D.", and audit_spelling saw none of it.
 
 type roleItem struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
 }
 
-// roleCounts gathers, per normalized name, which items list it as an author
-// and which as a narrator.
+// roleCounts gathers, per normalized name, which items list it as an author and which as a narrator.
 type roleCounts struct {
 	display  map[string]string
 	author   map[string]map[string]roleItem
@@ -73,8 +68,7 @@ type roleFinding struct {
 	Read     []roleItem `json:"read"            jsonschema:"the read-only items, up to 10. The same series on both lists means author and narrator are swapped: fix with item_edit"`
 }
 
-// findings is every name in both roles with at least one book it only read,
-// the fewest written first: one book written and several read is the swap.
+// findings is every name in both roles with at least one book it only read, the fewest written first: one book written and several read is the swap.
 func (c *roleCounts) findings() []roleFinding {
 	var out []roleFinding
 	for k, wrote := range c.author {

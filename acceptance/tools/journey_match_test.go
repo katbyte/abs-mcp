@@ -1,9 +1,8 @@
 //go:build acceptance
 
-// Journeys through matching: a book matched the way a collector decides one,
-// field by field, and an asin that lands on the wrong book and is taken off
-// again. What the match tools report is what they asked the server for, so
-// every step reads the book back and holds it against the provider's record.
+// Journeys through matching: a book matched the way a collector decides one, field by field, and an asin that lands on the wrong book and is taken
+// off again. What the match tools report is what they asked the server for, so every step reads the book back and holds it against the provider's
+// record.
 package tools_test
 
 import (
@@ -16,15 +15,13 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// foundationASIN is the asin the Messy Foundation carries: the recording
-// Audible's own search returns for it, so its record is on a cassette.
+// foundationASIN is the asin the Messy Foundation carries: the recording Audible's own search returns for it, so its record is on a cassette.
 const foundationASIN = "B003D8W5VS"
 
 // storeTag is the provider tag a match from the US store records.
 const storeTag = "zz-provider:audible"
 
-// matchFields are the item_get fields a match can write, compared to tell
-// what a match changed and to check that a put back left nothing behind.
+// matchFields are the item_get fields a match can write, compared to tell what a match changed and to check that a put back left nothing behind.
 var matchFields = []string{"title", "subtitle", "author", "narrator", "series", "year", "publisher", "genres", "tags", "language", "asin", "isbn", "description", "abridged", "explicit", "no_cover"}
 
 // bookNow reads the fields a match can write, and the author records.
@@ -39,8 +36,7 @@ func bookNow(t *testing.T, id string) map[string]any {
 	return out
 }
 
-// bookChanges lists the fields two readings of a book disagree on, all of
-// matchFields unless some are named.
+// bookChanges lists the fields two readings of a book disagree on, all of matchFields unless some are named.
 func bookChanges(before, after map[string]any, fields ...string) []string {
 	if len(fields) == 0 {
 		fields = matchFields
@@ -64,11 +60,9 @@ func listOrNone(t *testing.T, v any, field string) []string {
 	return acctest.Strs(t, v, field)
 }
 
-// putBackBook writes a book back to a reading taken before a journey matched
-// over it: every field a match can write, the empty ones cleared, the cover
-// taken off when it had none. A match fills what was empty and leaves a
-// series, tags and an asin behind, and any of those left over changes what
-// every later test sees, so the book is read again and must equal the reading.
+// putBackBook writes a book back to a reading taken before a journey matched over it: every field a match can write, the empty ones cleared, the
+// cover taken off when it had none. A match fills what was empty and leaves a series, tags and an asin behind, and any of those left over changes
+// what every later test sees, so the book is read again and must equal the reading.
 func putBackBook(t *testing.T, id string, before map[string]any) {
 	t.Helper()
 
@@ -122,8 +116,7 @@ func decisionsByField(t *testing.T, v any) map[string]map[string]any {
 	return out
 }
 
-// decidedValue is a field of a reading as a smart decision spells it: lists
-// joined with commas, the people fields by their display names.
+// decidedValue is a field of a reading as a smart decision spells it: lists joined with commas, the people fields by their display names.
 func decidedValue(t *testing.T, book map[string]any, field string) string {
 	t.Helper()
 
@@ -138,18 +131,13 @@ func decidedValue(t *testing.T, book map[string]any, field string) string {
 	return acctest.Str(book[field])
 }
 
-// A book matched the way a collector matches one: scored against the store
-// first, the smart match previewed to see each field's fate, applied, read
-// back field by field against the store's record, applied again to see that
-// nothing moves the second time, matched once more over file-tag junk so the
-// rules that write have something to write, then overridden with the curated
-// fields kept (two of them, then every one), re-tagged with the store, and
-// finally matched to an asin no store has. It catches a smart rule that
-// writes what it said it would keep or keeps what it said it would write, a
-// kept field that does not survive an override, a provider tag written over
-// the tags a match had just filled, beside another store's, or moved about in
-// a list that already had it, a second match that reports a change it did
-// not make, and a match that found nothing leaving a tag behind as if it had.
+// A book matched the way a collector matches one: scored against the store first, the smart match previewed to see each field's fate, applied, read
+// back field by field against the store's record, applied again to see that nothing moves the second time, matched once more over file-tag junk so
+// the rules that write have something to write, then overridden with the curated fields kept (two of them, then every one), re-tagged with the store,
+// and finally matched to an asin no store has. It catches a smart rule that writes what it said it would keep or keeps what it said it would write, a
+// kept field that does not survive an override, a provider tag written over the tags a match had just filled, beside another store's, or moved about
+// in a list that already had it, a second match that reports a change it did not make, and a match that found nothing leaving a tag behind as if it
+// had.
 func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 	requireProviders(t)
 
@@ -160,8 +148,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 	}
 	t.Cleanup(func() {
 		putBackBook(t, id, before)
-		// the series the match filled, and the one kept over it, go with their
-		// last book, so the next test finds neither in Messy to trip over
+		// the series the match filled, and the one kept over it, go with their last book, so the next test finds neither in Messy to trip over
 		for _, name := range []string{"Foundation", "Zzyzx Kept Saga"} {
 			if msg := suite.CallErr(t, "series_get", map[string]any{"library": "Messy", "series": name}); !strings.Contains(msg, "no series named") {
 				t.Errorf("%s outlived the put back: %s", name, msg)
@@ -169,9 +156,8 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		}
 	})
 
-	// the batch scores the book against the store: its own recording is
-	// among the candidates, the same book read by the same reader, and only
-	// the length of a one-second file says it is another recording
+	// the batch scores the book against the store: its own recording is among the candidates, the same book read by the same reader, and only the
+	// length of a one-second file says it is another recording
 	batch := suite.Call(t, "item_match_batch", map[string]any{
 		"library": "Messy", "filter": "authors:Isaac Asimov", "providers": []any{"audible"},
 		"candidates": 10, "tolerance": 0.05, "limit": 5,
@@ -201,8 +187,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		t.Errorf("the book's own recording scored %v (%v), want an edition: the title and reader agree, the length does not", c["confidence"], c["reason"])
 	}
 
-	// a misspelt store and a tolerance that makes every edition exact are
-	// refused by name, before anything is asked of a provider
+	// a misspelt store and a tolerance that makes every edition exact are refused by name, before anything is asked of a provider
 	if msg := suite.CallErr(t, "item_match_batch", withMessy(map[string]any{"filter": "authors:Isaac Asimov", "providers": []any{"audible.cq"}})); !strings.Contains(msg, `no provider "audible.cq"`) {
 		t.Errorf("a misspelt store: %s", msg)
 	}
@@ -213,8 +198,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		t.Errorf("a misspelt store on the apply: %s", msg)
 	}
 
-	// a lookup takes part of a title; a write needs the whole of it, and
-	// says which book the part was nearest
+	// a lookup takes part of a title; a write needs the whole of it, and says which book the part was nearest
 	look := suite.Call(t, "item_match", map[string]any{"library": "Messy", "item": "Foundation", "providers": []any{"audible"}, "title": "Foundation", "author": "Isaac Asimov", "limit": 3})
 	if look["item"] != "Foundation (Unabridged)" || len(acctest.Rows(t, look["candidates"], "candidates")) != 3 {
 		t.Errorf("item_match by part of the title, limit 3: item %v, %d candidates", look["item"], len(acctest.Rows(t, look["candidates"], "candidates")))
@@ -223,8 +207,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		t.Errorf("a write by part of a title: %s", msg)
 	}
 
-	// without confirm: every field the store would write differently, and
-	// what the rules do about it, with nothing changed
+	// without confirm: every field the store would write differently, and what the rules do about it, with nothing changed
 	smart := map[string]any{"library": "Messy", "item": "Foundation (Unabridged)", "providers": []any{"audible"}, "asin": foundationASIN, "smart": true}
 	preview := suite.Call(t, "item_match_apply", smart)
 	if would := object(preview["would_apply"]); would["asin"] != foundationASIN || would["provider"] != "audible" || preview["applied"] != nil {
@@ -252,8 +235,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		t.Errorf("the preview changed the book: %v", changed)
 	}
 
-	// applied for real: the decisions are the preview's, and the book holds
-	// what each one said
+	// applied for real: the decisions are the preview's, and the book holds what each one said
 	applied := suite.Call(t, "item_match_apply", withArgs(smart, map[string]any{"confirm": true}))
 	if updated := acctest.BoolOf(applied["updated"]); !updated {
 		t.Errorf("updated = %v, want the match to have changed the book: %v", applied["updated"], applied)
@@ -277,8 +259,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 	if changed := bookChanges(before, after, "author", "narrator", "language", "description", "asin"); len(changed) > 0 {
 		t.Errorf("fields no rule touched changed: %v", changed)
 	}
-	// the match filled the empty tag list from the store, and the provider
-	// tag went onto that list rather than onto the empty one from before
+	// the match filled the empty tag list from the store, and the provider tag went onto that list rather than onto the empty one from before
 	tags := listOrNone(t, after["tags"], "tags")
 	if countOf(tags, storeTag) != 1 || len(tags) < 2 {
 		t.Errorf("tags = %v, want the store's tags with %s once beside them", tags, storeTag)
@@ -287,8 +268,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		t.Error("the match fetched no cover for a book that had none")
 	}
 
-	// the same match again changes nothing and says so; the preview and a
-	// batch with rows that cannot be matched are counted by what happened
+	// the same match again changes nothing and says so; the preview and a batch with rows that cannot be matched are counted by what happened
 	again := suite.Call(t, "item_match_apply_batch", map[string]any{"confirm": true, "matches": []any{map[string]any{"item": id, "asin": foundationASIN}}, "providers": []any{"audible"}, "smart": true})
 	if a, u, f := acctest.Num(t, again["applied"], "applied"), acctest.Num(t, again["unchanged"], "unchanged"), acctest.Num(t, again["failed"], "failed"); a != 0 || u != 1 || f != 0 {
 		t.Errorf("a second smart match: applied %d, unchanged %d, failed %d, want 0, 1, 0: %v", a, u, f, again)
@@ -322,10 +302,8 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		}
 	}
 
-	// the book as file tags leave one: a track number on the title, a company
-	// for the reader, a placeholder genre, a timestamp for the year, a credit
-	// line for a description, a clipped language, and a series number that
-	// disagrees with the store's. Each rule writes, or holds for review
+	// the book as file tags leave one: a track number on the title, a company for the reader, a placeholder genre, a timestamp for the year, a credit
+	// line for a description, a clipped language, and a series number that disagrees with the store's. Each rule writes, or holds for review
 	smart = map[string]any{"item": id, "providers": []any{"audible"}, "asin": foundationASIN, "smart": true}
 	suite.Call(t, "item_edit", map[string]any{
 		"item": id, "title": "01 Foundation", "narrators": []any{"Random House Audio"}, "genres": []any{"Audiobook"},
@@ -360,8 +338,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		t.Errorf("updated = %v after writing seven fields", overTags["updated"])
 	}
 
-	// the collector's own reader, genre and description, then an override
-	// that keeps the first two and takes the store's description
+	// the collector's own reader, genre and description, then an override that keeps the first two and takes the store's description
 	suite.Call(t, "item_edit", map[string]any{
 		"item": id, "narrators": []any{"Zzyzx Reader"}, "genres": []any{"Zzyzx Genre"},
 		"description": "Zzyzx: the collector's own description of the book, long enough to be one rather than a stub, for the override to replace.",
@@ -391,8 +368,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 	if kept := listOrNone(t, overridden["tags"], "tags"); countOf(kept, storeTag) != 1 {
 		t.Errorf("tags after the override = %v, want %s once", kept, storeTag)
 	}
-	// everything curated and everything kept: the override then changes none
-	// of it, the empty subtitle included
+	// everything curated and everything kept: the override then changes none of it, the empty subtitle included
 	suite.Call(t, "item_edit", map[string]any{
 		"item": id, "title": "Zzyzx Kept Title", "series": []any{"Zzyzx Kept Saga #7"}, "publisher": "Zzyzx Press",
 		"year": "1999", "language": "Zzyzx", "add_tags": []any{"zzyzx-kept"},
@@ -408,8 +384,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		t.Errorf("an override keeping every field changed:\n  %s", strings.Join(changed, "\n  "))
 	}
 
-	// the store recorded on a book matched before the tag existed, once, and
-	// in place of another store's
+	// the store recorded on a book matched before the tag existed, once, and in place of another store's
 	suite.Call(t, "item_edit", map[string]any{"item": id, "remove_tags": []any{storeTag}})
 	untagged := listOrNone(t, bookNow(t, id)["tags"], "tags")
 	tagged := suite.Call(t, "item_match_tag", map[string]any{"library": "Messy", "providers": []any{"audible"}})
@@ -441,8 +416,7 @@ func TestJourneyMatchDecidedFieldByField(t *testing.T) {
 		t.Errorf("a store that cannot look an asin up: %s", msg)
 	}
 
-	// an asin no store has, on a book no store has either: the server finds
-	// nothing, and nothing is written, not even the store. A Discworld book
+	// an asin no store has, on a book no store has either: the server finds nothing, and nothing is written, not even the store. A Discworld book
 	// carries the made-up title, so no author is left without a book on the way
 	nowhere := messyID(t, "Terry Pratchett/Discworld - 02 - The Light Fantastic")
 	nowhereBefore := bookNow(t, nowhere)
@@ -478,12 +452,9 @@ func withArgs(base, extra map[string]any) map[string]any {
 	return out
 }
 
-// The unmatched books worked through a window at a time, the way a session
-// does it: score a window, apply the row that is right, and ask for the
-// next. Under a missing: filter the applied book leaves the listing and the
-// rest move up, so asking for next_offset would skip the book that moved
-// into this window; item_match_batch says to ask for the same offset again,
-// and this checks that doing so reaches every book, the one next_offset
+// The unmatched books worked through a window at a time, the way a session does it: score a window, apply the row that is right, and ask for the
+// next. Under a missing: filter the applied book leaves the listing and the rest move up, so asking for next_offset would skip the book that moved
+// into this window; item_match_batch says to ask for the same offset again, and this checks that doing so reaches every book, the one next_offset
 // would have missed included.
 func TestJourneyMatchBatchAskAgainAfterApplying(t *testing.T) {
 	requireProviders(t)
@@ -535,8 +506,7 @@ func TestJourneyMatchBatchAskAgainAfterApplying(t *testing.T) {
 		t.Errorf("tags = %v, want %v then %s", tags, own, storeTag)
 	}
 
-	// the same offset again holds the book that moved up into the window;
-	// next_offset from before now starts past the end, and holds nothing
+	// the same offset again holds the book that moved up into the window; next_offset from before now starts past the end, and holds nothing
 	rest := slices.DeleteFunc(slices.Clone(order), func(s string) bool { return s == "A Brief History of Vice" })
 	again := suite.Call(t, "item_match_batch", batchArgs)
 	if got := titlesIn(t, again["rows"], "rows"); acctest.Num(t, again["total"], "total") != 2 || !slices.Equal(got, rest) {
@@ -549,8 +519,7 @@ func TestJourneyMatchBatchAskAgainAfterApplying(t *testing.T) {
 	if got := acctest.Rows(t, skipped["rows"], "rows"); len(got) != 0 {
 		t.Errorf("offset 2 = %v, want nothing: the book it held has moved up", got)
 	}
-	// asking again at the same offset after applying reached every book:
-	// the two first seen and the one that moved up
+	// asking again at the same offset after applying reached every book: the two first seen and the one that moved up
 	seen := slices.Concat(titlesIn(t, first["rows"], "rows"), titlesIn(t, again["rows"], "rows"))
 	for _, title := range order {
 		if !slices.Contains(seen, title) {
@@ -559,12 +528,9 @@ func TestJourneyMatchBatchAskAgainAfterApplying(t *testing.T) {
 	}
 }
 
-// One asin on two books, the way a slip of the paste puts it there: the
-// audits that look a matched book up and the one that finds copies both say
-// so, and clearing it puts every answer back. It catches an audit that
-// compares only the length (every one-second fixture is off in length), and
-// a duplicate grouping that misses a pair sharing an asin under different
-// titles.
+// One asin on two books, the way a slip of the paste puts it there: the audits that look a matched book up and the one that finds copies both say so,
+// and clearing it puts every answer back. It catches an audit that compares only the length (every one-second fixture is off in length), and a
+// duplicate grouping that misses a pair sharing an asin under different titles.
 func TestJourneyOneASINOnTwoBooks(t *testing.T) {
 	requireProviders(t)
 
@@ -652,8 +618,7 @@ func TestJourneyOneASINOnTwoBooks(t *testing.T) {
 		}
 	}
 
-	// the two share an asin, so they are one work to the duplicates audit,
-	// in the library and across the server
+	// the two share an asin, so they are one work to the duplicates audit, in the library and across the server
 	want := []string{colour, foundation}
 	slices.Sort(want)
 	if got := asinGroup(t, "Messy"); !slices.Equal(got, want) {
@@ -680,13 +645,10 @@ func TestJourneyOneASINOnTwoBooks(t *testing.T) {
 	}
 }
 
-// Copies and editions: the duplicates audit joins a matched copy with the
-// unmatched copy beside it, joins two copies that share an isbn however it
-// is hyphenated, and never joins two books whose asins differ, since those
-// are two recordings of one work that a collector keeps on purpose, nor two
-// books a wrong match gave one isbn, which split shows. It catches a
-// grouping by a single key (the asin, else the title), which splits the copy
-// a scan brought in from the one already matched.
+// Copies and editions: the duplicates audit joins a matched copy with the unmatched copy beside it, joins two copies that share an isbn however it is
+// hyphenated, and never joins two books whose asins differ, since those are two recordings of one work that a collector keeps on purpose, nor two
+// books a wrong match gave one isbn, which split shows. It catches a grouping by a single key (the asin, else the title), which splits the copy a
+// scan brought in from the one already matched.
 func TestJourneyDuplicatesJoinCopiesNotEditions(t *testing.T) {
 	inSeries := messyID(t, "Terry Pratchett/Discworld - 04 - Mort")
 	loose := messyID(t, "Terry Pratchett/Mort")
@@ -742,8 +704,7 @@ func TestJourneyDuplicatesJoinCopiesNotEditions(t *testing.T) {
 		t.Errorf("one isbn on both, hyphenated on one: %q %v, want grouped by it", key, ids)
 	}
 
-	// an isbn two different books share, as a wrong match leaves it: the
-	// print edition's number joins no two books, and split shows them
+	// an isbn two different books share, as a wrong match leaves it: the print edition's number joins no two books, and split shows them
 	suite.Call(t, "item_edit", map[string]any{"item": red, "isbn": "978-0-553-56073-8"})
 	suite.Call(t, "item_edit", map[string]any{"item": blue, "isbn": "9780553560738"})
 	if key, ids := groupOf(t, red); ids != nil {

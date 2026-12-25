@@ -7,8 +7,7 @@ import (
 	"testing"
 )
 
-// Unsorted, the listing's order was the server's own, and a book fixed
-// between two calls moved into a window already read.
+// Unsorted, the listing's order was the server's own, and a book fixed between two calls moved into a window already read.
 func TestAuditMatchedPagesInAddedOrder(t *testing.T) {
 	t.Parallel()
 
@@ -30,8 +29,7 @@ func TestAuditMatchedPagesInAddedOrder(t *testing.T) {
 	}
 }
 
-// A tolerance wide enough calls every shorter edition the same recording, so
-// duration_off could never be reported.
+// A tolerance wide enough calls every shorter edition the same recording, so duration_off could never be reported.
 func TestAuditMatchedBoundsTolerance(t *testing.T) {
 	t.Parallel()
 
@@ -48,8 +46,7 @@ func TestAuditMatchedBoundsTolerance(t *testing.T) {
 	}
 }
 
-// audit_matched with no library runs its windows on through every book
-// library, as audit_all counts it, rather than refusing.
+// audit_matched with no library runs its windows on through every book library, as audit_all counts it, rather than refusing.
 func TestAuditMatchedPagesAcrossBookLibraries(t *testing.T) {
 	t.Parallel()
 
@@ -141,8 +138,7 @@ func TestAuditMatched(t *testing.T) {
 		t.Errorf("with a fallback region findings = %v, want only the Adams edition", out["findings"])
 	}
 
-	// a filter goes through the filtered listing and checks the matched
-	// books it selects
+	// a filter goes through the filtered listing and checks the matched books it selects
 	out, err = call("audit_matched", map[string]any{"filter": "genres:Fiction"})
 	if err != nil {
 		t.Fatal(err)
@@ -164,11 +160,9 @@ func TestAuditMatched(t *testing.T) {
 	}
 }
 
-// Under a filter, audit_matched, item_match_tag and the store side of
-// audit_covers paged the filtered listing, unmatched books and all, so a
-// window of two checked one book or none; offset counts matched books alone,
-// so every window is limit books to look up, and one that starts inside a
-// window is honoured.
+// Under a filter, audit_matched, item_match_tag and the store side of audit_covers paged the filtered listing, unmatched books and all, so a window
+// of two checked one book or none; offset counts matched books alone, so every window is limit books to look up, and one that starts inside a window
+// is honoured.
 func TestMatchedWindowsCountMatchedBooks(t *testing.T) {
 	t.Parallel()
 

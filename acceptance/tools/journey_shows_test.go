@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// Podcasts the suite serves itself, through the provider proxy, so it decides
-// what each feed holds, when each episode came out, and when its audio
-// arrives: the podcast audits given shows to find, an episode held twice, and
-// a download kept waiting while the queue is read.
+// Podcasts the suite serves itself, through the provider proxy, so it decides what each feed holds, when each episode came out, and when its audio
+// arrives: the podcast audits given shows to find, an episode held twice, and a download kept waiting while the queue is read.
 package tools_test
 
 import (
@@ -20,8 +18,7 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// showFeed is a testFeed whose audio can be held back, so a download stays
-// in the queue while a journey looks at it.
+// showFeed is a testFeed whose audio can be held back, so a download stays in the queue while a journey looks at it.
 type showFeed struct {
 	*testFeed
 
@@ -43,8 +40,7 @@ func (f *showFeed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.testFeed.ServeHTTP(w, r)
 }
 
-// hold keeps every episode's audio back until release is called, which the
-// end of the test does if the journey does not.
+// hold keeps every episode's audio back until release is called, which the end of the test does if the journey does not.
 func (f *showFeed) hold(t *testing.T) (release func()) {
 	t.Helper()
 
@@ -66,8 +62,7 @@ func (f *showFeed) hold(t *testing.T) (release func()) {
 	return release
 }
 
-// showServe serves a feed of these episodes, in this order, at host for the
-// rest of the test, with a seeded episode's second of audio behind each.
+// showServe serves a feed of these episodes, in this order, at host for the rest of the test, with a seeded episode's second of audio behind each.
 func showServe(t *testing.T, host, title string, items ...feedItem) *showFeed {
 	t.Helper()
 
@@ -86,8 +81,7 @@ func showServe(t *testing.T, host, title string, items ...feedItem) *showFeed {
 	return feed
 }
 
-// showSubscribe adds a served feed to Podcasts in a folder of its own, with
-// the newest latest episodes queued, and removes the show and its folder at
+// showSubscribe adds a served feed to Podcasts in a folder of its own, with the newest latest episodes queued, and removes the show and its folder at
 // the end of the test.
 func showSubscribe(t *testing.T, feed *showFeed, folder string, latest int) (id string, added map[string]any) {
 	t.Helper()
@@ -118,8 +112,7 @@ func showSubscribe(t *testing.T, feed *showFeed, folder string, latest int) (id 
 	return id, added
 }
 
-// showFindings is one problem of audit_podcasts over Podcasts, as title ->
-// detail, the audit's count checked against everything it lists.
+// showFindings is one problem of audit_podcasts over Podcasts, as title -> detail, the audit's count checked against everything it lists.
 func showFindings(t *testing.T, problem string) map[string]string {
 	t.Helper()
 
@@ -145,18 +138,12 @@ func showFindings(t *testing.T, problem string) map[string]string {
 // showDate is the date a tool gives for a moment.
 func showDate(when time.Time) string { return when.UTC().Format("2006-01-02") }
 
-// The podcast audits, each given a show to find and a show to leave alone.
-// A show subscribed with nothing downloaded is found by
-// audit_podcasts no_episodes until an episode arrives - and while its episodes
-// are held back in the download queue, podcast_downloads shows one
-// downloading and one waiting, and a second request for them is not queued
-// twice. A show whose newest episode came out 200 days ago is found by
-// audit_podcasts stale_feed although its feed was checked a moment earlier,
-// and one with yesterday's episode is not; the seeded shows, laid out on
-// disk, are found for having no feed. audit_all over the podcasts calls
-// every book audit not applicable, and says why. An audit that judged a show
-// by when its feed was last read, or a queue read that only ever saw it
-// empty, would pass on the seeded fixtures alone.
+// The podcast audits, each given a show to find and a show to leave alone. A show subscribed with nothing downloaded is found by audit_podcasts
+// no_episodes until an episode arrives - and while its episodes are held back in the download queue, podcast_downloads shows one downloading and one
+// waiting, and a second request for them is not queued twice. A show whose newest episode came out 200 days ago is found by audit_podcasts stale_feed
+// although its feed was checked a moment earlier, and one with yesterday's episode is not; the seeded shows, laid out on disk, are found for having
+// no feed. audit_all over the podcasts calls every book audit not applicable, and says why. An audit that judged a show by when its feed was last
+// read, or a queue read that only ever saw it empty, would pass on the seeded fixtures alone.
 func TestJourneyPodcastAuditsGivenSomethingToFind(t *testing.T) {
 	now := time.Now()
 	fresh := showServe(t, "zzyzx-fresh.test", "Zzyzx Fresh Show",
@@ -320,8 +307,7 @@ func TestJourneyPodcastAuditsGivenSomethingToFind(t *testing.T) {
 		for _, r := range acctest.Rows(t, all["audits"], "audits") {
 			counts[acctest.Str(r["audit"])] = acctest.Num(t, r["found"], "found")
 		}
-		// the stale feeds, and no show without episodes: audit_all's count is
-		// audit_podcasts' own
+		// the stale feeds, and no show without episodes: audit_all's count is audit_podcasts' own
 		if counts["audit_podcasts"] != 1+len(podcasts) || slices.Contains(acctest.Strs(t, all["clean"], "clean"), "audit_podcasts") {
 			t.Errorf("audit_all's audit_podcasts = %d, want %d", counts["audit_podcasts"], 1+len(podcasts))
 		}
@@ -348,8 +334,7 @@ func TestJourneyPodcastAuditsGivenSomethingToFind(t *testing.T) {
 	})
 }
 
-// showEpisode is one of a podcast's downloaded episodes by id: its title,
-// publish date and file.
+// showEpisode is one of a podcast's downloaded episodes by id: its title, publish date and file.
 type showEpisode struct{ id, title, published, file string }
 
 // showEpisodes lists a podcast's episodes, newest first, with their files.
@@ -366,16 +351,11 @@ func showEpisodes(t *testing.T, podcast string) []showEpisode {
 	return out
 }
 
-// A show whose feed carries one episode twice under one title - a re-upload
-// under a new guid, which is also what the server's own second download of
-// an episode leaves - and publishes its entries out of date order. The feed
-// is listed newest first and its indexes fetch what they list; with both
-// copies held, the title is refused by every tool that takes one, naming
-// both ids, and nothing is changed; the older copy, deleted by id, is
-// previewed and then removed with its file, and the other stays, file and
-// all. Its twin then edited, subtitle, description and publish date, reads
-// back as edited and moves in the order. A tool that took the first episode
-// of a shared title would edit or erase whichever the server listed first.
+// A show whose feed carries one episode twice under one title - a re-upload under a new guid, which is also what the server's own second download of
+// an episode leaves - and publishes its entries out of date order. The feed is listed newest first and its indexes fetch what they list; with both
+// copies held, the title is refused by every tool that takes one, naming both ids, and nothing is changed; the older copy, deleted by id, is
+// previewed and then removed with its file, and the other stays, file and all. Its twin then edited, subtitle, description and publish date, reads
+// back as edited and moves in the order. A tool that took the first episode of a shared title would edit or erase whichever the server listed first.
 func TestJourneyAnEpisodeHeldTwice(t *testing.T) {
 	now := time.Now()
 	const twin = "Zzyzx Twin Episode"

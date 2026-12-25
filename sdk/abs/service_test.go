@@ -11,8 +11,8 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// What Audiobookshelf says went wrong is read out of its plain-text refusals and its few JSON ones, and anything else is left for the client to
-// show the start of.
+// What Audiobookshelf says went wrong is read out of its plain-text refusals and its few JSON ones, and anything else is left for the client to show
+// the start of.
 func TestErrorMessages(t *testing.T) {
 	t.Parallel()
 

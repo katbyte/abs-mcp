@@ -29,8 +29,7 @@ var services = []config.Service{{
 	// the ids that travel between calls are told apart by the compiler
 	IDs:   absIDs,
 	Plain: absPlainIDs,
-	// lists take a page, counted from 0, and a limit, and answer results and total; lists of listening sessions take itemsPerPage and
-	// answer sessions
+	// lists take a page, counted from 0, and a limit, and answer results and total; lists of listening sessions take itemsPerPage and answer sessions
 	Paging:  &config.Paging{Start: "page", Limit: "limit", Items: "results", Total: "total", ByPage: true, FirstPage: new(0)},
 	Pagings: []config.Paging{{Start: "page", Limit: "itemsPerPage", Items: "sessions", Total: "total", ByPage: true, FirstPage: new(0)}},
 	// a value of several kinds, such as a library's shelves, is a type that hands over the kind asked for, checked against the field that names it
@@ -46,9 +45,9 @@ var services = []config.Service{{
 	CopiesTo: map[string]string{"LibraryItemExpanded": "LibraryItemMinified", "PlaybackSessionForClient": "PlaybackSession"},
 }}
 
-// keepNull are the fields of the edits the tools make where empty or zero is a value rather than no change: an author's description and asin,
-// and every text field of an item's metadata, cleared when sent empty; a progress's position, cleared by 0; and a podcast's episodes to keep
-// and to fetch a check, all of them at 0.
+// keepNull are the fields of the edits the tools make where empty or zero is a value rather than no change: an author's description and asin, and
+// every text field of an item's metadata, cleared when sent empty; a progress's position, cleared by 0; and a podcast's episodes to keep and to fetch
+// a check, all of them at 0.
 var keepNull = []string{
 	"AuthorUpdateRequest.asin", "AuthorUpdateRequest.description",
 	"ProgressUpdatePayload.currentTime", "ProgressUpdatePayload.duration", "ProgressUpdatePayload.ebookLocation", "ProgressUpdatePayload.ebookProgress", "ProgressUpdatePayload.progress",
@@ -85,8 +84,8 @@ var absIDs = []config.ID{
 	{Name: "EpisodeID", Of: []string{"PodcastEpisode"}, Names: []string{"episodeId"}, Except: append([]string{"DELETE /api/podcasts/{id}/episode/{episodeId} id", "GET /api/podcasts/{id}/episode/{episodeId} id", "PATCH /api/podcasts/{id}/episode/{episodeId} id"}, untypedIDs("episodeId")...)},
 	{Name: "FeedID", Of: []string{"Feed", "FeedMinified"}, Names: []string{"feedId"}},
 	{Name: "FolderID", Of: []string{"LibraryFolder"}, Names: []string{"folderId"}},
-	// the account's own routes are under /api/me, which answers the user, but their {id} is something of the user's: a book, a series, a
-	// progress record or a session
+	// the account's own routes are under /api/me, which answers the user, but their {id} is something of the user's: a book, a series, a progress
+	// record or a session
 	{Name: "UserID", Of: []string{"UserForBrowser", "PlaybackSessionUser"}, Names: []string{"userId", "createdByUserId"}, Except: slices.Concat(untypedIDs("userId"), pathIDs(meItemRoutes...), pathIDs(meSeriesRoutes...), pathIDs(meOwnRoutes...))},
 	{Name: "APIKeyID", Of: []string{"ApiKeyRecord"}},
 	{Name: "ProviderID", Of: []string{"CustomMetadataProviderRecord"}},
@@ -99,8 +98,8 @@ var itemRoutes = []string{
 	"POST /api/tools/item/{id}/encode-m4b",
 }
 
-// meItemRoutes take a book by its library item id as {id}, meSeriesRoutes a series by its id, and meOwnRoutes a progress record or a
-// session of the account's own by its id, which no kind claims.
+// meItemRoutes take a book by its library item id as {id}, meSeriesRoutes a series by its id, and meOwnRoutes a progress record or a session of the
+// account's own by its id, which no kind claims.
 var (
 	meItemRoutes = []string{
 		"POST /api/me/item/{id}/bookmark",
@@ -130,10 +129,9 @@ func pathIDs(routes ...string) []string {
 	return out
 }
 
-// untypedByScan are the places an id is read or written that neither the source nor the answers the live suites saved can type, as the suites
-// never do what fills them: move a key to another user, collapse series, play a podcast episode, or sync a session played offline; and a
-// playlist's library and owner, which its update reads only to refuse. pandorest types no id that has no type, so each is left out of its kind
-// until it has one.
+// untypedByScan are the places an id is read or written that neither the source nor the answers the live suites saved can type, as the suites never
+// do what fills them: move a key to another user, collapse series, play a podcast episode, or sync a session played offline; and a playlist's library
+// and owner, which its update reads only to refuse. pandorest types no id that has no type, so each is left out of its kind until it has one.
 var untypedByScan = []string{
 	"ApiKeyUpdateRequest .userId",
 	"LibraryItemMinifiedCollapsedSeries .libraryItemIds",
@@ -158,6 +156,6 @@ func untypedIDs(names ...string) []string {
 	return out
 }
 
-// absPlainIDs are the names that look like ids and are left as plain text on purpose: a record's own id where no kind claims it, such as a
-// book's or a device's, a file's inode, another service's ids, such as a podcast feed's guid, and ids that name one of several kinds of record.
+// absPlainIDs are the names that look like ids and are left as plain text on purpose: a record's own id where no kind claims it, such as a book's or
+// a device's, a file's inode, another service's ids, such as a podcast feed's guid, and ids that name one of several kinds of record.
 var absPlainIDs = []string{"id", "ids", "fileid", "itunesArtistId", "itunesId", "guid", "deviceId", "entityId", "mediaItemId", "bookId", "narratorId", "podcastId"}

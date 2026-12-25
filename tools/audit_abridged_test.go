@@ -14,8 +14,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// readingOf is a book fetched whole, its chapters laid end to end from the
-// titles and lengths given; the listing's copy carries only the count.
+// readingOf is a book fetched whole, its chapters laid end to end from the titles and lengths given; the listing's copy carries only the count.
 func readingOf(id, path, title, author string, titles []string, lengths []float64, meta string) (listed, whole string) {
 	chapters := make([]string, 0, len(lengths))
 	start := 0.0
@@ -27,8 +26,7 @@ func readingOf(id, path, title, author string, titles []string, lengths []float6
 		shelved(id, path, title, author, start, meta, `"chapters":[`+strings.Join(chapters, ",")+`]`)
 }
 
-// searched is the titles a store was searched for, each with the store, in
-// the order asked.
+// searched is the titles a store was searched for, each with the store, in the order asked.
 func searched(f *fakeABS) []string {
 	reqs := f.requests("/api/search/books")
 	out := make([]string, 0, len(reqs))
@@ -39,12 +37,9 @@ func searched(f *fakeABS) []string {
 	return out
 }
 
-// The cases from the zbooks sorting session against a store that answers
-// them: Heartfire read by Nana Visitor is Audible's abridged edition to the
-// minute and Enchantment 3% off its; The Shock Doctrine is 41% of the
-// unabridged. A fast reader at 77%, a book the length of the unabridged, and
-// the books already marked, stubs and ones tagged as having nothing to match
-// are left alone, and the last four are not searched at all. A book's own
+// The cases from the zbooks sorting session against a store that answers them: Heartfire read by Nana Visitor is Audible's abridged edition to the
+// minute and Enchantment 3% off its; The Shock Doctrine is 41% of the unabridged. A fast reader at 77%, a book the length of the unabridged, and the
+// books already marked, stubs and ones tagged as having nothing to match are left alone, and the last four are not searched at all. A book's own
 // store is asked first and the next only when it has no edition.
 func TestAuditAbridgedAgainstTheStore(t *testing.T) {
 	t.Parallel()
@@ -125,8 +120,7 @@ func TestAuditAbridgedAgainstTheStore(t *testing.T) {
 	if d := str(t, findings[2]["detail"]); !strings.Contains(d, "40.5% of the shortest unabridged edition") {
 		t.Errorf("The Shock Doctrine detail = %q, want the share it is of the unabridged", d)
 	}
-	// one 28-minute story, 15% of the collection named after it: another
-	// work, not a cut
+	// one 28-minute story, 15% of the collection named after it: another work, not a cut
 	if row := findings[3]; row["problem"] != "shorter_work" || !strings.Contains(str(t, row["detail"]), "14.6% of the shortest unabridged edition") || strings.HasPrefix(str(t, row["fix"]), "item_edit abridged=true") {
 		t.Errorf("the story = %v, want shorter_work at 14.6%% and no abridged fix", row)
 	}
@@ -146,9 +140,8 @@ func TestAuditAbridgedAgainstTheStore(t *testing.T) {
 		}
 		return out
 	}
-	// Heartfire's tag names the Canadian store, which has it, and it is
-	// searched without the reader its folder adds; Seventh Son is not there,
-	// so the US store is asked next
+	// Heartfire's tag names the Canadian store, which has it, and it is searched without the reader its folder adds; Seventh Son is not there, so the
+	// US store is asked next
 	if got := count("Heartfire"); !slices.Equal(got, []string{"audible.ca Heartfire"}) {
 		t.Errorf("Heartfire searched %v, want once at audible.ca, as Heartfire", got)
 	}
@@ -186,8 +179,7 @@ func TestAuditAbridgedAgainstTheStore(t *testing.T) {
 		t.Errorf("the windows found %v, want the four", paged)
 	}
 
-	// audit_all deep counts what the audit reports, asking the library's own
-	// store and each book's tagged one
+	// audit_all deep counts what the audit reports, asking the library's own store and each book's tagged one
 	all, err := call("audit_all", map[string]any{"deep": true})
 	if err != nil {
 		t.Fatal(err)
@@ -203,12 +195,9 @@ func TestAuditAbridgedAgainstTheStore(t *testing.T) {
 	}
 }
 
-// Two readings of one book compared chapter by chapter, with the cases'
-// shapes: The Gods Themselves read abridged by Morgan against Brick and
-// Leclercq, cut far more in some chapters than others; Destroyer of Worlds
-// read fast by Weiner against James, 77% of the length at a steady pace. A
-// book whose shorter reading is already marked is compared and not reported,
-// two copies of one length are one recording chaptered two ways, and
+// Two readings of one book compared chapter by chapter, with the cases' shapes: The Gods Themselves read abridged by Morgan against Brick and
+// Leclercq, cut far more in some chapters than others; Destroyer of Worlds read fast by Weiner against James, 77% of the length at a steady pace. A
+// book whose shorter reading is already marked is compared and not reported, two copies of one length are one recording chaptered two ways, and
 // chapters named only by the book and a number say nothing of the text.
 func TestAuditAbridgedReadings(t *testing.T) {
 	t.Parallel()
@@ -312,8 +301,7 @@ func TestAuditAbridgedReadings(t *testing.T) {
 	}
 }
 
-// The spread is section_ratio.py's: Python's default deciles, the 90th over
-// the 10th, on chapters matched by title with a leading number stripped.
+// The spread is section_ratio.py's: Python's default deciles, the 90th over the 10th, on chapters matched by title with a leading number stripped.
 func TestChapterSpreadIsSectionRatios(t *testing.T) {
 	t.Parallel()
 
@@ -341,8 +329,7 @@ func TestChapterSpreadIsSectionRatios(t *testing.T) {
 	if sp, _, _, _, ok := chapterSpread(brick, book(titles, []float64{255, 204, 306, 238, 272, 255})); !ok || math.Abs(sp-1) > 0.01 {
 		t.Errorf("a steady reader's spread = %v (%v), want 1", sp, ok)
 	}
-	// a chapter under a minute on either side is not compared, and four are
-	// too few
+	// a chapter under a minute on either side is not compared, and four are too few
 	if _, _, _, n, ok := chapterSpread(brick, book(titles, []float64{300, 240, 360, 280, 50, 50})); ok || n != 4 {
 		t.Errorf("four chapters over a minute compared %d (%v), want not enough", n, ok)
 	}
@@ -365,8 +352,7 @@ func TestChapterSpreadIsSectionRatios(t *testing.T) {
 	}
 }
 
-// A book that already says so is not the audit's to report: the flag, or
-// abridged in the title, subtitle or folder, and not unabridged. A
+// A book that already says so is not the audit's to report: the flag, or abridged in the title, subtitle or folder, and not unabridged. A
 // dramatisation is shorter by design.
 func TestSaysAbridged(t *testing.T) {
 	t.Parallel()
@@ -401,8 +387,7 @@ func TestSaysAbridged(t *testing.T) {
 		{"Castaway", "", "Unknown/Castaway", false, false},
 		{"Full Castle", "", "Unknown/Full Castle", false, false},
 		{"Fullcasting", "", "Unknown/Fullcasting", false, false},
-		// the BBC alone is not a production: a Book at Bedtime is one
-		// reader's cut, which the audit is for
+		// the BBC alone is not a production: a Book at Bedtime is one reader's cut, which the audit is for
 		{"Wolf Hall", "", "Hilary Mantel/Wolf Hall (BBC Radio 4 Book at Bedtime)", false, false},
 		{"Inside the BBC", "", "history/Inside the BBC", false, false},
 	} {
@@ -414,10 +399,8 @@ func TestSaysAbridged(t *testing.T) {
 	}
 }
 
-// A library whose store gives no lengths - google, where a new library is -
-// is refused before anything is read or asked, naming the library and the
-// fix, and so is a provider named that is not an Audible store; audit_all
-// deep leaves audit_abridged out saying why.
+// A library whose store gives no lengths - google, where a new library is - is refused before anything is read or asked, naming the library and the
+// fix, and so is a provider named that is not an Audible store; audit_all deep leaves audit_abridged out saying why.
 func TestAuditAbridgedRefusesAStoreWithNoLengths(t *testing.T) {
 	t.Parallel()
 
@@ -460,8 +443,7 @@ func TestAuditAbridgedRefusesAStoreWithNoLengths(t *testing.T) {
 	}
 }
 
-// Only the book's own name says it is abridged: a shelf folder called
-// "Abridged" above it says nothing about a book filed there by mistake.
+// Only the book's own name says it is abridged: a shelf folder called "Abridged" above it says nothing about a book filed there by mistake.
 func TestSaysAbridgedReadsTheBooksOwnName(t *testing.T) {
 	t.Parallel()
 
@@ -477,12 +459,9 @@ func TestSaysAbridgedReadsTheBooksOwnName(t *testing.T) {
 	}
 }
 
-// Two releases of one book, neither cut, that the zbooks sort scored uneven:
-// Protector read by Sherman and by Weiner, 7.07h and 7.10h, and World of
-// Ptavvs plain and read by Hastings, 6.83h and 5.92h, whose sections share
-// names but split the book at different points (a middle ratio of 2.60
-// against 1.15 for the whole). Neither is reported; the real cut beside
-// them, 32% shorter and cut unevenly along its chapters, still is.
+// Two releases of one book, neither cut, that the zbooks sort scored uneven: Protector read by Sherman and by Weiner, 7.07h and 7.10h, and World of
+// Ptavvs plain and read by Hastings, 6.83h and 5.92h, whose sections share names but split the book at different points (a middle ratio of 2.60
+// against 1.15 for the whole). Neither is reported; the real cut beside them, 32% shorter and cut unevenly along its chapters, still is.
 func TestAuditAbridgedReadingsThatDoNotLineUp(t *testing.T) {
 	t.Parallel()
 
@@ -494,8 +473,7 @@ func TestAuditAbridgedReadingsThatDoNotLineUp(t *testing.T) {
 		listed = append(listed, l)
 		whole[id] = w
 	}
-	// a few percent apart, and uneven section by section: one recording
-	// split two ways, not a cut
+	// a few percent apart, and uneven section by section: one recording split two ways, not a cut
 	shelve("sherman", "Larry Niven/Protector (Sherman)", "Protector", "Larry Niven", []float64{3000, 3200, 3100, 3300, 3000, 3200, 3100, 3500})
 	shelve("weiner", "Larry Niven/Protector (Weiner)", "Protector", "Larry Niven", []float64{2000, 4200, 2400, 4100, 2300, 4000, 2600, 4400})
 	// 13% apart, the same names on sections cut at other points
@@ -534,8 +512,7 @@ func judged(t *testing.T, seconds float64, editions ...abs.SearchFindBooksAnswer
 	return row
 }
 
-// A book under an hour and a fifth of the unabridged is a shorter work only
-// when the store sells no cut near its length: beside Audible's 58-minute
+// A book under an hour and a fifth of the unabridged is a shorter work only when the store sells no cut near its length: beside Audible's 58-minute
 // abridged Matilda, a 50-minute copy is a cut like it.
 func TestShorterWorkNotBesideACutOfItsLength(t *testing.T) {
 	t.Parallel()
@@ -553,8 +530,7 @@ func TestShorterWorkNotBesideACutOfItsLength(t *testing.T) {
 	}
 }
 
-// A share just under a limit reads under it: rounded, 3599 s of 300 minutes
-// printed "20% ... under 20%", and 59.8% "60% ... under 60%".
+// A share just under a limit reads under it: rounded, 3599 s of 300 minutes printed "20% ... under 20%", and 59.8% "60% ... under 60%".
 func TestSharesReadUnderTheirLimit(t *testing.T) {
 	t.Parallel()
 
@@ -571,8 +547,7 @@ func TestSharesReadUnderTheirLimit(t *testing.T) {
 		{0.29 * 300 * 60, 300, "far_shorter", "29.0% of the shortest unabridged edition"},
 		// a hair under the limit is shown a tenth under it, never at it
 		{0.6*300*60 - 1e-8, 300, "far_shorter", "59.9% of the shortest unabridged edition"},
-		// an hour to the second is not under an hour: far_shorter, whose
-		// limit is 60%, at the share it is
+		// an hour to the second is not under an hour: far_shorter, whose limit is 60%, at the share it is
 		{3599.99999999, 300, "far_shorter", "20.0% of the shortest unabridged edition"},
 	} {
 		row := judged(t, c.seconds, abs.SearchFindBooksAnswer{Asin: "B0MATILDAU", Duration: c.minutes})
@@ -582,10 +557,9 @@ func TestSharesReadUnderTheirLimit(t *testing.T) {
 	}
 }
 
-// The store's own production is not a reading: a 6h copy is measured against
-// the 630-minute unabridged edition, not the 115-minute dramatisation, nor
-// against a production its reader credit alone names. A copy the length of a
-// production is that production, whatever its own name says, and no finding.
+// The store's own production is not a reading: a 6h copy is measured against the 630-minute unabridged edition, not the 115-minute dramatisation, nor
+// against a production its reader credit alone names. A copy the length of a production is that production, whatever its own name says, and no
+// finding.
 func TestStoreProductionsAreNotReadings(t *testing.T) {
 	t.Parallel()
 
@@ -609,8 +583,7 @@ func TestStoreProductionsAreNotReadings(t *testing.T) {
 	}
 }
 
-// What names a production, however a folder joins the words, and what does
-// not: a title that merely starts the same, and the BBC alone.
+// What names a production, however a folder joins the words, and what does not: a title that merely starts the same, and the BBC alone.
 func TestProductionName(t *testing.T) {
 	t.Parallel()
 
@@ -655,9 +628,8 @@ func TestSpreadReadsOverTheLimit(t *testing.T) {
 	}
 }
 
-// A copy the length of a production at the first store asked is that
-// production: the judgement counts it as an edition, so the next store,
-// which may sell only the reading, is not asked and cannot flag it.
+// A copy the length of a production at the first store asked is that production: the judgement counts it as an edition, so the next store, which may
+// sell only the reading, is not asked and cannot flag it.
 func TestProductionAtTheFirstStoreSettlesIt(t *testing.T) {
 	t.Parallel()
 
@@ -670,8 +642,7 @@ func TestProductionAtTheFirstStoreSettlesIt(t *testing.T) {
 	}
 }
 
-// A production that says it is unabridged is a reading of the whole book,
-// and the copy is measured against it; the book's own reader credit names a
+// A production that says it is unabridged is a reading of the whole book, and the copy is measured against it; the book's own reader credit names a
 // production as its title does.
 func TestUnabridgedFullCastIsAReading(t *testing.T) {
 	t.Parallel()
@@ -687,8 +658,7 @@ func TestUnabridgedFullCastIsAReading(t *testing.T) {
 	}
 }
 
-// "Unabridged" anywhere in a book's own names counts against a production
-// its reader credit names, and words joined by underscores read as words.
+// "Unabridged" anywhere in a book's own names counts against a production its reader credit names, and words joined by underscores read as words.
 func TestSaysAbridgedReadsWordsHoweverJoined(t *testing.T) {
 	t.Parallel()
 

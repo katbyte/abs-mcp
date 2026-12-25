@@ -2,13 +2,13 @@
 
 package abs_test
 
-// The read sweep: every GET of the API document, called against the running Audiobookshelf through the client generated from it, with
-// arguments from this suite's fixtures. The other tests here make changes and read them back; the sweep proves the client reads every answer
-// the server gives, and keeps doing so as the document changes: a GET the document gains is swept on the next run with nothing to write, and
-// one that cannot answer must say why here.
+// The read sweep: every GET of the API document, called against the running Audiobookshelf through the client generated from it, with arguments from
+// this suite's fixtures. The other tests here make changes and read them back; the sweep proves the client reads every answer the server gives, and
+// keeps doing so as the document changes: a GET the document gains is swept on the next run with nothing to write, and one that cannot answer must
+// say why here.
 //
-// The sweep is pandorest's (github.com/katbyte/pandorest/sweep); what is here is the fixtures and the cases. A case whose operation starts
-// answering fails the sweep, so a stale one is noticed and removed.
+// The sweep is pandorest's (github.com/katbyte/pandorest/sweep); what is here is the fixtures and the cases. A case whose operation starts answering
+// fails the sweep, so a stale one is noticed and removed.
 
 import (
 	"errors"
@@ -186,8 +186,8 @@ func TestReadSweep(t *testing.T) {
 	sweep.Sweep{Definitions: svc, Client: sdk, StatusCode: pclient.StatusCode, Fixtures: sweep.Fixtures{Path: fixtures}, Cases: cases, Strict: true}.Run(t)
 }
 
-// TestShelf reads both fixture libraries' shelves through the generated client: each shelf is the kind its type names, and holds no field the
-// record of that kind lacks, which the sweep does not look inside a union for.
+// TestShelf reads both fixture libraries' shelves through the generated client: each shelf is the kind its type names, and holds no field the record
+// of that kind lacks, which the sweep does not look inside a union for.
 func TestShelf(t *testing.T) {
 	ctx := skipUnlessLive(t)
 

@@ -16,20 +16,16 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// vocabFields are the free-text fields worth normalizing. Every one of them is
-// typed by hand or filled by an importer, so the same thing arrives spelled
-// several ways: "Jim Dale" and "jim dale", "Sci-Fi" and "sci fi", "en" and
-// "eng" and "English". audit_spelling finds the variants and metadata_rename
-// merges them, and both take the field by these names.
+// vocabFields are the free-text fields worth normalizing. Every one of them is typed by hand or filled by an importer, so the same thing arrives
+// spelled several ways: "Jim Dale" and "jim dale", "Sci-Fi" and "sci fi", "en" and "eng" and "English". audit_spelling finds the variants and
+// metadata_rename merges them, and both take the field by these names.
 var vocabFields = []string{"genres", "tags", "narrators", "languages", "publishers", "authors"}
 
-// spellingFields are the ones audit_spelling reports on: the vocabulary. People
-// have audits of their own, audit_authors and audit_narrators, which run the
-// same detectors on their names beside checks only a person needs.
+// spellingFields are the ones audit_spelling reports on: the vocabulary. People have audits of their own, audit_authors and audit_narrators, which
+// run the same detectors on their names beside checks only a person needs.
 var spellingFields = []string{"genres", "tags", "languages", "publishers"}
 
-// vocabField maps what a caller wrote (tag, Tags, narrator...) onto the name
-// in vocabFields, or returns "" for anything else.
+// vocabField maps what a caller wrote (tag, Tags, narrator...) onto the name in vocabFields, or returns "" for anything else.
 func vocabField(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
 	if s != "" && !strings.HasSuffix(s, "s") {
@@ -42,10 +38,8 @@ func vocabField(s string) string {
 	return ""
 }
 
-// languageAliases folds the ISO 639-1 and 639-2 codes and the English names of
-// the languages a library is likely to hold onto one key, so that en, eng,
-// English and english cluster together. Anything not here is compared on its
-// normalized spelling alone and reported as unrecognized.
+// languageAliases folds the ISO 639-1 and 639-2 codes and the English names of the languages a library is likely to hold onto one key, so that en,
+// eng, English and english cluster together. Anything not here is compared on its normalized spelling alone and reported as unrecognized.
 var languageAliases = map[string]string{
 	"en": "en", "eng": "en", "english": "en",
 	"de": "de", "ger": "de", "deu": "de", "german": "de", "deutsch": "de",
@@ -92,12 +86,10 @@ func vocabKey(field, value string) string {
 	return n
 }
 
-// nameSuffix is what may follow a comma in a name without being the first
-// name: "Martin Luther King, Jr."
+// nameSuffix is what may follow a comma in a name without being the first name: "Martin Luther King, Jr."
 var nameSuffix = regexp.MustCompile(`(?i)^(jr|sr|ii|iii|iv|phd|md|esq|dds)\.?$`)
 
-// firstLast turns a "Last, First" name round. A name with more than one
-// comma is several names, or a list, and is left alone.
+// firstLast turns a "Last, First" name round. A name with more than one comma is several names, or a list, and is left alone.
 func firstLast(value string) string {
 	last, first, ok := strings.Cut(value, ",")
 	if !ok || strings.Contains(first, ",") {
@@ -110,18 +102,15 @@ func firstLast(value string) string {
 	return first + " " + last
 }
 
-// knownLanguage reports whether a language value is one this tool
-// recognizes, its region aside: en-US is English.
+// knownLanguage reports whether a language value is one this tool recognizes, its region aside: en-US is English.
 func knownLanguage(value string) bool {
 	_, ok := languageAliases[norm(languageBase(value))]
 	return ok
 }
 
-// valuesOf pulls a field's values off one item. The sweep sees the minified
-// shape, which carries authors and narrators only as one joined string
-// (authorName, narratorName), so both fall back to splitting that; the
-// narrator audits fill the lists in first (joinedNames), since a name may
-// hold a comma.
+// valuesOf pulls a field's values off one item. The sweep sees the minified shape, which carries authors and narrators only as one joined string
+// (authorName, narratorName), so both fall back to splitting that; the narrator audits fill the lists in first (joinedNames), since a name may hold a
+// comma.
 func valuesOf(field string, it *abs.LibraryItemMinified) []string {
 	m := it.Media.Metadata
 	switch field {
@@ -154,8 +143,7 @@ func valuesOf(field string, it *abs.LibraryItemMinified) []string {
 	return nil
 }
 
-// spellingCounts gathers, per field, every spelling of every value and how
-// many items carry it: field -> normalized key -> spelling -> count.
+// spellingCounts gathers, per field, every spelling of every value and how many items carry it: field -> normalized key -> spelling -> count.
 type spellingCounts map[string]map[string]map[string]int
 
 func newSpellingCounts(fields []string) spellingCounts {
@@ -175,8 +163,7 @@ func (c spellingCounts) add(b namedBook) {
 	}
 }
 
-// addValue counts one spelling of a field's value n times: what a sweep over
-// author records feeds in, with the record's book count.
+// addValue counts one spelling of a field's value n times: what a sweep over author records feeds in, with the record's book count.
 func (c spellingCounts) addValue(field, v string, n int) {
 	v = strings.TrimSpace(v)
 	if v == "" {
@@ -208,8 +195,7 @@ type vocabGroup struct {
 	Parts     []string   `json:"parts,omitempty" jsonschema:"split only: the names inside the value"`
 }
 
-// spellingsOf lists one key's spellings, the one to keep first: a clean
-// spelling over an affixed one, then the most used, then alphabetical so the
+// spellingsOf lists one key's spellings, the one to keep first: a clean spelling over an affixed one, then the most used, then alphabetical so the
 // output is stable.
 func (c spellingCounts) spellingsOf(field, key string) []spelling {
 	out := make([]spelling, 0, len(c[field][key]))
@@ -236,10 +222,8 @@ func sortSpellings(sp []spelling) {
 	})
 }
 
-// report is everything audit_spelling has to say about one field: the keys
-// spelled more than one way (or once, wrapped in an affix), then the values
-// that are not a name at all, then the pairs of keys that are one another cut
-// short or a typo apart. Stable order, so two runs read the same.
+// report is everything audit_spelling has to say about one field: the keys spelled more than one way (or once, wrapped in an affix), then the values
+// that are not a name at all, then the pairs of keys that are one another cut short or a typo apart. Stable order, so two runs read the same.
 func (c spellingCounts) report(field string) []vocabGroup {
 	keys := make([]string, 0, len(c[field]))
 	for k := range c[field] {
@@ -279,9 +263,8 @@ func (c spellingCounts) report(field string) []vocabGroup {
 	}
 
 	if field != "languages" { // codes are short and a letter apart by design
-		// pairs that are one another cut short or a typo apart, then joined
-		// into clusters so that Audiobook, Audio Book and Audiobooks are one
-		// group rather than three overlapping ones
+		// pairs that are one another cut short or a typo apart, then joined into clusters so that Audiobook, Audio Book and Audiobooks are one group
+		// rather than three overlapping ones
 		parent := map[string]string{}
 		find := func(k string) string {
 			for parent[k] != "" && parent[k] != k {
@@ -358,8 +341,7 @@ func (c spellingCounts) report(field string) []vocabGroup {
 	return out
 }
 
-// findingCount is how many groups every field gathered reports, for a
-// count-only summary.
+// findingCount is how many groups every field gathered reports, for a count-only summary.
 func (c spellingCounts) findingCount() int {
 	n := 0
 	for f := range c {
@@ -410,9 +392,8 @@ func registerSpellingTools(r *registry) {
 			return nil, vocabOut{}, err
 		}
 
-		// The sweep is the reliable source: the server's own filter data is
-		// cached and is not invalidated by an edit or a rescan, so it goes
-		// stale as soon as anything is fixed.
+		// The sweep is the reliable source: the server's own filter data is cached and is not invalidated by an edit or a rescan, so it goes stale as
+		// soon as anything is fixed.
 		counts := newSpellingCounts(fields)
 		out := vocabOut{Groups: []vocabGroup{}}
 		for i := range libs {
@@ -436,8 +417,7 @@ func registerSpellingTools(r *registry) {
 			}
 		}
 
-		// a language nobody recognizes is usually a placeholder rather than a
-		// spelling variant, so it needs looking at rather than merging
+		// a language nobody recognizes is usually a placeholder rather than a spelling variant, so it needs looking at rather than merging
 		out.OddLanguages = oddLanguages(counts)
 		out.Found += len(out.OddLanguages)
 
@@ -471,8 +451,7 @@ func registerSpellingTools(r *registry) {
 			"For tags and genres, into splits one value into several, to_field moves a value to the other field, and split does both at once, which is how audit_genres findings are fixed: pass a compound finding's suggest as split. " +
 			"Tags and genres are server-wide; the rest can be narrowed to one library. Changes server state.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in renameIn) (*mcp.CallToolResult, renameOut, error) {
-		// a sweep reads every item and writes the ones it changes back
-		// whole: no edit of an item may land in between
+		// a sweep reads every item and writes the ones it changes back whole: no edit of an item may land in between
 		defer r.locks.All()()
 		field := vocabField(in.Field)
 		if field == "" {
@@ -505,9 +484,8 @@ func registerSpellingTools(r *registry) {
 		}
 
 		out := renameOut{Field: field}
-		// from and to the same, spaces and all, asks for nothing: before any
-		// trimming, "Brandon Sanderson " to "Brandon Sanderson " would
-		// otherwise rename the spaced record onto its tidy twin and merge them
+		// from and to the same, spaces and all, asks for nothing: before any trimming, "Brandon Sanderson " to "Brandon Sanderson " would otherwise
+		// rename the spaced record onto its tidy twin and merge them
 		if !in.Remove && in.From == in.To && len(in.Into) == 0 && in.ToField == "" && in.Split == nil {
 			out.Unchanged = true
 			return nil, out, nil
@@ -564,10 +542,8 @@ func registerSpellingTools(r *registry) {
 			if err != nil {
 				return nil, renameOut{}, err
 			}
-			// the name as given, spaces and all, in every library that has
-			// it, and nothing written until each is known: "Michael Kramer "
-			// is the spaced name, and a library with only the tidy one has
-			// nothing to do with it
+			// the name as given, spaces and all, in every library that has it, and nothing written until each is known: "Michael Kramer " is the
+			// spaced name, and a library with only the tidy one has nothing to do with it
 			type named struct {
 				lib  abs.Library
 				name string
@@ -602,8 +578,7 @@ func registerSpellingTools(r *registry) {
 				}
 				return nil, renameOut{}, missing
 			}
-			// a library whose narrator already has the name asked for has
-			// nothing to rename; with none left, nothing is written
+			// a library whose narrator already has the name asked for has nothing to rename; with none left, nothing is written
 			if !in.Remove {
 				if holding = slices.DeleteFunc(holding, func(h named) bool { return h.name == to }); len(holding) == 0 {
 					out.Unchanged = true
@@ -630,9 +605,8 @@ func registerSpellingTools(r *registry) {
 				out.ItemsUpdated += n
 			}
 		case "authors":
-			// a rename that changes nothing writes nothing, and says so: a
-			// rename run again, the name in two libraries already the one
-			// asked for, is done, not ambiguous
+			// a rename that changes nothing writes nothing, and says so: a rename run again, the name in two libraries already the one asked for, is
+			// done, not ambiguous
 			named, err := authorsNamed(ctx, gen, in.Library, in.From)
 			if err != nil {
 				return nil, renameOut{}, err
@@ -656,9 +630,8 @@ func registerSpellingTools(r *registry) {
 			if err != nil {
 				return nil, renameOut{}, err
 			}
-			// the books that changed are the ones this author had; the reply
-			// is the surviving record, whose count after a merge takes in
-			// the other author's books too
+			// the books that changed are the ones this author had; the reply is the surviving record, whose count after a merge takes in the other
+			// author's books too
 			out.Merged = renamed.Merged
 			out.ItemsUpdated = len(a.LibraryItems)
 			if out.ItemsUpdated == 0 {
@@ -687,14 +660,12 @@ type removePreview struct {
 	Items []string `json:"items" jsonschema:"their titles, the first 50"`
 }
 
-// carrying finds the items in libs that carry a tag, genre or narrator, by the
-// server's own filter for the field, which matches the value the way its
+// carrying finds the items in libs that carry a tag, genre or narrator, by the server's own filter for the field, which matches the value the way its
 // remove does: whole and exactly.
 func carrying(ctx context.Context, gen *abs.Client, libs []abs.Library, field, value string) (*removePreview, error) {
 	p := &removePreview{Items: []string{}}
 	for i := range libs {
-		// a podcast library has no narrators, and answers a filter it does
-		// not know with every item it holds
+		// a podcast library has no narrators, and answers a filter it does not know with every item it holds
 		if libs[i].IsPodcast() && !slices.Contains(podcastGroups, field) {
 			continue
 		}
@@ -713,8 +684,7 @@ func carrying(ctx context.Context, gen *abs.Client, libs []abs.Library, field, v
 	return p, nil
 }
 
-// partly says how far a change got before it failed: the batches written
-// before the error stay written, and a caller told only of the error would
+// partly says how far a change got before it failed: the batches written before the error stay written, and a caller told only of the error would
 // take the whole change as not made.
 func partly(changed int, err error) error {
 	// a send to many items says how far it got itself
@@ -762,12 +732,9 @@ func renameNarrator(ctx context.Context, gen *abs.Client, library abs.LibraryID,
 	return got.Updated, err
 }
 
-// splitVocabulary replaces one tag or genre with parts in either field, on
-// every item that carries it: the parts in genres become genres and those in
-// tags become tags. The server's rename endpoints map one value to one value
-// in one field, so this walks every library and batch-updates the items. An
-// item that already carries a part keeps one copy, and items without the
-// value are not touched, so a part that is a genre elsewhere stays one.
+// splitVocabulary replaces one tag or genre with parts in either field, on every item that carries it: the parts in genres become genres and those in
+// tags become tags. The server's rename endpoints map one value to one value in one field, so this walks every library and batch-updates the items.
+// An item that already carries a part keeps one copy, and items without the value are not touched, so a part that is a genre elsewhere stays one.
 func splitVocabulary(ctx context.Context, gen *abs.Client, field, from string, toGenres, toTags []string) (int, error) {
 	clean := func(in []string) []string {
 		out := make([]string, 0, len(in))
@@ -821,12 +788,9 @@ func splitVocabulary(ctx context.Context, gen *abs.Client, field, from string, t
 	return updateMany(ctx, gen, updates, shows)
 }
 
-// renameBySweep replaces a language or publisher on every item that carries
-// it, which the server has no endpoint for: it walks the library and batch
-// updates the items that carry from, spelled exactly that way (a rename of
-// "english" must not touch the 400 books that say "English"). An empty to
-// clears the value. With dryRun it changes nothing and answers how many items
-// it would have changed.
+// renameBySweep replaces a language or publisher on every item that carries it, which the server has no endpoint for: it walks the library and batch
+// updates the items that carry from, spelled exactly that way (a rename of "english" must not touch the 400 books that say "English"). An empty to
+// clears the value. With dryRun it changes nothing and answers how many items it would have changed.
 func renameBySweep(ctx context.Context, gen *abs.Client, library, field, from, to string, dryRun bool) (updated int, titles []string, err error) {
 	libs, err := resolveLibraries(ctx, gen, library)
 	if err != nil {

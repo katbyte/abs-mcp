@@ -35,8 +35,7 @@ func TestSummariseItem(t *testing.T) {
 	}
 }
 
-// progressOf is the projection every progress-bearing tool goes through, and
-// nil (no progress record) is a normal state rather than an error.
+// progressOf is the projection every progress-bearing tool goes through, and nil (no progress record) is a normal state rather than an error.
 func TestProgressOf(t *testing.T) {
 	t.Parallel()
 

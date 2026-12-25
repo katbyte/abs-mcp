@@ -12,18 +12,12 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// item_compare_audio: are two items one recording? Titles, tags and folders
-// cannot say - a copy filed under the wrong author, split into chapters or
-// re-encoded is the same recording, and another narrator's reading under the
-// same title is not - but the audio can. Two measures, each at several points
-// through the book: the rise and fall of the voice, which finds where the
-// two line up and how alike their rhythm is, and the spectrum at that spot,
-// which says whether it is the same voice saying it. The thresholds come
-// from the calibration corpus (calibration_test.go): LibriVox's complete
-// readings of one text by different readers, the same words in another
-// voice, beside copies of one reading re-encoded, resampled, split, cut and
-// played faster; and before that from the zbooks sort (2026-09-24), which
-// told 86 same-title pairs apart by the envelope alone.
+// item_compare_audio: are two items one recording? Titles, tags and folders cannot say - a copy filed under the wrong author, split into chapters or
+// re-encoded is the same recording, and another narrator's reading under the same title is not - but the audio can. Two measures, each at several
+// points through the book: the rise and fall of the voice, which finds where the two line up and how alike their rhythm is, and the spectrum at that
+// spot, which says whether it is the same voice saying it. The thresholds come from the calibration corpus (calibration_test.go): LibriVox's complete
+// readings of one text by different readers, the same words in another voice, beside copies of one reading re-encoded, resampled, split, cut and
+// played faster; and before that from the zbooks sort (2026-09-24), which told 86 same-title pairs apart by the envelope alone.
 
 const (
 	compareRate     = 4000  // Hz: the voice's rhythm and its lower spectrum need no more, and it keeps the decoding cheap
@@ -36,9 +30,8 @@ const (
 	compareQuiet    = 0.6   // a stretch with this share of its windows near silent is a pause, not speech
 )
 
-// compareConfig is how hard a comparison listens. The defaults are the
-// calibration's: more points, longer stretches and a wider search cost
-// compute and bytes, never accuracy, so they are open to the caller.
+// compareConfig is how hard a comparison listens. The defaults are the calibration's: more points, longer stretches and a wider search cost compute
+// and bytes, never accuracy, so they are open to the caller.
 type compareConfig struct {
 	Points   int     // stretches of item, spread evenly through it
 	Stretch  float64 // seconds of each
@@ -50,9 +43,8 @@ type compareConfig struct {
 
 var compareDefaults = compareConfig{Points: 5, Stretch: 30, Reach: 600, ReachOf: 0.05, SpeedPct: 3, Retries: 3}
 
-// shares are where the stretches are taken, as shares of item's length,
-// spread evenly and away from both ends: publishers' intros are the same
-// across readings, and the end holds credits.
+// shares are where the stretches are taken, as shares of item's length, spread evenly and away from both ends: publishers' intros are the same across
+// readings, and the end holds credits.
 func (c compareConfig) shares() []float64 {
 	out := make([]float64, c.Points)
 	for i := range out {
@@ -196,8 +188,7 @@ func registerCompareAudio(r *registry) {
 	})
 }
 
-// compareOutOf reads a result into the tool's answer, the two sides and the
-// bytes left for the caller.
+// compareOutOf reads a result into the tool's answer, the two sides and the bytes left for the caller.
 func compareOutOf(res compareResult) compareOut {
 	out := compareOut{
 		Scores:         make([]float64, len(res.Scores)),
@@ -224,8 +215,7 @@ func compareOutOf(res compareResult) compareOut {
 	return out
 }
 
-// compareBooks scores each point of a against b, the points at once, and
-// says how many seconds of audio that took.
+// compareBooks scores each point of a against b, the points at once, and says how many seconds of audio that took.
 func compareBooks(ctx context.Context, s *audiosample.Sampler, a, b *audiosample.Book, cfg compareConfig) (compareResult, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -263,10 +253,8 @@ type comparePointResult struct {
 	score, spectral, speed, at, read float64
 }
 
-// comparePoint takes a stretch of a at share at of its length and finds it
-// in b, searching around the same share of b. A stretch that is mostly
-// silence - a chapter break, a pause - says nothing, so the next stretch
-// along is taken instead, a few times over.
+// comparePoint takes a stretch of a at share at of its length and finds it in b, searching around the same share of b. A stretch that is mostly
+// silence - a chapter break, a pause - says nothing, so the next stretch along is taken instead, a few times over.
 func comparePoint(ctx context.Context, s *audiosample.Sampler, a, b *audiosample.Book, at float64, cfg compareConfig) (comparePointResult, error) {
 	var out comparePointResult
 	da, db := a.Duration(), b.Duration()
@@ -307,8 +295,7 @@ func comparePoint(ctx context.Context, s *audiosample.Sampler, a, b *audiosample
 	return out, nil
 }
 
-// quiet says whether a stretch is mostly silence: the share of its windows
-// under a tenth of its loudest window's RMS, by amplitude, is over
+// quiet says whether a stretch is mostly silence: the share of its windows under a tenth of its loudest window's RMS, by amplitude, is over
 // compareQuiet. Speech pauses between phrases, but not for most of 30 s.
 func quiet(pcm []int16, window int) bool {
 	if len(pcm) < window {
@@ -340,10 +327,8 @@ func compareFoundAt(res compareResult, i int) bool {
 	return res.Scores[i] >= compareFound && res.Spectral[i] >= compareSpectral
 }
 
-// compareVerdict reads the scores the way the calibration did: same with at
-// least four in five points found by both measures, different with at most
-// one in five and the envelope's median where other narrators sit, and
-// unsure between.
+// compareVerdict reads the scores the way the calibration did: same with at least four in five points found by both measures, different with at most
+// one in five and the envelope's median where other narrators sit, and unsure between.
 func compareVerdict(res compareResult) (verdict, meaning string) {
 	n := len(res.Scores)
 	found, heard := 0, 0

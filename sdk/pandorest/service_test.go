@@ -38,8 +38,8 @@ func TestFixes(t *testing.T) {
 	}
 }
 
-// The checked-in definitions are what a fresh import of the document gives, so a changed document, fix or id kind is imported before it
-// is committed. The import refuses an id kind that reaches nothing or claims a place another does.
+// The checked-in definitions are what a fresh import of the document gives, so a changed document, fix or id kind is imported before it is committed.
+// The import refuses an id kind that reaches nothing or claims a place another does.
 func TestDefinitionsCurrent(t *testing.T) {
 	t.Parallel()
 
@@ -50,8 +50,8 @@ func TestDefinitionsCurrent(t *testing.T) {
 	}
 }
 
-// The generated package is what a fresh import and generation of the document give, file for file, and has a method for every operation, so a
-// changed document or setting is generated before it is committed: make gencheck, as a test. The files written by hand beside it are left out.
+// The generated package is what a fresh import and generation of the document give, file for file, and has a method for every operation, so a changed
+// document or setting is generated before it is committed: make gencheck, as a test. The files written by hand beside it are left out.
 func TestGeneratedCurrent(t *testing.T) {
 	t.Parallel()
 
@@ -97,8 +97,8 @@ func TestGeneratedCurrent(t *testing.T) {
 	}
 }
 
-// listFiles reads a folder's files, leaving out the folders in it, such as the answers saved beside the definitions; generatedOnly leaves out
-// the files written by hand beside generated code too.
+// listFiles reads a folder's files, leaving out the folders in it, such as the answers saved beside the definitions; generatedOnly leaves out the
+// files written by hand beside generated code too.
 func listFiles(t *testing.T, dir string, generatedOnly bool) map[string]string {
 	t.Helper()
 

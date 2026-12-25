@@ -1,12 +1,9 @@
 //go:build acceptance
 
-// Journeys over the files themselves: books deleted from disk, folders
-// renamed and merged under a scan, a share that goes away and comes back,
-// edits that a forced scan must not undo, and a folder with no audio in it.
-// Each builds what it needs on disk, under a scratch library of its own where
-// it can, and reads both the server and the disk back after every step,
-// because a delete that answers 200 has not been shown to delete the right
-// thing until the folder is looked at.
+// Journeys over the files themselves: books deleted from disk, folders renamed and merged under a scan, a share that goes away and comes back, edits
+// that a forced scan must not undo, and a folder with no audio in it. Each builds what it needs on disk, under a scratch library of its own where it
+// can, and reads both the server and the disk back after every step, because a delete that answers 200 has not been shown to delete the right thing
+// until the folder is looked at.
 package tools_test
 
 import (
@@ -33,18 +30,15 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// diskShelf is a library a journey owns, over a folder of its own under
-// ABS_TEST_DATA/scratch, so books can be laid out, moved and deleted on disk
-// without disturbing the seeded libraries. The library and the folder go
-// when the test ends.
+// diskShelf is a library a journey owns, over a folder of its own under ABS_TEST_DATA/scratch, so books can be laid out, moved and deleted on disk
+// without disturbing the seeded libraries. The library and the folder go when the test ends.
 type diskShelf struct {
 	name, id string
 	root     string // the folder on this machine
 	folder   string // the same folder as the server sees it
 }
 
-// newDiskShelf makes the shelf's folder, empty; write lays books out in it
-// and open creates the library over it.
+// newDiskShelf makes the shelf's folder, empty; write lays books out in it and open creates the library over it.
 func newDiskShelf(t *testing.T, name, dir string) *diskShelf {
 	t.Helper()
 
@@ -77,8 +71,7 @@ func newDiskShelf(t *testing.T, name, dir string) *diskShelf {
 	return s
 }
 
-// write lays files out under the shelf, each made by its extension: a
-// second of silence for audio, a 200-pixel cover for a jpg (too small for
+// write lays files out under the shelf, each made by its extension: a second of silence for audio, a 200-pixel cover for a jpg (too small for
 // audit_covers), a minimal epub titled after its file.
 func (s *diskShelf) write(t *testing.T, rels ...string) {
 	t.Helper()
@@ -101,8 +94,7 @@ func (s *diskShelf) write(t *testing.T, rels ...string) {
 	}
 }
 
-// open creates the library over the shelf's folder, scans it and waits for
-// want books.
+// open creates the library over the shelf's folder, scans it and waits for want books.
 func (s *diskShelf) open(t *testing.T, want int) {
 	t.Helper()
 
@@ -116,8 +108,7 @@ func (s *diskShelf) open(t *testing.T, want int) {
 	}
 }
 
-// scan runs library_scan and waits for the server to finish it: the scan
-// task is registered before the call returns, so idle means done.
+// scan runs library_scan and waits for the server to finish it: the scan task is registered before the call returns, so idle means done.
 func (s *diskShelf) scan(t *testing.T, force bool) {
 	t.Helper()
 
@@ -151,8 +142,7 @@ func (s *diskShelf) ids(t *testing.T) map[string]string {
 	return out
 }
 
-// onDisk is every file and folder under the shelf, folders ending in /,
-// sorted: what the server actually left, rather than what it said it did.
+// onDisk is every file and folder under the shelf, folders ending in /, sorted: what the server actually left, rather than what it said it did.
 func (s *diskShelf) onDisk(t *testing.T) []string {
 	t.Helper()
 
@@ -182,9 +172,8 @@ func diskTree(t *testing.T, root string) []string {
 	return out
 }
 
-// diskSilence writes seconds of silence, mp3 or aac by the extension. The aac
-// is mono at 8kHz, so two and a half hours of it is half a megabyte and takes
-// ffmpeg about two seconds.
+// diskSilence writes seconds of silence, mp3 or aac by the extension. The aac is mono at 8kHz, so two and a half hours of it is half a megabyte and
+// takes ffmpeg about two seconds.
 func diskSilence(t *testing.T, path string, seconds int) {
 	t.Helper()
 
@@ -204,8 +193,7 @@ func diskSilence(t *testing.T, path string, seconds int) {
 	}
 }
 
-// diskEpub writes a minimal epub titled after its file, built the way
-// .scripts/abs-testenv.sh builds the fixture's: a zip whose first entry is an
+// diskEpub writes a minimal epub titled after its file, built the way .scripts/abs-testenv.sh builds the fixture's: a zip whose first entry is an
 // uncompressed mimetype.
 func diskEpub(t *testing.T, path string) {
 	t.Helper()
@@ -241,8 +229,7 @@ func diskEpub(t *testing.T, path string) {
 	}
 }
 
-// diskUntil polls cond until it holds, failing with the last thing it said
-// when it never does: a scan's effects land on the server's time, not the
+// diskUntil polls cond until it holds, failing with the last thing it said when it never does: a scan's effects land on the server's time, not the
 // test's.
 func diskUntil(t *testing.T, what string, cond func() (bool, string)) {
 	t.Helper()
@@ -258,14 +245,10 @@ func diskUntil(t *testing.T, what string, cond func() (bool, string)) {
 	t.Fatalf("%s never happened: %s", what, last)
 }
 
-// diskSettle waits out the server's file watcher. Where file events reach
-// the container (Docker on Linux, as in CI), every file a journey moves
-// queues a scan of its folder that runs ten seconds after the last change,
-// long after the journey's own scan: left alone it would rescan Messy under
-// whichever test comes next. The watcher holds events up to two seconds to
-// pair them into renames, so this looks for three before deciding none is
-// coming; where no events arrive (Docker Desktop on a Mac) that is all it
-// costs.
+// diskSettle waits out the server's file watcher. Where file events reach the container (Docker on Linux, as in CI), every file a journey moves
+// queues a scan of its folder that runs ten seconds after the last change, long after the journey's own scan: left alone it would rescan Messy under
+// whichever test comes next. The watcher holds events up to two seconds to pair them into renames, so this looks for three before deciding none is
+// coming; where no events arrive (Docker Desktop on a Mac) that is all it costs.
 func diskSettle(t *testing.T) {
 	t.Helper()
 
@@ -291,12 +274,9 @@ func diskFindingIDs(t *testing.T, out map[string]any) []string {
 
 // --- a book deleted with its files --------------------------------------------
 
-// A session clearing books off a shelf for good: each delete is previewed,
-// then a book's folder goes with delete_files, then a book that is one m4b
-// at the library root. The disk is listed after every step. It would catch a
-// preview that deletes, a delete that takes the author folder or the book
-// beside it, a single-file book whose delete takes the folder it sits in
-// (which is the library itself), and a record a later scan brings back.
+// A session clearing books off a shelf for good: each delete is previewed, then a book's folder goes with delete_files, then a book that is one m4b
+// at the library root. The disk is listed after every step. It would catch a preview that deletes, a delete that takes the author folder or the book
+// beside it, a single-file book whose delete takes the folder it sits in (which is the library itself), and a record a later scan brings back.
 func TestJourneyABookDeletedWithItsFiles(t *testing.T) {
 	const author = "Zzyzx Delete Author"
 	one, two := author+"/Zzyzx Book One", author+"/Zzyzx Book Two"
@@ -388,19 +368,13 @@ func TestJourneyABookDeletedWithItsFiles(t *testing.T) {
 
 // --- a folder renamed, and one book held twice put back together -------------
 
-// A session acting on audit_path and audit_duplicates by moving files rather
-// than editing records. First a Messy book whose folder names another book
-// has its folder renamed to its title and the library scanned: the server
-// follows a moved folder by its inode, which a rename on this container's
-// own disk keeps, so the record has to come through with the listening
-// progress, the bookmark, the collection, the playlist entry and the series
-// it had. (Storage that gives a moved folder a new inode is not followed:
-// TestJourneyASeriesRenamedOnDiskIsPutBackTogether is that case.) Then the copy of Mort filed outside the series
-// has its file moved in beside the other and its empty folder removed: the
-// scan leaves its record behind as missing, audit_issues names it, and
-// library_issues_remove clears it, previewed first. It would catch a rename
-// that orphans a record (and everything hung on it) or makes a second one,
-// and an issues removal that takes more than the orphan.
+// A session acting on audit_path and audit_duplicates by moving files rather than editing records. First a Messy book whose folder names another book
+// has its folder renamed to its title and the library scanned: the server follows a moved folder by its inode, which a rename on this container's own
+// disk keeps, so the record has to come through with the listening progress, the bookmark, the collection, the playlist entry and the series it had.
+// (Storage that gives a moved folder a new inode is not followed: TestJourneyASeriesRenamedOnDiskIsPutBackTogether is that case.) Then the copy of
+// Mort filed outside the series has its file moved in beside the other and its empty folder removed: the scan leaves its record behind as missing,
+// audit_issues names it, and library_issues_remove clears it, previewed first. It would catch a rename that orphans a record (and everything hung on
+// it) or makes a second one, and an issues removal that takes more than the orphan.
 func TestJourneyAFolderRenamedKeepsItsBook(t *testing.T) {
 	data := dataDir()
 	if data == "" {
@@ -512,8 +486,7 @@ func TestJourneyAFolderRenamedKeepsItsBook(t *testing.T) {
 			}
 			return false
 		}
-		// the file goes back where it was, and the copy outside the series is
-		// scanned back and seeded as harness_test.go seeds it
+		// the file goes back where it was, and the copy outside the series is scanned back and seeded as harness_test.go seeds it
 		putBack := func(t *testing.T) {
 			t.Helper()
 			if err := os.MkdirAll(filepath.Dir(src), 0o777); err != nil {
@@ -528,12 +501,9 @@ func TestJourneyAFolderRenamedKeepsItsBook(t *testing.T) {
 				n := acctest.Num(t, suite.Call(t, "library_items", withMessy(map[string]any{"limit": 1}))["total"], "total")
 				return n == len(messyBooks) && tracks(inside) == 1, fmt.Sprintf("%d books, the series copy has %d tracks", n, tracks(inside))
 			})
-			// the server built the series copy's chapters from its two files,
-			// one each, and does not rebuild them when one goes: it is left
-			// with a chapter starting past the end of its audio, which
-			// audit_chapters finds and item_chapters_set fit repairs. The
-			// fixture had none at all, which no tool sets, so they are put
-			// back through the client here
+			// the server built the series copy's chapters from its two files, one each, and does not rebuild them when one goes: it is left with a
+			// chapter starting past the end of its audio, which audit_chapters finds and item_chapters_set fit repairs. The fixture had none at all,
+			// which no tool sets, so they are put back through the client here
 			if chapters := suite.Call(t, "item_get", map[string]any{"item": inside})["chapters"]; chapters != nil {
 				t.Logf("with its second file gone, the series copy of Mort still has %v chapters", chapters)
 				if _, err := adminClient(t).LibraryItemUpdateMediaChapters(ctx, abs.LibraryItemID(inside), abs.LibraryItemUpdateMediaChaptersRequest{Chapters: []abs.Chapter{}}); err != nil {
@@ -580,8 +550,7 @@ func TestJourneyAFolderRenamedKeepsItsBook(t *testing.T) {
 		if got := diskFindingIDs(t, suite.Call(t, "audit_issues", withMessy(nil))); !slices.Equal(got, []string{outside}) {
 			t.Errorf("audit_issues = %v, want the record left behind, %s", got, outside)
 		}
-		// and it still pairs with the copy its file went to, so neither audit
-		// loses sight of it
+		// and it still pairs with the copy its file went to, so neither audit loses sight of it
 		if !grouped(t) {
 			t.Error("audit_duplicates no longer groups the record left behind with the series copy")
 		}
@@ -629,15 +598,11 @@ func TestJourneyAFolderRenamedKeepsItsBook(t *testing.T) {
 
 // --- edits survive a forced scan, and a rescan picks up files -----------------
 
-// A curation pass followed by the scans a server runs on its own: two books
-// are edited one by one and together, one is embedded and then edited again,
-// and a forced scan re-reads every file. The edits must stay - the embedded
-// tags are older than them - and audit_unembedded must still call the book
-// stale. Then a bigger cover and a second track are dropped into its folder,
-// and item_rescan has to pick both up. It would catch a forced scan that
-// re-titles a book from its old tags, an edit field the server does not
-// keep (isbn, explicit, abridged, a batch edit's year or language), and a
-// rescan that misses a new file.
+// A curation pass followed by the scans a server runs on its own: two books are edited one by one and together, one is embedded and then edited
+// again, and a forced scan re-reads every file. The edits must stay - the embedded tags are older than them - and audit_unembedded must still call
+// the book stale. Then a bigger cover and a second track are dropped into its folder, and item_rescan has to pick both up. It would catch a forced
+// scan that re-titles a book from its old tags, an edit field the server does not keep (isbn, explicit, abridged, a batch edit's year or language),
+// and a rescan that misses a new file.
 func TestJourneyEditsSurviveAForcedScan(t *testing.T) {
 	const author = "Zzyzx Rescan Author"
 	bookPath, otherPath := author+"/Zzyzx Rescan Book", author+"/Zzyzx Rescan Other"
@@ -706,8 +671,7 @@ func TestJourneyEditsSurviveAForcedScan(t *testing.T) {
 	})
 
 	t.Run("embedded, then edited: stale", func(t *testing.T) {
-		// the embed reads clean: a genre holding a comma is one genre, and an
-		// mp3 carries the publisher
+		// the embed reads clean: a genre holding a comma is one genre, and an mp3 carries the publisher
 		embed(t, s.name, book, map[string]any{"item": book})
 		want[book]["title"] = "Zzyzx Retitled"
 		wantList[book]["genres"] = []string{"Zzyzx Other Genre"}
@@ -768,14 +732,10 @@ func TestJourneyEditsSurviveAForcedScan(t *testing.T) {
 
 // --- removing issues is scoped --------------------------------------------------
 
-// Two libraries each lose a book's folder, and library_issues_remove is run
-// on one: its preview and its removal must stay inside that library. Then
-// every folder under one library goes at once, as a share that was not
-// mounted for a scan: the preview lists every book, nothing goes without
-// confirm, and when the folders come back a scan finds the same records with
-// the listening progress still on them. It would catch a removal that reaches
-// into another library, and a preview that deletes - here, everyone's
-// progress on every book.
+// Two libraries each lose a book's folder, and library_issues_remove is run on one: its preview and its removal must stay inside that library. Then
+// every folder under one library goes at once, as a share that was not mounted for a scan: the preview lists every book, nothing goes without
+// confirm, and when the folders come back a scan finds the same records with the listening progress still on them. It would catch a removal that
+// reaches into another library, and a preview that deletes - here, everyone's progress on every book.
 func TestJourneyRemovingIssuesIsScoped(t *testing.T) {
 	const author = "Zzyzx Scope Author"
 	gonePath, keptPath, alsoPath := author+"/Zzyzx Scope Gone", author+"/Zzyzx Scope Kept", author+"/Zzyzx Scope Also"
@@ -835,8 +795,7 @@ func TestJourneyRemovingIssuesIsScoped(t *testing.T) {
 		}); !slices.Equal(got, []string{alsoPath, keptPath}) {
 			t.Errorf("this library holds %v, want the two whose folders are there", got)
 		}
-		// the other library's missing book is untouched, and is now the only
-		// issue on the server
+		// the other library's missing book is untouched, and is now the only issue on the server
 		if got := missing(two); !slices.Equal(got, []string{otherGonePath}) {
 			t.Errorf("the other library's missing books are %v, want its own still there", got)
 		}
@@ -894,10 +853,8 @@ func TestJourneyRemovingIssuesIsScoped(t *testing.T) {
 
 // --- a folder with no audio ------------------------------------------------------
 
-// An ebook dropped into an audiobook library, as a folder of its own with no
-// audio beside it. audit_no_audio has to name it, and leave alone the
-// audiobook next to it and the seeded book that carries an ebook beside its
-// audio; deleting it with its files, the fix, has to clear the finding and
+// An ebook dropped into an audiobook library, as a folder of its own with no audio beside it. audit_no_audio has to name it, and leave alone the
+// audiobook next to it and the seeded book that carries an ebook beside its audio; deleting it with its files, the fix, has to clear the finding and
 // the disk. Until now no fixture gave the audit anything to find.
 func TestJourneyAnEbookOnlyFolder(t *testing.T) {
 	const author = "Zzyzx Ebook Author"
@@ -917,8 +874,7 @@ func TestJourneyAnEbookOnlyFolder(t *testing.T) {
 	if len(findings) != 1 || findings[0]["title"] != "Zzyzx Ebook Only" || findings[0]["detail"] != "ebook only (epub)" || acctest.Num(t, out["total_findings"], "total_findings") != 1 {
 		t.Errorf("audit_no_audio = %v, want the ebook alone, as an ebook", out)
 	}
-	// across every library it is still the only one: Foundation's epub sits
-	// beside its audio
+	// across every library it is still the only one: Foundation's epub sits beside its audio
 	if got := titlesIn(t, suite.Call(t, "audit_no_audio", nil)["findings"], "findings"); !slices.Equal(got, []string{"Zzyzx Ebook Only"}) {
 		t.Errorf("audit_no_audio across the server = %v", got)
 	}
@@ -938,35 +894,24 @@ func TestJourneyAnEbookOnlyFolder(t *testing.T) {
 
 // --- a series renamed where the server cannot follow it ---------------------------
 
-// The whole way round, as a session tidying a shelf goes it. Books are laid
-// out the way they often arrive, each under its bare title, then curated and
-// listened to: a series and a place in it, a store id, a tag, chapters, a
-// cover the server keeps, two accounts' progress and bookmarks, a collection
-// and a playlist of each account. audit_path says which folders do not carry
-// their series, and its findings give the new names. The folders are renamed
-// the way a server cannot follow - one on storage that hands a moved folder a
-// new inode sees what a copy and a delete make here - and another book is
-// deleted outright. Before a scan the server has noticed nothing; after it,
-// audit_issues holds the old records, the library holds each moved book
-// twice, and audit_path still complains of the old ones. library_issues_merge
-// has to pair each old record with its new one by their audio, carry nothing
-// in a preview, and confirmed leave every new record with all the old one
-// had, in the same place in its collection and playlists, the old records
-// gone and no key behind it; after which every audit is quiet but for the
-// book that really was deleted, which library_issues_remove takes. It would
-// catch a merge that deletes before it has carried, one that finishes a book
-// for someone part way through, one that pairs a record with the wrong book,
-// and audits that never agree the shelf is fixed.
+// The whole way round, as a session tidying a shelf goes it. Books are laid out the way they often arrive, each under its bare title, then curated
+// and listened to: a series and a place in it, a store id, a tag, chapters, a cover the server keeps, two accounts' progress and bookmarks, a
+// collection and a playlist of each account. audit_path says which folders do not carry their series, and its findings give the new names. The
+// folders are renamed the way a server cannot follow - one on storage that hands a moved folder a new inode sees what a copy and a delete make here -
+// and another book is deleted outright. Before a scan the server has noticed nothing; after it, audit_issues holds the old records, the library holds
+// each moved book twice, and audit_path still complains of the old ones. library_issues_merge has to pair each old record with its new one by their
+// audio, carry nothing in a preview, and confirmed leave every new record with all the old one had, in the same place in its collection and
+// playlists, the old records gone and no key behind it; after which every audit is quiet but for the book that really was deleted, which
+// library_issues_remove takes. It would catch a merge that deletes before it has carried, one that finishes a book for someone part way through, one
+// that pairs a record with the wrong book, and audits that never agree the shelf is fixed.
 func TestJourneyASeriesRenamedOnDiskIsPutBackTogether(t *testing.T) {
 	const author, saga = "Zzyzx Mover", "Zzyzx Saga"
 	const first, second, third = author + "/Zzyzx First Voyage", author + "/Zzyzx Second Voyage", author + "/" + saga + " - 03 - Zzyzx Third Voyage"
 	const stays, deleted = author + "/Zzyzx Staying Book", author + "/Zzyzx Deleted Book"
 
 	s := newDiskShelf(t, "Zzyzx Moved Shelf", "zzyzx-moved")
-	// every book a length of its own, so that no two hold the same audio byte
-	// for byte, and the two that move long enough that a listener part way
-	// through is not in the last ten seconds, where the server finishes a
-	// book for them
+	// every book a length of its own, so that no two hold the same audio byte for byte, and the two that move long enough that a listener part way
+	// through is not in the last ten seconds, where the server finishes a book for them
 	for file, seconds := range map[string]int{
 		first + "/01.mp3": 20, first + "/02.mp3": 21, second + "/01.mp3": 30, third + "/01.mp3": 4, stays + "/01.mp3": 5, deleted + "/01.mp3": 3,
 	} {
@@ -1008,8 +953,7 @@ func TestJourneyASeriesRenamedOnDiskIsPutBackTogether(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// and what its listeners leave: the first book finished some way short of
-	// its end, which a merge sending the place and the finish together would
+	// and what its listeners leave: the first book finished some way short of its end, which a merge sending the place and the finish together would
 	// turn back into a book begun again, and the second part way through
 	suite.Call(t, "user_progress_set", map[string]any{"item": ids[first], "position_s": 5})
 	suite.Call(t, "user_progress_set", map[string]any{"item": ids[first], "finished": true})
@@ -1048,8 +992,7 @@ func TestJourneyASeriesRenamedOnDiskIsPutBackTogether(t *testing.T) {
 		return found
 	}
 
-	// the path audit names the two folders that do not carry their series,
-	// and each finding is enough to write the new name from
+	// the path audit names the two folders that do not carry their series, and each finding is enough to write the new name from
 	renamed := map[string]string{}
 	said := regexp.MustCompile(`^folder "(.+)" does not say it is "([^"]+) #(\d+)"`)
 	found := pathFindings(t)
@@ -1109,10 +1052,8 @@ func TestJourneyASeriesRenamedOnDiskIsPutBackTogether(t *testing.T) {
 	if got := suite.Call(t, "item_get", map[string]any{"item": fresh[first]}); got["asin"] != nil || got["series"] != nil {
 		t.Fatalf("the new record already says what the old one did (%v), so there is nothing to carry", got)
 	}
-	// a server that keeps its metadata beside the audio reads both series
-	// back in one moment and may list them either way round; the server lists
-	// them as they were tied and no update of the same two reorders them, so
-	// the merge has to untie and tie them again
+	// a server that keeps its metadata beside the audio reads both series back in one moment and may list them either way round; the server lists
+	// them as they were tied and no update of the same two reorders them, so the merge has to untie and tie them again
 	suite.Call(t, "item_edit", map[string]any{"item": fresh[first], "series": []any{"Zzyzx Annals #7"}})
 	suite.Call(t, "item_edit", map[string]any{"item": fresh[first], "add_series": []any{saga + " #1"}})
 	if got := acctest.Strs(t, suite.Call(t, "item_get", map[string]any{"item": fresh[first]})["series"], "series"); !slices.Equal(got, []string{"Zzyzx Annals #7", saga + " #1"}) {
@@ -1294,15 +1235,11 @@ func TestJourneyASeriesRenamedOnDiskIsPutBackTogether(t *testing.T) {
 
 // --- folders that name their books ------------------------------------------------
 
-// A shelf laid out the way collectors lay one out - Author/Series/NN - Title,
-// Author/Title, and an author written in Cyrillic - read by the two audits
-// that compare folders with metadata. audit_series has to take the series
-// from the folder a book sits in, not from the whole path above it, to see a
-// book filed in the series folder but not linked to the series; audit_path
-// has to compare whole words, so a book retitled "It" in a folder called
-// "The Zzyzx Institute" is a mismatch, and has to keep Cyrillic letters, so
-// a correctly filed Russian book is not flagged and a misfiled one is. Each
-// finding is fixed the way it says and the audits read again.
+// A shelf laid out the way collectors lay one out - Author/Series/NN - Title, Author/Title, and an author written in Cyrillic - read by the two
+// audits that compare folders with metadata. audit_series has to take the series from the folder a book sits in, not from the whole path above it, to
+// see a book filed in the series folder but not linked to the series; audit_path has to compare whole words, so a book retitled "It" in a folder
+// called "The Zzyzx Institute" is a mismatch, and has to keep Cyrillic letters, so a correctly filed Russian book is not flagged and a misfiled one
+// is. Each finding is fixed the way it says and the audits read again.
 func TestJourneyFoldersNameTheirBooks(t *testing.T) {
 	const author, saga = "Zzyzx Folder Author", "Zzyzx Folder Saga"
 	first, second, third := author+"/"+saga+"/01 - Zzyzx First Voyage", author+"/"+saga+"/02 - Zzyzx Second Voyage", author+"/"+saga+"/03 - Zzyzx Third Voyage"
@@ -1357,8 +1294,7 @@ func TestJourneyFoldersNameTheirBooks(t *testing.T) {
 		}
 	})
 
-	// a folder carries its first printing's year, and a recording is never
-	// older than that: a year before it is a wrong match or a slip
+	// a folder carries its first printing's year, and a recording is never older than that: a year before it is a wrong match or a slip
 	t.Run("a year earlier than the folder's", func(t *testing.T) {
 		suite.Call(t, "item_edit", map[string]any{"item": ids[dated], "title": "Zzyzx Dated Book", "year": "1959"})
 		out := suite.Call(t, "audit_path", map[string]any{"library": s.name})
@@ -1380,8 +1316,7 @@ func TestJourneyFoldersNameTheirBooks(t *testing.T) {
 		}
 	})
 
-	// a book the record places in a series is filed where the series shows:
-	// the three voyages are, under the saga's own folder, and a book filed by
+	// a book the record places in a series is filed where the series shows: the three voyages are, under the saga's own folder, and a book filed by
 	// its title alone is not
 	t.Run("a series the folder does not say", func(t *testing.T) {
 		suite.Call(t, "item_edit", map[string]any{"item": ids[institute], "series": []any{saga + " #4"}})
@@ -1390,8 +1325,7 @@ func TestJourneyFoldersNameTheirBooks(t *testing.T) {
 			t.Fatalf("audit_path = %v, want the institute alone, placed in the saga by its record and not by its folder", found)
 		}
 
-		// filing by series is one collector's way, and a server told to leave
-		// the rule out says nothing of it, here or in audit_all's count
+		// filing by series is one collector's way, and a server told to leave the rule out says nothing of it, here or in audit_all's count
 		other := newUserWith(t, "zzyzx-files-another-way", abs.UserCreateRequest{}, tools.Options{AuditSkip: []string{"path-series"}})
 		if got := diskFindingIDs(t, other.call(t, "audit_path", map[string]any{"library": s.name})); len(got) != 0 {
 			t.Errorf("audit_path = %v on a server that leaves the series rule out", got)
@@ -1411,8 +1345,7 @@ func TestJourneyFoldersNameTheirBooks(t *testing.T) {
 
 // --- the files inside a book --------------------------------------------------
 
-// writeText writes a file of text into the shelf, for the files a book
-// carries beside its audio.
+// writeText writes a file of text into the shelf, for the files a book carries beside its audio.
 func (s *diskShelf) writeText(t *testing.T, rel, body string) {
 	t.Helper()
 
@@ -1444,10 +1377,8 @@ func trackOrder(t *testing.T, id string) []string {
 	return valuesIn(t, suite.Call(t, "item_get", map[string]any{"item": id, "files": true})["track_list"], "track_list", "filename")
 }
 
-// A book whose files play in the wrong order, and whose two ebooks open the
-// wrong one: item_edit puts the tracks in order, the chapters, one to a file
-// as the scanner cut them, going with their files, and chooses the ebook
-// readers open. A plain rescan keeps it all.
+// A book whose files play in the wrong order, and whose two ebooks open the wrong one: item_edit puts the tracks in order, the chapters, one to a
+// file as the scanner cut them, going with their files, and chooses the ebook readers open. A plain rescan keeps it all.
 func TestJourneyTracksReorderedAndEbookChosen(t *testing.T) {
 	const book = "Zzyzx Track Author/Zzyzx Track Book"
 
@@ -1518,8 +1449,7 @@ func TestJourneyTracksReorderedAndEbookChosen(t *testing.T) {
 	}
 }
 
-// Stray files beside a book's audio - a note, a second ebook - taken out one
-// at a time and off the disk, while the audio and the cover, whose removal
+// Stray files beside a book's audio - a note, a second ebook - taken out one at a time and off the disk, while the audio and the cover, whose removal
 // the server would not carry through the book, are refused.
 func TestJourneyOneFileDeleted(t *testing.T) {
 	const book = "Zzyzx Stray Author/Zzyzx Stray Book"
@@ -1562,8 +1492,7 @@ func TestJourneyOneFileDeleted(t *testing.T) {
 	}
 }
 
-// A book in three files merged into one m4b: previewed at its own quality,
-// then merged, waited for and read back. The m4b is in the folder, the files
+// A book in three files merged into one m4b: previewed at its own quality, then merged, waited for and read back. The m4b is in the folder, the files
 // it was made from are not, and it plays for as long as they did.
 func TestJourneyMergedIntoOneM4B(t *testing.T) {
 	const book = "Zzyzx Merge Author/Zzyzx Merge Book"
@@ -1606,8 +1535,7 @@ func TestJourneyMergedIntoOneM4B(t *testing.T) {
 	}
 }
 
-// A book kept in disc folders, two of whose files share a name: item_get
-// says which folder each file is in, and item_edit takes the play order by
+// A book kept in disc folders, two of whose files share a name: item_get says which folder each file is in, and item_edit takes the play order by
 // those paths, refusing a name two files carry.
 func TestJourneyDiscFolders(t *testing.T) {
 	const book = "Zzyzx Disc Author/Zzyzx Disc Book"
@@ -1651,10 +1579,8 @@ func TestJourneyDiscFolders(t *testing.T) {
 	}
 }
 
-// Chapters that are not cut along the files, one running out of the first
-// file into the second, cannot follow the files to a new order: the files
-// are reordered, the chapters are left where they were, and the answer says
-// so.
+// Chapters that are not cut along the files, one running out of the first file into the second, cannot follow the files to a new order: the files are
+// reordered, the chapters are left where they were, and the answer says so.
 func TestJourneyChaptersAcrossFilesAreLeft(t *testing.T) {
 	const book = "Zzyzx Span Author/Zzyzx Span Book"
 
@@ -1692,9 +1618,8 @@ func TestJourneyChaptersAcrossFilesAreLeft(t *testing.T) {
 	}
 }
 
-// A book merged at a quality chosen for it and not its own: the preview
-// says what was asked, a quality no audiobook has is refused, and the m4b
-// made is at what was asked.
+// A book merged at a quality chosen for it and not its own: the preview says what was asked, a quality no audiobook has is refused, and the m4b made
+// is at what was asked.
 func TestJourneyMergedAtAChosenQuality(t *testing.T) {
 	const book = "Zzyzx Quality Author/Zzyzx Quality Book"
 
@@ -1755,13 +1680,11 @@ func TestJourneyMergedAtAChosenQuality(t *testing.T) {
 	}
 }
 
-// A merge stopped while it runs: the book is long enough that the server is
-// still encoding when the cancel lands. The call that started the merge says
-// it made no m4b, and the book and its folder are as they were.
+// A merge stopped while it runs: the book is long enough that the server is still encoding when the cancel lands. The call that started the merge
+// says it made no m4b, and the book and its folder are as they were.
 func TestJourneyMergeCancelled(t *testing.T) {
 	const book = "Zzyzx Halt Author/Zzyzx Halt Book"
-	// an uncancelled merge of three files of eight hours took the server 52
-	// seconds; the cancel lands inside the first
+	// an uncancelled merge of three files of eight hours took the server 52 seconds; the cancel lands inside the first
 	const hours = 4
 
 	s := newDiskShelf(t, "Zzyzx Halt Shelf", "zzyzx-halt")
@@ -1772,8 +1695,7 @@ func TestJourneyMergeCancelled(t *testing.T) {
 	s.open(t, 1)
 	id := s.ids(t)[book]
 	onDisk := s.onDisk(t)
-	// silence is stored at next to no bitrate, under what an m4b is made at,
-	// so the merge is told one
+	// silence is stored at next to no bitrate, under what an m4b is made at, so the merge is told one
 	merge64 := map[string]any{"item": id, "m4b": true, "confirm": true, "bitrate_kbps": 64}
 	if msg := suite.CallErr(t, "item_embed_metadata", map[string]any{"item": id, "m4b": true}); !strings.Contains(msg, "pass bitrate_kbps") {
 		t.Errorf("a book stored under 16k, merged at its own bitrate: %s", msg)

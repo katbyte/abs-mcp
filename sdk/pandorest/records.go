@@ -7,8 +7,8 @@ import (
 	"strings"
 )
 
-// errInNamedRecord is a place whose path goes into a record the document names, where the operation's answer is that record and not one of
-// its own: the place is not in this document, as when the server the document is read from answers with the record alone.
+// errInNamedRecord is a place whose path goes into a record the document names, where the operation's answer is that record and not one of its own:
+// the place is not in this document, as when the server the document is read from answers with the record alone.
 var errInNamedRecord = errors.New("the place is inside a record the document names")
 
 // recordAt is a place the scan cannot follow and the record the source writes there.
@@ -18,14 +18,14 @@ type recordAt struct {
 	record string
 }
 
-// recordsAt name the record at each place where the source writes one through something the scan cannot follow, an object a middleware
-// attaches or a loader it cannot read. There the document refers to the record, rather than keeping a copy of what one answer happened to
-// show, and what the server sends there that the record lacks is added to it.
+// recordsAt name the record at each place where the source writes one through something the scan cannot follow, an object a middleware attaches or a
+// loader it cannot read. There the document refers to the record, rather than keeping a copy of what one answer happened to show, and what the server
+// sends there that the record lacks is added to it.
 var recordsAt = []recordAt{
 	// AuthorController.findOne: libraryItems.map((li) => li.toOldJSONMinified())
 	{"Author .libraryItems[]", "LibraryItemMinified"},
-	// Playlist.toOldJSONExpanded: a book as libraryItem.toOldJSONExpanded(), an episode's show as toOldJSONMinified(), which the expanded
-	// record holds every field of; the episode as pmi.mediaItem.toOldJSONExpanded(libraryItem.id)
+	// Playlist.toOldJSONExpanded: a book as libraryItem.toOldJSONExpanded(), an episode's show as toOldJSONMinified(), which the expanded record
+	// holds every field of; the episode as pmi.mediaItem.toOldJSONExpanded(libraryItem.id)
 	{"Playlist .items[].libraryItem", "LibraryItemExpanded"},
 	{"Playlist .items[].episode", "PodcastEpisode"},
 	// LibraryController.getUserPlaylistsForLibrary: the playlists as playlist.toOldJSONExpanded()
@@ -48,14 +48,14 @@ var recordsAt = []recordAt{
 	{"GET /api/users/online 200 .usersOnline[].session", "PlaybackSessionForClient"},
 	// UserController.findAll: a user's latest session from Database.getPlaybackSessions, written by its toJSON
 	{"UserForBrowser .latestSession", "PlaybackSession"},
-	// ShareController.getMediaItemShareBySlug: the share as ShareManager holds it for clients, with its playback session as toJSONForClient
-	// writes it; and an item's share
+	// ShareController.getMediaItemShareBySlug: the share as ShareManager holds it for clients, with its playback session as toJSONForClient writes
+	// it; and an item's share
 	{"GET /public/share/{slug} 200 .", "MediaItemShareForClient"},
 	{"LibraryItemExpanded .mediaItemShare", "MediaItemShareForClient"},
 	{"MediaItemShareForClient .playbackSession", "PlaybackSessionForClient"},
 
-	// the stored records, outer ones first, so the records inside them are stated at the one record rather than at each copy: a book's audio
-	// files and an episode's, and the tracks Book.getTracklist and PodcastEpisode make of them for playing
+	// the stored records, outer ones first, so the records inside them are stated at the one record rather than at each copy: a book's audio files
+	// and an episode's, and the tracks Book.getTracklist and PodcastEpisode make of them for playing
 	{"LibraryItem .media.audioFiles[]", "AudioFile"},
 	{"LibraryItemExpanded .media.audioFiles[]", "AudioFile"},
 	{"PodcastEpisode .audioFile", "AudioFile"},
@@ -117,16 +117,16 @@ var recordsAt = []recordAt{
 	{"POST /api/emails/ereader-devices 200 .ereaderDevices[]", "EreaderDevice"},
 	{"POST /api/me/ereader-devices body .ereaderDevices[]", "EreaderDevice"},
 	{"POST /api/me/ereader-devices 200 .ereaderDevices[]", "EreaderDevice"},
-	// a podcast feed's episodes as utils/podcastUtils reads them, and the ones a client picks from them to download; then their enclosure, and
-	// a stored episode's, which PodcastEpisode.toOldJSON writes in the same shape
+	// a podcast feed's episodes as utils/podcastUtils reads them, and the ones a client picks from them to download; then their enclosure, and a
+	// stored episode's, which PodcastEpisode.toOldJSON writes in the same shape
 	{"POST /api/podcasts/feed 200 .podcast.episodes[]", "RssPodcastEpisode"},
 	{"GET /api/podcasts/{id}/checknew 200 .episodes[]", "RssPodcastEpisode"},
 	{"GET /api/podcasts/{id}/search-episode 200 .episodes[].episode", "RssPodcastEpisode"},
 	{"POST /api/podcasts/{id}/download-episodes body .[]", "RssPodcastEpisode"},
 	{"RssPodcastEpisode .enclosure", "PodcastEpisodeEnclosure"},
 	{"PodcastEpisode .enclosure", "PodcastEpisodeEnclosure"},
-	// PodcastController's batch calls name each episode by its show and its own id, and validateEpisodeBatchEntries checks them; an update
-	// gives each the fields buildEpisodeUpdatePayload takes, as one episode's update does, and the episodes got are toOldJSONExpanded
+	// PodcastController's batch calls name each episode by its show and its own id, and validateEpisodeBatchEntries checks them; an update gives each
+	// the fields buildEpisodeUpdatePayload takes, as one episode's update does, and the episodes got are toOldJSONExpanded
 	{"POST /api/podcasts/episodes/batch/get body .episodes[]", "EpisodeRef"},
 	{"POST /api/podcasts/episodes/batch/delete body .episodes[]", "EpisodeRef"},
 	{"POST /api/podcasts/episodes/batch/download body .episodes[]", "EpisodeRef"},
@@ -161,12 +161,12 @@ var recordsAt = []recordAt{
 	{"LibraryItem .media.metadata", "MediaMetadata"},
 	{"PlaybackSession .mediaMetadata", "MediaMetadata"},
 	{"PlaybackSessionForClient .mediaMetadata", "MediaMetadata"},
-	// ApiRouter.getUserListeningStatsHelpers: an account's listening stats, its own or another's, with each item's time beside what its
-	// session played
+	// ApiRouter.getUserListeningStatsHelpers: an account's listening stats, its own or another's, with each item's time beside what its session
+	// played
 	{"GET /api/me/listening-stats 200 .", "ListeningStats"},
 	{"GET /api/users/{id}/listening-stats 200 .", "ListeningStats"},
-	// LibraryItemController.updateMedia and batchUpdate hand an item's media what they are sent for it, which Book and Podcast
-	// updateFromRequest read alike
+	// LibraryItemController.updateMedia and batchUpdate hand an item's media what they are sent for it, which Book and Podcast updateFromRequest read
+	// alike
 	{"PATCH /api/items/{id}/media body .", "MediaUpdate"},
 	{"POST /api/items/batch/update body .[].mediaPayload", "MediaUpdate"},
 	// the filter data a library's lists are built from, beside the library or on its own
@@ -189,12 +189,12 @@ var recordsAt = []recordAt{
 	{"PATCH /api/users/{id} body .permissions", "UserPermissions"},
 }
 
-// storedRecords are the records the source keeps as JSON in a column and writes back as it was stored, which it describes in a typedef or a
-// class but never writes through a method the scan can name, so the scan makes a copy at every place: each is made here from what the scan
-// found at its places in recordsAt, so the answers fill one record rather than one copy a place.
+// storedRecords are the records the source keeps as JSON in a column and writes back as it was stored, which it describes in a typedef or a class but
+// never writes through a method the scan can name, so the scan makes a copy at every place: each is made here from what the scan found at its places
+// in recordsAt, so the answers fill one record rather than one copy a place.
 var storedRecords = []string{
-	// models/Book.js AudioFileObject, AudioTrack, ChapterObject and EBookFileObject, models/LibraryItem.js LibraryFileObject, and the
-	// metadata and tags each file carries, written by objects/metadata FileMetadata and AudioMetaTags
+	// models/Book.js AudioFileObject, AudioTrack, ChapterObject and EBookFileObject, models/LibraryItem.js LibraryFileObject, and the metadata and
+	// tags each file carries, written by objects/metadata FileMetadata and AudioMetaTags
 	"AudioFile", "AudioTrack", "Chapter", "EBookFile", "LibraryFile", "FileMetadata", "AudioMetaTags",
 	// a book's authors and series as Book.oldMetadataToJSON writes them, the shapes Author.toJSONMinimal and Series.toJSONMinimal write
 	"AuthorMinimal", "SeriesMinimal",
@@ -211,17 +211,16 @@ var storedRecords = []string{
 	"PlaybackSessionUser", "MediaMetadata",
 	// the listening stats one helper writes for two routes, and models/User.js getDefaultPermissionsForUserType, what an account may do
 	"ListeningStats", "ListeningStatsItem", "UserPermissions",
-	// objects/PodcastEpisodeDownload.js, held by PodcastManager where the scan cannot see it, a library's filter data, which a cache holds,
-	// and a search's book or podcast found
+	// objects/PodcastEpisodeDownload.js, held by PodcastManager where the scan cannot see it, a library's filter data, which a cache holds, and a
+	// search's book or podcast found
 	"PodcastEpisodeDownload", "LibraryFilterData", "LibrarySearchMatch",
-	// what an item's media is changed with, one item or many; an episode named by its show and its own id, and what it is changed with,
-	// one or many
+	// what an item's media is changed with, one item or many; an episode named by its show and its own id, and what it is changed with, one or many
 	"MediaUpdate", "EpisodeRef", "EpisodeChange", "EpisodeUpdate",
 }
 
-// applyRecordsAt points each place at its record, making the place when the scan did not see the field, and returns the places it could not
-// find, whose record, record or operation the document does not have, for the report. A record named in stored is made from what the scan
-// found at its places. A place inside them that is not as stated is an error, so the statement is mended when the source changes.
+// applyRecordsAt points each place at its record, making the place when the scan did not see the field, and returns the places it could not find,
+// whose record, record or operation the document does not have, for the report. A record named in stored is made from what the scan found at its
+// places. A place inside them that is not as stated is an error, so the statement is mended when the source changes.
 func applyRecordsAt(doc *document, all []recordAt, stored []string) (missing []string, err error) {
 	for _, r := range all {
 		root, path, err := placeRoot(doc, r.at)
@@ -257,9 +256,9 @@ func applyRecordsAt(doc *document, all []recordAt, stored []string) (missing []s
 	return missing, nil
 }
 
-// widenWritten makes each whole number the source writes out in a stored record a number seen whole, as the scan does with a value it cannot
-// tell: the record is one record at places the scan cannot all see, so the 0 written at one says nothing of the rest. The names of whole
-// numbers settle it once the answers are in.
+// widenWritten makes each whole number the source writes out in a stored record a number seen whole, as the scan does with a value it cannot tell:
+// the record is one record at places the scan cannot all see, so the 0 written at one says nothing of the rest. The names of whole numbers settle it
+// once the answers are in.
 func widenWritten(s *schema) {
 	if s == nil || s.Ref != "" {
 		return
@@ -275,8 +274,8 @@ func widenWritten(s *schema) {
 	}
 }
 
-// placeRoot is the schema a place starts from, a record or an operation's JSON answer or body, and the path into it; nil for a record or an
-// operation the document does not have.
+// placeRoot is the schema a place starts from, a record or an operation's JSON answer or body, and the path into it; nil for a record or an operation
+// the document does not have.
 func placeRoot(doc *document, at string) (**schema, string, error) {
 	head, path, ok := strings.Cut(at, " .")
 	if !ok {
@@ -314,9 +313,9 @@ func placeRoot(doc *document, at string) (**schema, string, error) {
 	return nil, "", fmt.Errorf("record at %s: a place is a record, or a method, path and status or body, before its path", at)
 }
 
-// setAt puts s at the path under root, and returns what was there: fields by name, a list's items by [], and the root itself for an empty
-// path. A field the path ends in is made when its record lacks it, as is any field of a record the scan saw nothing of, and a step the scan
-// left untyped is made what the path says it is; any other step the record lacks, or has as something else, is an error.
+// setAt puts s at the path under root, and returns what was there: fields by name, a list's items by [], and the root itself for an empty path. A
+// field the path ends in is made when its record lacks it, as is any field of a record the scan saw nothing of, and a step the scan left untyped is
+// made what the path says it is; any other step the record lacks, or has as something else, is an error.
 func setAt(root **schema, path string, s *schema) (*schema, error) {
 	if path == "" {
 		old := clone(*root)

@@ -21,9 +21,8 @@ func mp4Box(typ string, body ...[]byte) []byte {
 	return append(append(out, typ...), b...)
 }
 
-// m4b is a minimal MP4 file whose one track's sample description is entry
-// ("mp4a" plays, "drms" is an iTunes FairPlay book), its audio cut short
-// by cut bytes.
+// m4b is a minimal MP4 file whose one track's sample description is entry ("mp4a" plays, "drms" is an iTunes FairPlay book), its audio cut short by
+// cut bytes.
 func m4b(entry string, cut int) []byte {
 	desc := mp4Box(entry, make([]byte, 28))
 	stsd := mp4Box("stsd", make([]byte, 4), binary.BigEndian.AppendUint32(nil, 1), desc)
@@ -32,8 +31,7 @@ func m4b(entry string, cut int) []byte {
 	return f[:len(f)-cut]
 }
 
-// serveFiles answers the file route with the bytes given by item and ino,
-// with ranges, the way the server's static handler does; an ino of "boom"
+// serveFiles answers the file route with the bytes given by item and ino, with ranges, the way the server's static handler does; an ino of "boom"
 // fails.
 func serveFiles(f *fakeABS, files map[string][]byte) {
 	f.mux.HandleFunc("GET /api/items/{id}/file/{ino}", func(w http.ResponseWriter, r *http.Request) {
@@ -69,10 +67,8 @@ func libraryFile(name, kind string) string {
 	return `{"ino":"x","fileType":"` + kind + `","metadata":{"filename":"` + name + `","ext":"` + name[strings.LastIndex(name, "."):] + `"}}`
 }
 
-// audit_unplayable over one book of each kind: the locked ones found and
-// named worst first, the misnamed one found as playing, the ones that play
-// left alone, a file the server fails to send left unknown rather than
-// clean, and no file read that could not be locked.
+// audit_unplayable over one book of each kind: the locked ones found and named worst first, the misnamed one found as playing, the ones that play
+// left alone, a file the server fails to send left unknown rather than clean, and no file read that could not be locked.
 func TestAuditUnplayable(t *testing.T) {
 	t.Parallel()
 
@@ -147,8 +143,7 @@ func TestAuditUnplayable(t *testing.T) {
 	if u := list(t, out["unchecked"]); len(u) != 1 || u[0]["id"] != "i8" || !strings.Contains(fmt.Sprint(u[0]["why"]), "500") {
 		t.Errorf("unchecked = %v, want i8 with the server's 500", u)
 	}
-	// every m4b but the excluded one and the one the server failed to
-	// send, and the aac named .mp3; never an mp3 holding mp3
+	// every m4b but the excluded one and the one the server failed to send, and the aac named .mp3; never an mp3 holding mp3
 	if n := num(t, out["files_read"]); n != 7 {
 		t.Errorf("files_read = %d, want 7", n)
 	}
@@ -171,10 +166,8 @@ func TestAuditUnplayable(t *testing.T) {
 	}
 }
 
-// The server failing as a whole - its proxy down, the key refused - stops
-// the audit and says so, where a file gone from disk is only that file
-// unchecked; and a file whose first bytes are no audio format known is
-// unchecked, not clean.
+// The server failing as a whole - its proxy down, the key refused - stops the audit and says so, where a file gone from disk is only that file
+// unchecked; and a file whose first bytes are no audio format known is unchecked, not clean.
 func TestAuditUnplayableServerOrFile(t *testing.T) {
 	t.Parallel()
 
@@ -212,8 +205,7 @@ func TestAuditUnplayableServerOrFile(t *testing.T) {
 	}
 }
 
-// A listing or batch the server fails is the audit failing, never a
-// library with nothing unplayable in it.
+// A listing or batch the server fails is the audit failing, never a library with nothing unplayable in it.
 func TestAuditUnplayableServerFails(t *testing.T) {
 	t.Parallel()
 
@@ -226,9 +218,8 @@ func TestAuditUnplayableServerFails(t *testing.T) {
 	}
 }
 
-// With decode, a file that plays is played at its start, middle and end,
-// and one with noise through its middle is found damaged; a locked one is
-// not played at all.
+// With decode, a file that plays is played at its start, middle and end, and one with noise through its middle is found damaged; a locked one is not
+// played at all.
 func TestAuditUnplayableDecode(t *testing.T) {
 	t.Parallel()
 	needFFmpeg(t)

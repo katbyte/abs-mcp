@@ -15,21 +15,16 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// The folder is the collector's own record of what a book is; the metadata
-// is whatever the last match wrote. When they disagree the match was usually
-// wrong. But folders and titles are both written by hand in a dozen styles -
-// "Series - 03 - Title", "Title: Series, Book 3", "Title (Unabridged)",
-// "Title Disc 1" - so both are reduced to the words that name the book
-// before they are compared, or the audit reports the style rather than the
+// The folder is the collector's own record of what a book is; the metadata is whatever the last match wrote. When they disagree the match was usually
+// wrong. But folders and titles are both written by hand in a dozen styles - "Series - 03 - Title", "Title: Series, Book 3", "Title (Unabridged)",
+// "Title Disc 1" - so both are reduced to the words that name the book before they are compared, or the audit reports the style rather than the
 // mismatch (393 findings over 1316 items on 2026-09-13, a dozen of them real).
 
 var (
-	// " - " between segments of a folder or title; either side of the dash
-	// may be missing its space ("04- Title"), but a hyphenated name may not
-	// be split ("Adler-Olsen")
+	// " - " between segments of a folder or title; either side of the dash may be missing its space ("04- Title"), but a hyphenated name may not be
+	// split ("Adler-Olsen")
 	pathSegment = regexp.MustCompile(`\s+[-–]\s*|\s*[-–]\s+`)
-	// "(Unabridged)", "[Disc 1]", "(Narrator Name)": a parenthetical never
-	// names the book
+	// "(Unabridged)", "[Disc 1]", "(Narrator Name)": a parenthetical never names the book
 	pathParen = regexp.MustCompile(`\s*[(\[][^)\]]*[)\]]`)
 	// "Disc 1", "CD 2", "Part 3" trailing a title, and "v2" trailing a folder
 	pathTrailer = regexp.MustCompile(`(?i)(\s+(disc|cd|part)\s*\d+|\s+v\d+)\s*$`)
@@ -43,16 +38,13 @@ var (
 	pathVersus = regexp.MustCompile(`\bvs\b`)
 )
 
-// pathWords reduces a folder or title to comparable words: lower-case, no
-// punctuation, no leading zeros, "vs" written out.
+// pathWords reduces a folder or title to comparable words: lower-case, no punctuation, no leading zeros, "vs" written out.
 func pathWords(s string) string {
 	return pathVersus.ReplaceAllString(pathZeros.ReplaceAllString(norm(s), "$1"), "versus")
 }
 
-// titleNames returns the ways a title may name the book, most complete
-// first: whole, without its subtitle, and the part after or before a dash
-// when a series or author was written into it ("Bridge, Book 2 - Idoru",
-// "Master of the Revels - A Return to D.O.D.O.").
+// titleNames returns the ways a title may name the book, most complete first: whole, without its subtitle, and the part after or before a dash when a
+// series or author was written into it ("Bridge, Book 2 - Idoru", "Master of the Revels - A Return to D.O.D.O.").
 func titleNames(s string) []string {
 	s = pathStrip(s)
 	names := pathNameSet{}
@@ -67,10 +59,8 @@ func titleNames(s string) []string {
 	return names.out
 }
 
-// folderNames returns the ways a folder may name the book: whole, for the
-// "Series, Vol. 4" style where the number is the name, and its last worded
-// segment, which is the book in "Series - 03 - Title". The series in front
-// is never enough on its own: "Jumper - 4 - Exo" does not name "Jumper
+// folderNames returns the ways a folder may name the book: whole, for the "Series, Vol. 4" style where the number is the name, and its last worded
+// segment, which is the book in "Series - 03 - Title". The series in front is never enough on its own: "Jumper - 4 - Exo" does not name "Jumper
 // Series Bk 4".
 func folderNames(s string) []string {
 	s = pathStrip(s)
@@ -89,16 +79,14 @@ func folderNames(s string) []string {
 	return names.out
 }
 
-// pathStrip removes what never names the book: parentheticals, disc and
-// version trailers, and a leading track number.
+// pathStrip removes what never names the book: parentheticals, disc and version trailers, and a leading track number.
 func pathStrip(s string) string {
 	s = pathParen.ReplaceAllString(s, "")
 	s = pathTrailer.ReplaceAllString(s, "")
 	return pathLead.ReplaceAllString(s, "")
 }
 
-// pathNameSet collects distinct comparable names, dropping any that could
-// not be one: a series number is not a name, though "2001" and "1984" are.
+// pathNameSet collects distinct comparable names, dropping any that could not be one: a series number is not a name, though "2001" and "1984" are.
 type pathNameSet struct {
 	out  []string
 	seen map[string]bool
@@ -118,10 +106,8 @@ func (n *pathNameSet) add(v string) bool {
 	return true
 }
 
-// pathAgree reports whether any name for the folder and any name for the
-// title is contained in the other, word for word: a book matched to "It" in
-// a folder called "The Institute" is not named by its folder, though the
-// letters are there.
+// pathAgree reports whether any name for the folder and any name for the title is contained in the other, word for word: a book matched to "It" in a
+// folder called "The Institute" is not named by its folder, though the letters are there.
 func pathAgree(folder, title []string) bool {
 	for _, f := range folder {
 		for _, t := range title {
@@ -133,28 +119,22 @@ func pathAgree(folder, title []string) bool {
 	return false
 }
 
-// containsWords reports whether the words of part appear together in whole,
-// both already reduced to space-separated words.
+// containsWords reports whether the words of part appear together in whole, both already reduced to space-separated words.
 func containsWords(whole, part string) bool {
 	return strings.Contains(" "+whole+" ", " "+part+" ")
 }
 
-// checkPath flags items whose folder name does not name their title, or
-// whose parent folder names neither an author, nor the book's series, nor a
-// genre it carries: a sign of a wrong match or a misfiled folder in an
-// Author/Title, Author/Series/Title or Series/Title layout. A folder that
-// passes is then held to its year and to the series the record places it in.
-// This is the check with every rule on; a server runs registry.pathRules.
+// checkPath flags items whose folder name does not name their title, or whose parent folder names neither an author, nor the book's series, nor a
+// genre it carries: a sign of a wrong match or a misfiled folder in an Author/Title, Author/Series/Title or Series/Title layout. A folder that passes
+// is then held to its year and to the series the record places it in. This is the check with every rule on; a server runs registry.pathRules.
 func checkPath(it *abs.LibraryItemMinified) (string, bool) {
 	return pathRules{series: true}.check(it)
 }
 
-// pathRules is the path check as one server runs it. Most of it finds
-// mistakes; a rule that is one collector's way of filing can be left out
+// pathRules is the path check as one server runs it. Most of it finds mistakes; a rule that is one collector's way of filing can be left out
 // (Options.AuditSkip).
 type pathRules struct {
-	// series reports a book the record places in a series when its folder
-	// does not say so
+	// series reports a book the record places in a series when its folder does not say so
 	series bool
 }
 
@@ -181,8 +161,7 @@ func (p pathRules) check(it *abs.LibraryItemMinified) (string, bool) {
 		authorOK = false
 		baseWords := pathWords(pathParen.ReplaceAllString(base, ""))
 		for p := range strings.SplitSeq(parent, "/") {
-			// "psychology/Blink": a folder with no capital in it is a
-			// shelf, not a person; people write names with capitals
+			// "psychology/Blink": a folder with no capital in it is a shelf, not a person; people write names with capitals
 			if p == strings.ToLower(p) {
 				authorOK = true
 				continue
@@ -191,9 +170,8 @@ func (p pathRules) check(it *abs.LibraryItemMinified) (string, bool) {
 				if np == "" {
 					continue
 				}
-				// "DragonLance/DragonLance Chronicles 1 - ...": a folder
-				// whose children repeat its name is a series or collection
-				// folder, not an author's
+				// "DragonLance/DragonLance Chronicles 1 - ...": a folder whose children repeat its name is a series or collection folder, not an
+				// author's
 				if strings.HasPrefix(baseWords, np) {
 					authorOK = true
 				}
@@ -236,10 +214,8 @@ func (p pathRules) check(it *abs.LibraryItemMinified) (string, bool) {
 }
 
 var (
-	// a book's place in its series, alone between dashes or closing what is
-	// there: "03", "4", "07.5", "Bromeliad 1", "Vol. 11". Three digits or
-	// more is a title or a year, and so is a number joined to a word
-	// ("Catch-22")
+	// a book's place in its series, alone between dashes or closing what is there: "03", "4", "07.5", "Bromeliad 1", "Vol. 11". Three digits or more
+	// is a title or a year, and so is a number joined to a word ("Catch-22")
 	pathPlace = regexp.MustCompile(`(^|\s)\d{1,2}(\.\d+)?$`)
 	// the same as a word anywhere among a folder's words
 	pathPlaceWord = regexp.MustCompile(`(^| )\d{1,2}( |$)`)
@@ -247,17 +223,12 @@ var (
 	pathArticle = regexp.MustCompile(`^(the|a|an) `)
 )
 
-// checkPathSeries flags a book its record places in a series when nothing in
-// its path says so: "Salvation Lost" beside "Salvation Sequence - 03 - The
-// Saints of Salvation". A path says so with a place in the folder's name,
-// whatever the series is called there ("Void Trilogy - 02 - ...", "Bromeliad
-// 1 - Truckers", "Konosuba, Vol. 01"); with the series' name and a number
-// anywhere in it ("Sourcery (Discworld 5)"); or with a folder above the book
-// that is the series' and not the author's. The book a series is named after
-// is held to it too, as "Ringworld" does not sort beside "Ringworld - 02 -
-// The Ringworld Engineers". A series the record gives no place in is left
-// alone: the stores list collections and imprints as series, and nobody
-// files by those.
+// checkPathSeries flags a book its record places in a series when nothing in its path says so: "Salvation Lost" beside "Salvation Sequence - 03 - The
+// Saints of Salvation". A path says so with a place in the folder's name, whatever the series is called there ("Void Trilogy - 02 - ...", "Bromeliad
+// 1 - Truckers", "Konosuba, Vol. 01"); with the series' name and a number anywhere in it ("Sourcery (Discworld 5)"); or with a folder above the book
+// that is the series' and not the author's. The book a series is named after is held to it too, as "Ringworld" does not sort beside "Ringworld - 02 -
+// The Ringworld Engineers". A series the record gives no place in is left alone: the stores list collections and imprints as series, and nobody files
+// by those.
 func checkPathSeries(rel string, m *abs.LibraryItemMinifiedMediaMetadata) (string, bool) {
 	placed := placedSeries(m)
 	if len(placed) == 0 {
@@ -288,8 +259,7 @@ func checkPathSeries(rel string, m *abs.LibraryItemMinifiedMediaMetadata) (strin
 				if np = pathArticle.ReplaceAllString(np, ""); np == "" {
 					continue
 				}
-				// "DragonLance/DragonLance Chronicles 1 - ...": a folder its
-				// children repeat is a series' whatever the record calls it
+				// "DragonLance/DragonLance Chronicles 1 - ...": a folder its children repeat is a series' whatever the record calls it
 				if strings.HasPrefix(pathArticle.ReplaceAllString(words, "")+" ", np+" ") {
 					return "", false
 				}
@@ -306,18 +276,14 @@ func checkPathSeries(rel string, m *abs.LibraryItemMinifiedMediaMetadata) (strin
 	return fmt.Sprintf("folder %q does not say it is %s", base, strings.Join(placed, ", ")), true
 }
 
-// pathSeriesName is a series' name as comparable words, without the article
-// folders drop.
+// pathSeriesName is a series' name as comparable words, without the article folders drop.
 func pathSeriesName(s string) string {
 	return pathArticle.ReplaceAllString(pathWords(s), "")
 }
 
-// placedSeries are the series a record gives the book a place in, written as
-// the record shows them ("Discworld #17"). A listing writes a book's series
-// on one line with commas between, and a name may hold a comma of its own
-// ("Creatures, Crystals and Dragons #1"), so a part with no place is taken
-// for the start of the name after it. A list filtered by series sends that
-// one apart.
+// placedSeries are the series a record gives the book a place in, written as the record shows them ("Discworld #17"). A listing writes a book's
+// series on one line with commas between, and a name may hold a comma of its own ("Creatures, Crystals and Dragons #1"), so a part with no place is
+// taken for the start of the name after it. A list filtered by series sends that one apart.
 func placedSeries(m *abs.LibraryItemMinifiedMediaMetadata) []string {
 	var out []string
 	if s := m.Series; s != nil {
@@ -340,8 +306,7 @@ func placedSeries(m *abs.LibraryItemMinifiedMediaMetadata) []string {
 	return out
 }
 
-// pathNamesAuthor reports whether a folder above a book is one of its
-// authors', written either way round.
+// pathNamesAuthor reports whether a folder above a book is one of its authors', written either way round.
 func pathNamesAuthor(folder string, m *abs.LibraryItemMinifiedMediaMetadata) bool {
 	np := pathWords(folder)
 	for a := range strings.SplitSeq(m.AuthorDisplay(), ",") {
@@ -360,11 +325,9 @@ var (
 	pathYearWhole = regexp.MustCompile(`^(?:19|20)\d\d$`)
 )
 
-// checkPathYear flags a book whose year is earlier than every year its folder
-// carries. Collectors write the first printing's year ("Dune (1965)") or the
-// recording's, and either way the recording cannot be older: an earlier year
-// is another book or an older edition matched, or a year mistyped. A later
-// year is what a first printing's folder looks like, so it is not reported.
+// checkPathYear flags a book whose year is earlier than every year its folder carries. Collectors write the first printing's year ("Dune (1965)") or
+// the recording's, and either way the recording cannot be older: an earlier year is another book or an older edition matched, or a year mistyped. A
+// later year is what a first printing's folder looks like, so it is not reported.
 func checkPathYear(base string, m *abs.LibraryItemMinifiedMediaMetadata) (string, bool) {
 	have := m.PublishedYear
 	if len(have) < 4 || !pathYearWhole.MatchString(have[:4]) {
@@ -372,8 +335,7 @@ func checkPathYear(base string, m *abs.LibraryItemMinifiedMediaMetadata) (string
 	}
 	have = have[:4]
 
-	// a number the book's name carries is its name, not a year: "1984 -
-	// Original Adaptation", "The Year 2000 Problem (1999)"
+	// a number the book's name carries is its name, not a year: "1984 - Original Adaptation", "The Year 2000 Problem (1999)"
 	named := " " + pathWords(m.Title+" "+m.Subtitle) + " "
 	var years []string
 	take := func(s string) {
@@ -386,8 +348,7 @@ func checkPathYear(base string, m *abs.LibraryItemMinifiedMediaMetadata) (string
 	for _, g := range pathBracketed.FindAllStringSubmatch(base, -1) {
 		take(g[1])
 	}
-	// "2003 - Title", the layout Audiobookshelf itself reads a year from, and
-	// "Title - 2003"; a folder that is only a number is a title
+	// "2003 - Title", the layout Audiobookshelf itself reads a year from, and "Title - 2003"; a folder that is only a number is a title
 	if segs := pathSegment.Split(pathBracketed.ReplaceAllString(base, ""), -1); len(segs) > 1 {
 		for _, s := range segs {
 			if s = strings.TrimSpace(s); pathYearWhole.MatchString(s) {
@@ -402,9 +363,8 @@ func checkPathYear(base string, m *abs.LibraryItemMinifiedMediaMetadata) (string
 	return fmt.Sprintf("folder %q says %s but the year is %s, earlier than the folder allows: another book or edition was matched, or the year is mistyped", base, strings.Join(years, ", "), have), true
 }
 
-// parentNames is one parent folder as the names it may carry: the whole
-// ("Stephen King"), and each dash-separated part of a compound like
-// "Warhammer 40k - Siege of Terra", which names a setting and a series.
+// parentNames is one parent folder as the names it may carry: the whole ("Stephen King"), and each dash-separated part of a compound like "Warhammer
+// 40k - Siege of Terra", which names a setting and a series.
 func parentNames(folder string) []string {
 	words := pathWords(folder)
 	if words == "" {
@@ -421,8 +381,7 @@ func parentNames(folder string) []string {
 	return out
 }
 
-// pathSeriesText is what audit_path's description says of the series rule:
-// nothing on a server that leaves it out.
+// pathSeriesText is what audit_path's description says of the series rule: nothing on a server that leaves it out.
 func pathSeriesText(rules pathRules) string {
 	if !rules.series {
 		return ""
@@ -430,16 +389,14 @@ func pathSeriesText(rules pathRules) string {
 	return " A book the record places in a series is reported too when its folder does not say so ('Salvation Lost' for 'The Salvation Sequence #2', or 'Ringworld' for 'Ringworld #1'): that is a rename on disk (and library_issues_merge after the next scan, on a server that makes a new record for a renamed folder), or a wrong series to take off the record. It is one way of filing, and a server started with --audit-skip " + rulePathSeries + " leaves it out."
 }
 
-// pathIn is auditIn plus the switch for the filename check, which is off by
-// default: filenames are the least curated part of a library, and looking at
-// them means fetching every book's file list.
+// pathIn is auditIn plus the switch for the filename check, which is off by default: filenames are the least curated part of a library, and looking
+// at them means fetching every book's file list.
 type pathIn struct {
 	auditIn
 	Files bool `json:"files,omitempty" jsonschema:"also compare the audio filenames to the title: a single-file book by its filename, a folder by the name its tracks share once numbers and words like chapter or part are dropped. Off by default because filenames are rarely tidy; it fetches every book's file list, so it takes longer"`
 }
 
-// registerPathAudit adds audit_path, which is apart from the spec loop for
-// its files option.
+// registerPathAudit adds audit_path, which is apart from the spec loop for its files option.
 func registerPathAudit(r *registry) {
 	gen := r.gen
 	rules := r.pathRules()
@@ -466,8 +423,7 @@ func registerPathAudit(r *registry) {
 	})
 }
 
-// sweepPath runs the folder check over a library and, with files, the
-// filename check over every book the folder check cleared: a book already
+// sweepPath runs the folder check over a library and, with files, the filename check over every book the folder check cleared: a book already
 // reported for its folder is not reported again for its files.
 func sweepPath(ctx context.Context, gen *abs.Client, lib *abs.Library, check auditCheck, files bool, limit int, out *auditOut) error {
 	if lib.IsPodcast() {
@@ -510,19 +466,16 @@ func sweepPath(ctx context.Context, gen *abs.Client, lib *abs.Library, check aud
 	return nil
 }
 
-// fileGeneric are the words in a track name that place it rather than name
-// it; with the numbers, they are dropped before the tracks are compared.
+// fileGeneric are the words in a track name that place it rather than name it; with the numbers, they are dropped before the tracks are compared.
 var fileGeneric = map[string]bool{
 	"chapter": true, "chapters": true, "ch": true, "chap": true, "track": true, "trk": true,
 	"part": true, "pt": true, "disc": true, "cd": true, "section": true, "sec": true,
 	"of": true, "and": true, "the": true, "a": true,
 }
 
-// fileStem is the name a set of tracks share: the words every name opens
-// with and the words every name closes with, less numbers and the generic
-// words. "Dune - 01", "Dune - 02" share "dune"; "01 - Arrakis", "02 -
-// Caladan" share nothing, and a folder of chapter-named tracks says nothing
-// about which book it holds.
+// fileStem is the name a set of tracks share: the words every name opens with and the words every name closes with, less numbers and the generic
+// words. "Dune - 01", "Dune - 02" share "dune"; "01 - Arrakis", "02 - Caladan" share nothing, and a folder of chapter-named tracks says nothing about
+// which book it holds.
 func fileStem(names []string) string {
 	if len(names) == 0 {
 		return ""
@@ -556,8 +509,7 @@ func fileStem(names []string) string {
 	return strings.Join(fileKeyWords(slices.Concat(words[0][:prefix], words[0][len(words[0])-suffix:])), " ")
 }
 
-// fileKeyWords drops the numbers and the generic words, so that a stem and a
-// title are compared on the words that name the book: "burden loyalty" is
+// fileKeyWords drops the numbers and the generic words, so that a stem and a title are compared on the words that name the book: "burden loyalty" is
 // "The Burden of Loyalty".
 func fileKeyWords(words []string) []string {
 	var out []string
@@ -575,8 +527,7 @@ func fileKey(s string) string {
 	return strings.Join(fileKeyWords(strings.Fields(pathWords(pathStrip(s)))), " ")
 }
 
-// checkFiles flags a book whose audio files are named for something other
-// than the book: a single file by its own name, a folder of tracks by the
+// checkFiles flags a book whose audio files are named for something other than the book: a single file by its own name, a folder of tracks by the
 // name they share. Tracks that share nothing but numbers are not judged.
 func checkFiles(it *abs.LibraryItemExpanded) (string, bool) {
 	files := it.Media.AudioFiles
@@ -598,8 +549,7 @@ func checkFiles(it *abs.LibraryItemExpanded) (string, bool) {
 		return "", false
 	}
 
-	// the title, the author and the series all name the book; so does the
-	// folder, which the folder check has already held to the title
+	// the title, the author and the series all name the book; so does the folder, which the folder check has already held to the title
 	known := titleNames(m.Title)
 	if !pointer.From(it.IsFile) {
 		known = append(known, folderNames(path.Base(strings.Trim(it.RelPath, "/")))...)

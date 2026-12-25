@@ -21,15 +21,13 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// auditIn is what every audit takes: which library, and how much to return.
-// There is no check parameter - the tool name is the check.
+// auditIn is what every audit takes: which library, and how much to return. There is no check parameter - the tool name is the check.
 type auditIn struct {
 	Library string `json:"library,omitempty" jsonschema:"library name or id; default every library"`
 	Limit   int    `json:"limit,omitempty"   jsonschema:"maximum findings to return, default 100, at most 1000"`
 }
 
-// auditLimitMax caps every audit's limit: a caller asking for a million rows
-// gets a thousand, and total_findings still says how many there are.
+// auditLimitMax caps every audit's limit: a caller asking for a million rows gets a thousand, and total_findings still says how many there are.
 const auditLimitMax = 1000
 
 // auditLimit is mcpregistry.LimitOr capped at auditLimitMax.
@@ -54,9 +52,8 @@ type auditOut struct {
 	Findings []auditFinding `json:"findings"       jsonschema:"capped at limit; total_findings is the real count"`
 }
 
-// auditSpec names one audit tool and the predicate behind it. Splitting the
-// checks this way costs tools but buys tool selection: the name says what it
-// finds, and the description says what fixes it.
+// auditSpec names one audit tool and the predicate behind it. Splitting the checks this way costs tools but buys tool selection: the name says what
+// it finds, and the description says what fixes it.
 type auditSpec struct {
 	Tool, Check, Description string
 }
@@ -80,16 +77,13 @@ var auditSpecs = []auditSpec{
 	},
 }
 
-// podcastChecks are the checks audit_podcasts runs, each a problem a finding
-// names: they are one tool because both are a look at one podcast's feed.
+// podcastChecks are the checks audit_podcasts runs, each a problem a finding names: they are one tool because both are a look at one podcast's feed.
 var podcastChecks = []string{"no_episodes", "stale_feed"}
 
-// missingFields are the checks that are all the same question - is this field
-// empty - and so are one tool with a parameter rather than nine tools. The
-// audits above each have logic of their own, which is why they are separate.
+// missingFields are the checks that are all the same question - is this field empty - and so are one tool with a parameter rather than nine tools.
+// The audits above each have logic of their own, which is why they are separate.
 //
-// chapters is here because "no chapters" is a gap like any other, but it is
-// the one that applies judgement: only multi-hour books are worth flagging.
+// chapters is here because "no chapters" is a gap like any other, but it is the one that applies judgement: only multi-hour books are worth flagging.
 var missingFields = []string{
 	"cover", "description", "narrator", "series", "author",
 	"genres", "year", "publisher", "language", "chapters",
@@ -98,21 +92,17 @@ var missingFields = []string{
 // auditCheck returns (detail, true) when the item is suspect.
 type auditCheck func(it *abs.LibraryItemMinified) (string, bool)
 
-// rulePathSeries is audit_path holding a book to the series its record
-// places it in.
+// rulePathSeries is audit_path holding a book to the series its record places it in.
 const rulePathSeries = "path-series"
 
-// AuditRules are the audit rules a server can leave out (Options.AuditSkip),
-// each with what it reports. The audits hold a library to one collector's way
-// of keeping it, and every rule is on unless it is named: the ones here are
-// that collector's taste, where the rest find mistakes.
+// AuditRules are the audit rules a server can leave out (Options.AuditSkip), each with what it reports. The audits hold a library to one collector's
+// way of keeping it, and every rule is on unless it is named: the ones here are that collector's taste, where the rest find mistakes.
 var AuditRules = map[string]string{
 	rulePathSeries: "audit_path: a book the record places in a series, in a folder that does not say so",
 }
 
-// auditSkips is the rules a server was asked to leave out, as they are
-// named, or an error for one that is no rule: a typo would otherwise leave
-// the rule on and say nothing.
+// auditSkips is the rules a server was asked to leave out, as they are named, or an error for one that is no rule: a typo would otherwise leave the
+// rule on and say nothing.
 func auditSkips(asked []string) ([]string, error) {
 	var out []string
 	for _, a := range asked {
@@ -144,10 +134,8 @@ func registerAuditTools(r *registry) {
 		return prov.auditCheck(name)
 	}
 
-	// One tool per audit rather than one tool with eighteen switches: a model
-	// picks "find the books with no cover" far more reliably than it picks
-	// one audit tool with check="cover", and --allow-tools audit_* still loads
-	// the family in one go.
+	// One tool per audit rather than one tool with eighteen switches: a model picks "find the books with no cover" far more reliably than it picks
+	// one audit tool with check="cover", and --allow-tools audit_* still loads the family in one go.
 	for _, spec := range auditSpecs {
 		if _, ok := auditChecksByName[spec.Check]; !ok {
 			panic("audit spec references unknown check " + spec.Check) // a build-time mistake
@@ -305,8 +293,7 @@ func registerAuditTools(r *registry) {
 		unplayable := newUnplayableOut()
 		var unplayableRows []unplayableFinding
 		var matched matchedOut
-		// audit_matched refuses a library whose asins would all come back not
-		// found, and deep skips it for the same reason rather than count them
+		// audit_matched refuses a library whose asins would all come back not found, and deep skips it for the same reason rather than count them
 		var noLookup error
 		for i := 0; i < len(libs) && noLookup == nil; i++ {
 			noLookup = prov.lookupRefusal(nil, &libs[i])
@@ -320,8 +307,7 @@ func registerAuditTools(r *registry) {
 		out := allOut{Audits: []allRow{}, Clean: []string{}}
 		for i := range libs {
 			lib := &libs[i]
-			// one pass over the library evaluating every predicate and
-			// feeding every collector, rather than one pass per audit
+			// one pass over the library evaluating every predicate and feeding every collector, rather than one pass per audit
 			var feeds []abs.LibraryItemID // podcasts stale_feed has to see whole
 			if err := eachItem(ctx, gen, lib.Id, abs.LibraryGetLibraryItemsOptions{}, func(it *abs.LibraryItemMinified) bool {
 				out.Scanned++
@@ -380,9 +366,8 @@ func registerAuditTools(r *registry) {
 				return nil, allOut{}, err
 			}
 
-			// the audits that need more than the listing: one query per
-			// multi-book series, and the author records, both small next
-			// to the sweep. A limit of 0 keeps the counts and no rows.
+			// the audits that need more than the listing: one query per multi-book series, and the author records, both small next to the sweep. A
+			// limit of 0 keeps the counts and no rows.
 			if err := sweepSeriesGaps(ctx, gen, lib, 0, &gaps); err != nil {
 				return nil, allOut{}, err
 			}
@@ -441,8 +426,7 @@ func registerAuditTools(r *registry) {
 			found["audit_unplayable"] = len(unplayableRows)
 		}
 
-		// an audit that can only fire for a book says nothing about a
-		// library of podcasts: it is not applicable there, not clean
+		// an audit that can only fire for a book says nothing about a library of podcasts: it is not applicable there, not clean
 		hasBooks := slices.ContainsFunc(libs, func(l abs.Library) bool { return !l.IsPodcast() })
 		hasPodcasts := slices.ContainsFunc(libs, func(l abs.Library) bool { return l.IsPodcast() })
 		notRun := func(tool, field, reason string) {
@@ -484,8 +468,7 @@ func registerAuditTools(r *registry) {
 		for _, tool := range []string{"audit_chapters", "audit_duplicates", "audit_spelling", "audit_authors", "audit_narrators", "audit_series", "audit_genres", "audit_whitespace"} {
 			report(tool, "")
 		}
-		// a cover that could not be read is no clean cover: say how many,
-		// or an outage reads as a library with nothing wrong
+		// a cover that could not be read is no clean cover: say how many, or an outage reads as a library with nothing wrong
 		if in.Deep && covers.Skipped > 0 {
 			out.Partial = append(out.Partial, allNotRun{Audit: "audit_covers", Reason: fmt.Sprintf("%d covers could not be read or judged, and are not counted: run audit_covers for each one and why", covers.Skipped)})
 		}
@@ -559,8 +542,7 @@ func registerAuditTools(r *registry) {
 			}
 		}
 
-		// an incomplete copy is a bad copy, not a duplicate: the groups are
-		// made again without it, and the candidates leave it out
+		// an incomplete copy is a bad copy, not a duplicate: the groups are made again without it, and the candidates leave it out
 		groups, incomplete, err := collector.settle(ctx, gen)
 		if err != nil {
 			return nil, dupOut{}, err
@@ -606,13 +588,10 @@ type dupOut struct {
 	Candidates      []dupCandidate  `json:"candidates"       jsonschema:"pairs no key joins that are probably one recording: leads to confirm with item_compare_audio, not findings"`
 }
 
-// dupCollector files each item under everything that would make two items
-// the same work - its asin, its isbn, and its title and author - and joins
-// the items that share any of them. A priority chain (the asin, else the
-// isbn, else the title) put a matched copy and the unmatched copy scanned in
-// beside it under different keys, and that is the duplicate a library
-// collects most. It holds the summary rather than the item: a whole library
-// is here until the sweep ends, and the summary is what the answer carries.
+// dupCollector files each item under everything that would make two items the same work - its asin, its isbn, and its title and author - and joins
+// the items that share any of them. A priority chain (the asin, else the isbn, else the title) put a matched copy and the unmatched copy scanned in
+// beside it under different keys, and that is the duplicate a library collects most. It holds the summary rather than the item: a whole library is
+// here until the sweep ends, and the summary is what the answer carries.
 type dupCollector struct {
 	items     []itemSummary
 	asins     []string                   // each item's asin, "" when it has none
@@ -627,16 +606,14 @@ type dupCollector struct {
 	close     []dupClose                 // pairs kept apart only on uncertain evidence, their lengths near enough for one recording
 }
 
-// dupClose is two copies one title joined, kept apart on evidence a listen
-// settles - folders naming different books, brackets naming no known reader
+// dupClose is two copies one title joined, kept apart on evidence a listen settles - folders naming different books, brackets naming no known reader
 // - with lengths within 4% of each other: likely one recording, a candidate.
 type dupClose struct {
 	i, j int
 	why  string
 }
 
-// dupSplit is a title whose copies the groups kept in more than one part:
-// every copy it joins is here, grouped or alone, so nothing a title joins is
+// dupSplit is a title whose copies the groups kept in more than one part: every copy it joins is here, grouped or alone, so nothing a title joins is
 // lost to a rule that kept it out, and why says what kept the parts apart.
 type dupSplit struct {
 	Key        string          `json:"key"                  jsonschema:"the title and author, or the isbn, the copies share"`
@@ -646,8 +623,7 @@ type dupSplit struct {
 	Why        []string        `json:"why"                  jsonschema:"what keeps the parts apart, worked out between them: different asins, readers sharing no name (the narrator field, or a folder's brackets), a number in the names or a place in a series, folders naming different books, one holding no audio, lengths further apart than one recording goes, a placeholder title"`
 }
 
-// dupPair is two copies read for incomplete, and what joined them: a
-// title and author, an asin or an isbn.
+// dupPair is two copies read for incomplete, and what joined them: a title and author, an asin or an isbn.
 type dupPair struct {
 	i, j int
 	by   string
@@ -658,23 +634,19 @@ const (
 	dupWhyMax = 6
 	// dupSplitParts is how many parts a split row lists
 	dupSplitParts = 20
-	// dupPlaceholderMax is how many copies a title and author may share
-	// and still be read as one book: more is a tag's placeholder,
-	// "Audiobook" by "Unknown", and joins nothing
+	// dupPlaceholderMax is how many copies a title and author may share and still be read as one book: more is a tag's placeholder, "Audiobook" by
+	// "Unknown", and joins nothing
 	dupPlaceholderMax = 50
 	// dupClosePerKey is how many close pairs one title gives candidates
 	dupClosePerKey = 5
 )
 
-// dupApartMax is how many copies, the closest in length first, a copy is
-// kept apart from and read against for incomplete: a title many books
-// share, a tag's placeholder, would otherwise read every pair's files.
+// dupApartMax is how many copies, the closest in length first, a copy is kept apart from and read against for incomplete: a title many books share, a
+// tag's placeholder, would otherwise read every pair's files.
 const dupApartMax = 10
 
-// dupTitleLength is how far apart, as a share of the longest, the lengths of
-// copies joined by title alone may be. Further apart they are not one
-// recording: another reading, an abridgement, or a copy with files missing,
-// which incomplete reports.
+// dupTitleLength is how far apart, as a share of the longest, the lengths of copies joined by title alone may be. Further apart they are not one
+// recording: another reading, an abridgement, or a copy with files missing, which incomplete reports.
 const dupTitleLength = 0.15
 
 func newDupCollector() *dupCollector {
@@ -691,8 +663,7 @@ func (d *dupCollector) add(it *abs.LibraryItemMinified) {
 	if it.MediaType == "book" {
 		d.facts[i] = candidateFactsOf(&d.items[i])
 	}
-	// each reader the field names - the listing joins names with commas, so
-	// "Planer, Nigel" arrives in two, and is read as one name - and "Full
+	// each reader the field names - the listing joins names with commas, so "Planer, Nigel" arrives in two, and is read as one name - and "Full
 	// Cast", "Unknown", "Various", "Audible" as none
 	readers := map[string]bool{}
 	for _, n := range readerNames(m.NarratorDisplay()) {
@@ -722,25 +693,16 @@ func (d *dupCollector) add(it *abs.LibraryItemMinified) {
 	}
 }
 
-// groups joins the items that share a key into groups of more than one,
-// sorted by what they share. The asins are joined first, then the isbns,
-// then the titles, and two items with different asins are never joined: an
-// unmatched copy goes with the first matched edition its title reaches. An
-// asin names one recording and joins whatever it names; a title or an isbn,
-// which every recording of a print edition carries, does not join two
-// readings: where both name their readers and no reader is shared, they are
-// two recordings of one book - a full-cast and a single-narrator set, kept
-// on purpose - not one held twice. Nor two books a bad title made alike,
-// nor copies whose lengths spread more than 15%, which are not one
-// recording, nor an ebook and a recording. The evidence is strong or weak:
-// the readers, pooled from the fields and the folders' brackets, a number in
-// the names or a place in one series keep two copies apart without a word;
-// folders that merely name different books keep them apart too, and a pair
-// of those near enough in length is a candidate, as a listen settles it. The
-// copies under each key are taken longest first, each trying the copies
-// before it closest in length first, so the groups do not depend on the
-// listing's order and a copy with no asin joins the edition it matches.
-// The copies excluded, which incomplete found to be bad copies, join none.
+// groups joins the items that share a key into groups of more than one, sorted by what they share. The asins are joined first, then the isbns, then
+// the titles, and two items with different asins are never joined: an unmatched copy goes with the first matched edition its title reaches. An asin
+// names one recording and joins whatever it names; a title or an isbn, which every recording of a print edition carries, does not join two readings:
+// where both name their readers and no reader is shared, they are two recordings of one book - a full-cast and a single-narrator set, kept on
+// purpose - not one held twice. Nor two books a bad title made alike, nor copies whose lengths spread more than 15%, which are not one recording, nor
+// an ebook and a recording. The evidence is strong or weak: the readers, pooled from the fields and the folders' brackets, a number in the names or a
+// place in one series keep two copies apart without a word; folders that merely name different books keep them apart too, and a pair of those near
+// enough in length is a candidate, as a listen settles it. The copies under each key are taken longest first, each trying the copies before it
+// closest in length first, so the groups do not depend on the listing's order and a copy with no asin joins the edition it matches. The copies
+// excluded, which incomplete found to be bad copies, join none.
 func (d *dupCollector) groups() []dupGroup {
 	parent := make([]int, len(d.items))
 	asin := slices.Clone(d.asins) // for each root, the asin its group carries
@@ -765,8 +727,7 @@ func (d *dupCollector) groups() []dupGroup {
 	}
 	slices.Sort(keys) // asin: before isbn: before title:
 
-	// spread is how far apart the known lengths of the copies are, as a
-	// share of the longest
+	// spread is how far apart the known lengths of the copies are, as a share of the longest
 	spread := func(copies ...[]int) float64 {
 		lo, hi := 0, 0
 		for _, c := range copies {
@@ -781,8 +742,7 @@ func (d *dupCollector) groups() []dupGroup {
 		}
 		return float64(hi-lo) / float64(hi)
 	}
-	// evidence is what tells one set of copies from another, and why: their
-	// readers, pooled, sharing no name, or any copy of one another book than
+	// evidence is what tells one set of copies from another, and why: their readers, pooled, sharing no name, or any copy of one another book than
 	// any of the other - strong, or weak, a folder naming another book
 	evidence := func(xs, ys []int) (strong bool, why string) {
 		facts := func(c []int) []*candidateFacts {
@@ -806,16 +766,14 @@ func (d *dupCollector) groups() []dupGroup {
 		}
 		return false, why
 	}
-	// fullest is the copy another may be cut from: the one with the most
-	// tracks, the longest of those, and one whose length is known - a
-	// record whose folder is gone has stale tracks
+	// fullest is the copy another may be cut from: the one with the most tracks, the longest of those, and one whose length is known - a record whose
+	// folder is gone has stale tracks
 	fullest := func(c []int) int {
 		return slices.MaxFunc(c, func(a, b int) int {
 			return cmp.Or(cmp.Compare(min(d.lengthOf(a), 1), min(d.lengthOf(b), 1)), cmp.Compare(d.items[a].Tracks, d.items[b].Tracks), cmp.Compare(d.lengthOf(a), d.lengthOf(b)))
 		})
 	}
-	// farApart reports whether two copies' own lengths are further apart
-	// than one recording goes
+	// farApart reports whether two copies' own lengths are further apart than one recording goes
 	farApart := func(a, b int) bool {
 		x, y := d.lengthOf(a), d.lengthOf(b)
 		return x > 0 && y > 0 && float64(max(x, y)-min(x, y)) > dupTitleLength*float64(max(x, y))
@@ -823,9 +781,7 @@ func (d *dupCollector) groups() []dupGroup {
 	gap := func(a, b int) int {
 		return max(d.items[a].Duration, d.items[b].Duration) - min(d.items[a].Duration, d.items[b].Duration)
 	}
-	// audioApart reports whether one set of copies holds audio and the
-	// other none: an ebook is not a recording of the book it shares a
-	// title with
+	// audioApart reports whether one set of copies holds audio and the other none: an ebook is not a recording of the book it shares a title with
 	audioApart := func(xs, ys []int) bool {
 		holds := func(c []int) bool {
 			return slices.ContainsFunc(c, func(i int) bool { return d.items[i].Duration > 0 || d.items[i].Tracks > 0 })
@@ -835,13 +791,11 @@ func (d *dupCollector) groups() []dupGroup {
 
 	for _, k := range keys {
 		by, _, _ := strings.Cut(k, ":")
-		// a title, or an isbn - the print edition's, which every recording of
-		// it carries - joins only copies nothing tells apart; an asin names
-		// one recording and joins whatever it names
+		// a title, or an isbn - the print edition's, which every recording of it carries - joins only copies nothing tells apart; an asin names one
+		// recording and joins whatever it names
 		byTitle := by == "title" || by == "isbn"
 		keyed := slices.DeleteFunc(slices.Clone(d.byKey[k]), func(i int) bool { return d.excluded[i] })
-		// a title and author this many copies share is a tag's placeholder,
-		// not a book: it joins none of them, and split says so
+		// a title and author this many copies share is a tag's placeholder, not a book: it joins none of them, and split says so
 		if by == "title" && len(keyed) > dupPlaceholderMax {
 			continue
 		}
@@ -849,21 +803,17 @@ func (d *dupCollector) groups() []dupGroup {
 		for _, i := range keyed {
 			inKey[i] = true
 		}
-		// the copies of a group filed under this key: a title's length rule
-		// is measured over them, as an asin or isbn has accepted its own
+		// the copies of a group filed under this key: a title's length rule is measured over them, as an asin or isbn has accepted its own
 		onKey := func(r int) []int {
 			return slices.DeleteFunc(slices.Clone(members[r]), func(i int) bool { return !inKey[i] })
 		}
-		// longest first, so the whole copy is the one the others join, and
-		// the groups do not depend on the listing's order
+		// longest first, so the whole copy is the one the others join, and the groups do not depend on the listing's order
 		slices.SortStableFunc(keyed, func(a, b int) int {
 			return cmp.Or(cmp.Compare(d.items[b].Duration, d.items[a].Duration), strings.Compare(d.items[a].ID, d.items[b].ID))
 		})
 		closeN := 0
-		// each copy is tried against every group before it, not the first
-		// copy alone: where the first is another reading or another book of
-		// the series, two copies after it may still be one. The closest in
-		// length first, and each group once
+		// each copy is tried against every group before it, not the first copy alone: where the first is another reading or another book of the
+		// series, two copies after it may still be one. The closest in length first, and each group once
 		for x, m := range keyed {
 			earlier := slices.Clone(keyed[:x])
 			slices.SortStableFunc(earlier, func(a, b int) int {
@@ -886,10 +836,8 @@ func (d *dupCollector) groups() []dupGroup {
 					continue
 				}
 				if byTitle && spread(onKey(ra), onKey(rb)) > dupTitleLength {
-					// for incomplete: the shorter may be the group's
-					// fullest copy with files missing. A copy is read
-					// against dupApartMax others at most, so a title many
-					// books share does not ask for every pair's files
+					// for incomplete: the shorter may be the group's fullest copy with files missing. A copy is read against dupApartMax others at
+					// most, so a title many books share does not ask for every pair's files
 					if y := fullest(onKey(ra)); apart < dupApartMax && farApart(y, m) {
 						d.apart = append(d.apart, dupPair{y, m, by})
 						apart++
@@ -898,8 +846,7 @@ func (d *dupCollector) groups() []dupGroup {
 				}
 				if byTitle {
 					if strong, why := evidence(members[ra], members[rb]); strong || why != "" {
-						// uncertain, and near enough in length for one
-						// recording: a candidate, the closest one a copy
+						// uncertain, and near enough in length for one recording: a candidate, the closest one a copy
 						if !strong && !closeOne && closeN < dupClosePerKey && candidateApart(d.items[e].Duration, d.items[m].Duration) <= candidateSameLength && !d.facts[e].otherReader(&d.facts[m]) {
 							d.close = append(d.close, dupClose{e, m, why})
 							closeOne = true
@@ -908,9 +855,8 @@ func (d *dupCollector) groups() []dupGroup {
 						continue
 					}
 				}
-				// an asin joins them whatever their lengths; the shorter,
-				// further from the group's fullest copy than a recording
-				// goes, may be it with files missing
+				// an asin joins them whatever their lengths; the shorter, further from the group's fullest copy than a recording goes, may be it with
+				// files missing
 				if y := fullest(members[ra]); !byTitle && farApart(y, m) {
 					d.apart = append(d.apart, dupPair{y, m, by})
 				}
@@ -923,13 +869,10 @@ func (d *dupCollector) groups() []dupGroup {
 			}
 		}
 	}
-	// a title's or isbn's pair that other copies joined after all is in a
-	// group; an asin's is in one by design, and read all the same
+	// a title's or isbn's pair that other copies joined after all is in a group; an asin's is in one by design, and read all the same
 	d.apart = slices.DeleteFunc(d.apart, func(p dupPair) bool { return p.by != "asin" && find(p.i) == find(p.j) })
 
-	// every title or isbn whose copies ended in more than one part, or a
-	// part beside a copy incomplete reports, and what keeps each two parts
-	// apart
+	// every title or isbn whose copies ended in more than one part, or a part beside a copy incomplete reports, and what keeps each two parts apart
 	fieldReaders := func(c []int) map[string]bool {
 		out := map[string]bool{}
 		for _, i := range c {
@@ -1046,8 +989,7 @@ func (d *dupCollector) groups() []dupGroup {
 	return out
 }
 
-// exclude leaves copies out of the groups: the ones incomplete found to be
-// bad copies, reported there and not as duplicates.
+// exclude leaves copies out of the groups: the ones incomplete found to be bad copies, reported there and not as duplicates.
 func (d *dupCollector) exclude(ids map[string]bool) {
 	d.excluded = map[int]bool{}
 	for i := range d.items {
@@ -1057,9 +999,7 @@ func (d *dupCollector) exclude(ids map[string]bool) {
 	}
 }
 
-// lengthOf is an item's length, 0 when it is not known: a record whose
-// folder is gone, or holds nothing playable, keeps a length that says
-// nothing.
+// lengthOf is an item's length, 0 when it is not known: a record whose folder is gone, or holds nothing playable, keeps a length that says nothing.
 func (d *dupCollector) lengthOf(i int) int {
 	if d.items[i].Missing || d.items[i].Invalid {
 		return 0
@@ -1089,8 +1029,7 @@ type seriesGap struct {
 	Merged   *gapMerged    `json:"merged,omitempty"   jsonschema:"audit_series only: when names reports this series as one of several spellings, what is still missing once they are one series"`
 }
 
-// gapUnlinked is a missing number that is not missing at all: the book is on
-// the shelf under the right folder and simply not linked to the series.
+// gapUnlinked is a missing number that is not missing at all: the book is on the shelf under the right folder and simply not linked to the series.
 type gapUnlinked struct {
 	Missing string `json:"missing"`
 	ID      string `json:"id"`
@@ -1110,9 +1049,8 @@ type gapsOut struct {
 	Series  []seriesGap `json:"series"`
 }
 
-// sweepSeriesGaps checks every multi-book series in a book library for
-// interior gaps and numbers far from the rest, counting them all and keeping
-// at most limit as rows. A podcast library has no series and is skipped.
+// sweepSeriesGaps checks every multi-book series in a book library for interior gaps and numbers far from the rest, counting them all and keeping at
+// most limit as rows. A podcast library has no series and is skipped.
 func sweepSeriesGaps(ctx context.Context, gen *abs.Client, lib *abs.Library, limit int, out *gapsOut) error {
 	if lib.IsPodcast() {
 		return nil
@@ -1129,9 +1067,8 @@ func sweepSeriesGaps(ctx context.Context, gen *abs.Client, lib *abs.Library, lim
 			continue
 		}
 
-		// the series listing carries no sequence numbers, and neither does a
-		// plain item listing: only an item query filtered by the series does
-		// (see docs/README.md)
+		// the series listing carries no sequence numbers, and neither does a plain item listing: only an item query filtered by the series does (see
+		// docs/README.md)
 		res, err := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(len(s.Books)), Filter: abs.ListFilter("series", string(s.Id))}))
 		if err != nil {
 			return err
@@ -1163,21 +1100,17 @@ func sweepSeriesGaps(ctx context.Context, gen *abs.Client, lib *abs.Library, lim
 	return nil
 }
 
-// seriesSequences returns the numeric sequence numbers items carry for the
-// series seriesID, in order, and the whole numbers missing between the lowest
-// and the highest. Only interior gaps count: a series whose first book is #3
-// is not assumed to be missing #1 and #2, and decimal sequences (novellas such
-// as 4.5) never create a gap.
+// seriesSequences returns the numeric sequence numbers items carry for the series seriesID, in order, and the whole numbers missing between the
+// lowest and the highest. Only interior gaps count: a series whose first book is #3 is not assumed to be missing #1 and #2, and decimal sequences
+// (novellas such as 4.5) never create a gap.
 //
-// items must come from a series-filtered query; the series listing and plain
-// item listings both return metadata with no sequence at all.
+// items must come from a series-filtered query; the series listing and plain item listings both return metadata with no sequence at all.
 func seriesSequences(items []abs.LibraryItemMinified, seriesID abs.SeriesID) (have, missing []string) {
 	have, nums := seriesNumbers(items, seriesID)
 	return have, missingBetween(nums)
 }
 
-// seriesNumbers is the sequence numbers items carry for the series seriesID,
-// as written and as numbers, both in order and each number once. A list
+// seriesNumbers is the sequence numbers items carry for the series seriesID, as written and as numbers, both in order and each number once. A list
 // filtered by a series gives each book that series alone.
 func seriesNumbers(items []abs.LibraryItemMinified, seriesID abs.SeriesID) (have []string, nums []float64) {
 	seen := map[float64]string{}
@@ -1210,9 +1143,8 @@ func seriesNumbers(items []abs.LibraryItemMinified, seriesID abs.SeriesID) (have
 	return have, nums
 }
 
-// sequenceNumber reads a series sequence as a number. "inf" and "NaN" parse
-// as floats and are not a place in a series; walking up to infinity one book
-// at a time never ends.
+// sequenceNumber reads a series sequence as a number. "inf" and "NaN" parse as floats and are not a place in a series; walking up to infinity one
+// book at a time never ends.
 func sequenceNumber(s string) (float64, bool) {
 	n, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
 	if err != nil || math.IsInf(n, 0) || math.IsNaN(n) {
@@ -1221,19 +1153,15 @@ func sequenceNumber(s string) (float64, bool) {
 	return n, true
 }
 
-// outlierSpan is how far past its count a series' numbers may spread before
-// the ones far from the rest are set aside: twenty numbers a book, and never
-// less than two hundred, so a collector holding five books of a forty-book
-// series still has its gaps read.
+// outlierSpan is how far past its count a series' numbers may spread before the ones far from the rest are set aside: twenty numbers a book, and
+// never less than two hundred, so a collector holding five books of a forty-book series still has its gaps read.
 const (
 	outlierSpanPerBook = 20
 	outlierSpanMin     = 200
 )
 
-// splitOutliers sets aside the numbers far from the rest of a sorted list: a
-// year or a date typed as the sequence (#2019 beside #1 and #2) would
-// otherwise read as two thousand missing books, and a date as twenty million.
-// While the numbers spread further than the count allows, they are cut at
+// splitOutliers sets aside the numbers far from the rest of a sorted list: a year or a date typed as the sequence (#2019 beside #1 and #2) would
+// otherwise read as two thousand missing books, and a date as twenty million. While the numbers spread further than the count allows, they are cut at
 // their widest jump and the smaller side is set aside.
 func splitOutliers(nums []float64) (kept, outliers []float64) {
 	kept = nums
@@ -1256,9 +1184,8 @@ func splitOutliers(nums []float64) (kept, outliers []float64) {
 	return kept, outliers
 }
 
-// missingBetween is the whole numbers absent between the lowest and the
-// highest of a sorted list: interior gaps only, a fraction such as 4.5
-// never opens one, and the outliers are left out.
+// missingBetween is the whole numbers absent between the lowest and the highest of a sorted list: interior gaps only, a fraction such as 4.5 never
+// opens one, and the outliers are left out.
 func missingBetween(nums []float64) []string {
 	nums, _ = splitOutliers(nums)
 	if len(nums) == 0 {
@@ -1277,8 +1204,7 @@ func missingBetween(nums []float64) []string {
 	return missing
 }
 
-// bookOnlyChecks never fire for a podcast, so a podcast library is neither
-// swept for them nor asked with a book filter its own filters do not know.
+// bookOnlyChecks never fire for a podcast, so a podcast library is neither swept for them nor asked with a book filter its own filters do not know.
 var bookOnlyChecks = map[string]bool{
 	"unmatched": true, "author_as_title": true, "no_audio": true,
 	"narrator": true, "series": true, "year": true, "publisher": true, "chapters": true,
@@ -1288,15 +1214,13 @@ var bookOnlyChecks = map[string]bool{
 // podcastOnlyChecks never fire for a book.
 var podcastOnlyChecks = map[string]bool{"stale_feed": true, "no_episodes": true}
 
-// bookOnlyAudits are the audits beyond the per-item checks that look at
-// books alone.
+// bookOnlyAudits are the audits beyond the per-item checks that look at books alone.
 var bookOnlyAudits = map[string]bool{
 	"audit_authors": true, "audit_narrators": true, "audit_series": true, "audit_genres": true, "audit_chapters": true,
 	"audit_covers": true, "audit_unembedded": true, "audit_matched": true, "audit_abridged": true, "audit_unplayable": true,
 }
 
-// allScope is the kind of library an audit_all row can find anything in:
-// "book", "podcast", or "" for either.
+// allScope is the kind of library an audit_all row can find anything in: "book", "podcast", or "" for either.
 func allScope(tool, field string) string {
 	check := field
 	if field == "" {
@@ -1313,33 +1237,29 @@ func allScope(tool, field string) string {
 	return ""
 }
 
-// runCheck evaluates one named predicate over a library, using the server's
-// own filter when it has one (far cheaper than a sweep) and paging otherwise.
+// runCheck evaluates one named predicate over a library, using the server's own filter when it has one (far cheaper than a sweep) and paging
+// otherwise.
 func runCheck(ctx context.Context, gen *abs.Client, prov providerConfig, lib *abs.Library, name string, limit int, out *auditOut) error {
 	if lib.IsPodcast() && bookOnlyChecks[name] {
 		return nil
 	}
 	check := prov.auditCheck(name)
 
-	// a podcast library's listing ignores the missing filters and answers
-	// with every podcast, so only issues, which it does know, is asked
-	// there; everything else is swept
+	// a podcast library's listing ignores the missing filters and answers with every podcast, so only issues, which it does know, is asked there;
+	// everything else is swept
 	if filter := nativeFilter[name]; filter != "" && (!lib.IsPodcast() || name == "issues") {
-		// the filtered query says how many match, not how many were looked
-		// at; the library's size is one more request, for one row
+		// the filtered query says how many match, not how many were looked at; the library's size is one more request, for one row
 		all, err := client.Record(gen.LibraryGetLibraryItems(ctx, lib.Id, abs.LibraryGetLibraryItemsOptions{Limit: new(1), Minified: "1"}))
 		if err != nil {
 			return err
 		}
 		out.Scanned += all.Total
 
-		// once the worklist is full only the count is wanted, and a limit of 0
-		// would mean "no limit" to the server: ask for one row and keep none
+		// once the worklist is full only the count is wanted, and a limit of 0 would mean "no limit" to the server: ask for one row and keep none
 		remaining := max(limit-len(out.Findings), 1)
 		each := client.EachItem(ctx, func(it abs.LibraryItemMinified) error {
 			filledMinified(&it)
-			// the predicate has the last word, as it has in audit_all: a row
-			// the filter let through that the predicate clears is not a finding
+			// the predicate has the last word, as it has in audit_all: a row the filter let through that the predicate clears is not a finding
 			detail, suspect := check(&it)
 			if !suspect {
 				out.Found--
@@ -1389,12 +1309,10 @@ func runCheck(ctx context.Context, gen *abs.Client, prov providerConfig, lib *ab
 	})
 }
 
-// podcastBatchSize is how many podcasts one batch request asks for: a whole
-// podcast carries every episode it holds, which runs to hundreds.
+// podcastBatchSize is how many podcasts one batch request asks for: a whole podcast carries every episode it holds, which runs to hundreds.
 const podcastBatchSize = 10
 
-// podcastRecords fetches podcasts whole, a batch at a time, and hands each to
-// fn.
+// podcastRecords fetches podcasts whole, a batch at a time, and hands each to fn.
 func podcastRecords(ctx context.Context, gen *abs.Client, ids []abs.LibraryItemID, fn func(it *abs.LibraryItemExpanded)) error {
 	for chunk := range slices.Chunk(ids, podcastBatchSize) {
 		items, err := itemsBatch(ctx, gen, chunk)
@@ -1408,8 +1326,7 @@ func podcastRecords(ctx context.Context, gen *abs.Client, ids []abs.LibraryItemI
 	return nil
 }
 
-// staleFeedNeedsRecord reports whether stale_feed has to see the whole
-// podcast: the listing says how many episodes a podcast holds, not when the
+// staleFeedNeedsRecord reports whether stale_feed has to see the whole podcast: the listing says how many episodes a podcast holds, not when the
 // newest came out.
 func staleFeedNeedsRecord(it *abs.LibraryItemMinified) bool {
 	return it.IsPodcast() && it.Media.Metadata.FeedUrl != "" && !it.Media.LastEpisodeCheck.IsZero() && it.Media.NumEpisodes > 0
@@ -1426,9 +1343,8 @@ func staleFeed(it *abs.LibraryItemMinified, episodes []abs.PodcastEpisode) (stri
 	if it.Media.LastEpisodeCheck.IsZero() {
 		return "feed never checked", true
 	}
-	// the server stamps lastEpisodeCheck on every check, whatever it
-	// finds, so it says the feed was read, not that anything came of it:
-	// the newest episode's date is what says the show is still going
+	// the server stamps lastEpisodeCheck on every check, whatever it finds, so it says the feed was read, not that anything came of it: the newest
+	// episode's date is what says the show is still going
 	var newest abs.UnixMilli
 	for i := range episodes {
 		if episodes[i].PublishedAt.After(newest.Time) {
@@ -1465,8 +1381,7 @@ func finding(it *abs.LibraryItemMinified, detail string) auditFinding {
 	}
 }
 
-// nativeFilter maps checks the server can filter itself to the encoded
-// filter value.
+// nativeFilter maps checks the server can filter itself to the encoded filter value.
 var nativeFilter = map[string]string{
 	"issues":    "issues",
 	"cover":     abs.ListFilter("missing", "cover"),
@@ -1486,9 +1401,8 @@ const (
 	seriesPageSize      = 100
 )
 
-// auditCheck is the named audit check as this server runs it: the unmatched
-// one leaves out the books the provider tag marks as having nothing to match,
-// which only the configured prefix can recognise.
+// auditCheck is the named audit check as this server runs it: the unmatched one leaves out the books the provider tag marks as having nothing to
+// match, which only the configured prefix can recognise.
 func (p providerConfig) auditCheck(name string) auditCheck {
 	check := auditChecksByName[name]
 	if name != "unmatched" {
@@ -1503,8 +1417,7 @@ func (p providerConfig) auditCheck(name string) auditCheck {
 }
 
 var auditChecksByName = map[string]auditCheck{
-	// a book the provider tag marks as having nothing to match is left out
-	// by providerConfig.auditCheck, which knows the server's tag prefix
+	// a book the provider tag marks as having nothing to match is left out by providerConfig.auditCheck, which knows the server's tag prefix
 	"unmatched": func(it *abs.LibraryItemMinified) (string, bool) {
 		if it.IsPodcast() {
 			return "", false
@@ -1524,8 +1437,7 @@ var auditChecksByName = map[string]auditCheck{
 		if author == "" || m.Title == "" {
 			return "", false
 		}
-		// an import that could not find an author sometimes copies the title
-		// into the field, which then creates a bogus author record too
+		// an import that could not find an author sometimes copies the title into the field, which then creates a bogus author record too
 		if norm(author) == norm(m.Title) {
 			return fmt.Sprintf("author %q is the title", author), true
 		}
@@ -1586,8 +1498,7 @@ var auditChecksByName = map[string]auditCheck{
 		if it.IsPodcast() || it.Media.NumChapters > 0 || it.Media.Duration < chapterlessMinHours*3600 {
 			return "", false
 		}
-		// one unchaptered file cannot be navigated at all; several at least
-		// break at track boundaries, so say which this is
+		// one unchaptered file cannot be navigated at all; several at least break at track boundaries, so say which this is
 		if it.Media.NumTracks == 1 {
 			return fmt.Sprintf("one unchaptered %s file: no way to navigate it", fmtDuration(it.Media.Duration)), true
 		}
@@ -1631,10 +1542,8 @@ func lastFirstMatch(folder, author string) bool {
 	return strings.Contains(folder, parts[len(parts)-1]+" "+strings.Join(parts[:len(parts)-1], " "))
 }
 
-// norm lowercases and strips punctuation so folder names and metadata
-// compare loosely. Accented Latin letters are folded to plain ones; any other
-// letter or digit is kept as it is, lower-cased, so a Cyrillic, Greek or
-// Japanese title is itself rather than nothing (and SF小説 is not SF映画).
+// norm lowercases and strips punctuation so folder names and metadata compare loosely. Accented Latin letters are folded to plain ones; any other
+// letter or digit is kept as it is, lower-cased, so a Cyrillic, Greek or Japanese title is itself rather than nothing (and SF小説 is not SF映画).
 func norm(s string) string {
 	var b strings.Builder
 	for _, r := range strings.ToLower(s) {
@@ -1654,8 +1563,7 @@ func norm(s string) string {
 	return strings.Join(strings.Fields(b.String()), " ")
 }
 
-// foldLetter is the plain-ASCII spelling of an accented Latin letter, or
-// nothing for a rune that is not one. Enough for the names a library holds.
+// foldLetter is the plain-ASCII spelling of an accented Latin letter, or nothing for a rune that is not one. Enough for the names a library holds.
 func foldLetter(r rune) string {
 	for ascii, accented := range foldTable {
 		if strings.ContainsRune(accented, r) {
@@ -1674,23 +1582,20 @@ var foldTable = map[string]string{
 // errNotBook is returned by tools that only make sense for books.
 var errNotBook = errors.New("this item is a podcast, not a book")
 
-// The description field is where importers leave notes: "Read by Paul Heck",
-// "Unabridged", the title again, a bare url. None of those is a description,
-// and audit_missing description reports them beside the empty ones. HTML is
-// stripped first, since the server stores descriptions with markup.
+// The description field is where importers leave notes: "Read by Paul Heck", "Unabridged", the title again, a bare url. None of those is a
+// description, and audit_missing description reports them beside the empty ones. HTML is stripped first, since the server stores descriptions with
+// markup.
 var (
 	descriptionTags    = regexp.MustCompile(`<[^>]*>`)
 	descriptionCredit  = regexp.MustCompile(`(?i)^(read|narrated|performed|narration|introduction|foreword)\s+by\b`)
 	descriptionOnlyURL = regexp.MustCompile(`(?i)^https?://\S+$`)
 )
 
-// creditLineMax is the length past which a description that opens with a
-// credit is a description with a credit in front ("Introduction by Neil
+// creditLineMax is the length past which a description that opens with a credit is a description with a credit in front ("Introduction by Neil
 // Gaiman. In 1666...") rather than a credit line.
 const creditLineMax = 240
 
-// stubDescription reports a description that says nothing: empty, shorter
-// than descriptionStub, a short credit line, or a bare url.
+// stubDescription reports a description that says nothing: empty, shorter than descriptionStub, a short credit line, or a bare url.
 func stubDescription(raw string) (string, bool) {
 	text := strings.TrimSpace(descriptionTags.ReplaceAllString(raw, " "))
 	text = strings.Join(strings.Fields(text), " ")

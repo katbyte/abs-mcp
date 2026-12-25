@@ -28,8 +28,7 @@ func TestFeedList(t *testing.T) {
 	}
 }
 
-// feed_edit opens a feed named by the thing's own id on the server's url,
-// hands back one already open rather than opening a second, and closes by
+// feed_edit opens a feed named by the thing's own id on the server's url, hands back one already open rather than opening a second, and closes by
 // what the feed is for.
 func TestFeedEdit(t *testing.T) {
 	t.Parallel()
@@ -73,8 +72,7 @@ func TestFeedEdit(t *testing.T) {
 	}
 }
 
-// link makes a public page for one book, named by random letters so it
-// cannot be guessed, hands back the one it has, and closes it.
+// link makes a public page for one book, named by random letters so it cannot be guessed, hands back the one it has, and closes it.
 func TestFeedEditLink(t *testing.T) {
 	t.Parallel()
 

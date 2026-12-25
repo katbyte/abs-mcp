@@ -24,8 +24,7 @@ func serve(t *testing.T, h http.HandlerFunc) *abs.Client {
 	return c
 }
 
-// A locked book read through the server's file route, header last: the
-// ranges the walk asks for are what comes back, and the lock is found.
+// A locked book read through the server's file route, header last: the ranges the walk asks for are what comes back, and the lock is found.
 func TestItemFileRanges(t *testing.T) {
 	t.Parallel()
 
@@ -48,9 +47,8 @@ func TestItemFileRanges(t *testing.T) {
 	}
 }
 
-// A server that ignores the range and sends the whole file can still be
-// read from the start, and no further than asked; a read past the start
-// from it is an error, not a file read wrong.
+// A server that ignores the range and sends the whole file can still be read from the start, and no further than asked; a read past the start from it
+// is an error, not a file read wrong.
 func TestItemFileWholeReply(t *testing.T) {
 	t.Parallel()
 
@@ -132,8 +130,7 @@ func TestRangeOf(t *testing.T) {
 	}
 }
 
-// A reply for another stretch than the one asked for is an error, never
-// read as the bytes asked for.
+// A reply for another stretch than the one asked for is an error, never read as the bytes asked for.
 func TestItemFileWrongRange(t *testing.T) {
 	t.Parallel()
 

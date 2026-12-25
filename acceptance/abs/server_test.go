@@ -29,9 +29,9 @@ func TestBadToken(t *testing.T) {
 	}
 }
 
-// The task list with the queue beside it, which the server sends only when asked: an embed waiting its turn is in the queue and not among
-// the tasks. An embed of a one-second file is over too soon to be sure of seeing it pending, so what is asserted is that the answer decodes,
-// and that an embed that was started comes to an end.
+// The task list with the queue beside it, which the server sends only when asked: an embed waiting its turn is in the queue and not among the tasks.
+// An embed of a one-second file is over too soon to be sure of seeing it pending, so what is asserted is that the answer decodes, and that an embed
+// that was started comes to an end.
 func TestEmbedPending(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)
@@ -67,8 +67,8 @@ func TestEmbedPending(t *testing.T) {
 	}
 }
 
-// embedPending is whether the server is tagging an item's files, or has the item waiting to be: it lists a running embed as a task and a
-// waiting one in its queue.
+// embedPending is whether the server is tagging an item's files, or has the item waiting to be: it lists a running embed as a task and a waiting one
+// in its queue.
 func embedPending(ctx context.Context, id abs.LibraryItemID) (bool, error) {
 	got, err := pclient.Record(client.MiscGetTasks(ctx, abs.MiscGetTasksOptions{Include: "queue"}))
 	if err != nil {

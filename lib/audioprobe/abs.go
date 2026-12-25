@@ -14,8 +14,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// ItemFile is a Fetch over one file of an item, through the server's file
-// route with byte ranges.
+// ItemFile is a Fetch over one file of an item, through the server's file route with byte ranges.
 func ItemFile(gen *abs.Client, itemID abs.LibraryItemID, fileID string) Fetch {
 	return func(ctx context.Context, off, n int64) ([]byte, int64, error) {
 		got, err := gen.LibraryItemGetLibraryFile(ctx, itemID, fileID, abs.LibraryItemGetLibraryFileOptions{Range: fmt.Sprintf("bytes=%d-%d", off, off+n-1)})
@@ -43,8 +42,7 @@ func ItemFile(gen *abs.Client, itemID abs.LibraryItemID, fileID string) Fetch {
 				return nil, 0, fmt.Errorf("the server sent bytes from %d for a range from %d", start, off)
 			}
 		case http.StatusOK:
-			// the whole file, from its start: usable only for a read from
-			// the start, and read no further than asked
+			// the whole file, from its start: usable only for a read from the start, and read no further than asked
 			if off != 0 {
 				return nil, 0, errors.New("the server sent the whole file for a byte range, so its end cannot be read without reading all of it")
 			}
@@ -64,8 +62,7 @@ func ItemFile(gen *abs.Client, itemID abs.LibraryItemID, fileID string) Fetch {
 			}
 			size = int64(k) // a whole file of unknown length that fit in one read
 		}
-		// fewer bytes than asked before the end is the reply breaking off,
-		// which a short read would otherwise pass off as the end of the file
+		// fewer bytes than asked before the end is the reply breaking off, which a short read would otherwise pass off as the end of the file
 		if want := min(n, max(size-off, 0)); int64(k) < want {
 			return nil, 0, fmt.Errorf("the server's reply broke off after %d of %d bytes at %d", k, want, off)
 		}
@@ -73,8 +70,7 @@ func ItemFile(gen *abs.Client, itemID abs.LibraryItemID, fileID string) Fetch {
 	}
 }
 
-// rangeOf reads where a Content-Range starts and how long the file is,
-// "bytes 0-9/1234".
+// rangeOf reads where a Content-Range starts and how long the file is, "bytes 0-9/1234".
 func rangeOf(cr string) (start, total int64, err error) {
 	bad := fmt.Errorf("the server's Content-Range %q does not say which bytes of how long a file it sent", cr)
 	span, whole, ok := strings.Cut(strings.TrimPrefix(strings.TrimSpace(cr), "bytes "), "/")

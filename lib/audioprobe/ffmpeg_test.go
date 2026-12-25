@@ -10,10 +10,8 @@ import (
 	"testing"
 )
 
-// lock renames the first audio sample description in an MP4 file from mp4a
-// to drms, the one change that makes a playable file read as an iTunes
-// FairPlay book: what ffprobe reports as the codec tag of Children of the
-// Mind.
+// lock renames the first audio sample description in an MP4 file from mp4a to drms, the one change that makes a playable file read as an iTunes
+// FairPlay book: what ffprobe reports as the codec tag of Children of the Mind.
 func lock(data []byte) []byte {
 	out := bytes.Clone(data)
 	if i := bytes.Index(out, []byte("stsd")); i >= 0 {
@@ -24,8 +22,7 @@ func lock(data []byte) []byte {
 	return out
 }
 
-// Files as ffmpeg writes them, rather than as the tests above build them:
-// its m4b puts the header last, and with faststart first.
+// Files as ffmpeg writes them, rather than as the tests above build them: its m4b puts the header last, and with faststart first.
 func TestFFmpegFiles(t *testing.T) {
 	t.Parallel()
 	needFFmpeg(t)
@@ -85,8 +82,8 @@ func TestFFmpegFiles(t *testing.T) {
 	}
 }
 
-// needFFmpeg skips a test that plays audio where ffmpeg is not installed, and
-// fails it in CI, where it is: a test CI skipped would look like one it ran.
+// needFFmpeg skips a test that plays audio where ffmpeg is not installed, and fails it in CI, where it is: a test CI skipped would look like one it
+// ran.
 func needFFmpeg(t *testing.T) {
 	t.Helper()
 

@@ -5,10 +5,8 @@ import (
 	"testing"
 )
 
-// A check says how a stretch of one file decoded: whole and quiet for a
-// good file; complaints for one with a stretch of noise in its middle;
-// ffmpeg giving up on one that is not audio at all; and the server
-// refusing, or breaking off, as an error rather than as the file's fault.
+// A check says how a stretch of one file decoded: whole and quiet for a good file; complaints for one with a stretch of noise in its middle; ffmpeg
+// giving up on one that is not audio at all; and the server refusing, or breaking off, as an error rather than as the file's fault.
 func TestCheck(t *testing.T) {
 	t.Parallel()
 	needFFmpeg(t)

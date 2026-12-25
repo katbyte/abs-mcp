@@ -11,8 +11,7 @@ import (
 	"testing"
 )
 
-// twoOfOneTitle is a podcast holding an episode and the server's second
-// download of it: the same title, a file with a random suffix.
+// twoOfOneTitle is a podcast holding an episode and the server's second download of it: the same title, a file with a random suffix.
 func twoOfOneTitle() string {
 	return podcastWith(
 		`{"id":"e1","title":"Episode 12","publishedAt":1000,"addedAt":2000,"audioFile":{"metadata":{"filename":"Episode 12.mp3","path":"/podcasts/Show/Episode 12.mp3"}}}`,
@@ -20,9 +19,8 @@ func twoOfOneTitle() string {
 	)
 }
 
-// Two episodes titled alike are the original and the server's second download
-// of it. A title that names both is refused with their ids and files, rather
-// than settled by list order - which deleted the original, not the copy.
+// Two episodes titled alike are the original and the server's second download of it. A title that names both is refused with their ids and files,
+// rather than settled by list order - which deleted the original, not the copy.
 func TestAnEpisodeTitleTwoShareIsRefused(t *testing.T) {
 	t.Parallel()
 
@@ -61,9 +59,8 @@ func TestAnEpisodeTitleTwoShareIsRefused(t *testing.T) {
 	}
 }
 
-// Without confirm, a delete changes nothing and says what it would take: the
-// episode, and the file on disk it would erase. With it, the delete is read
-// back rather than trusted.
+// Without confirm, a delete changes nothing and says what it would take: the episode, and the file on disk it would erase. With it, the delete is
+// read back rather than trusted.
 func TestPodcastEpisodeDeleteNeedsConfirm(t *testing.T) {
 	t.Parallel()
 
@@ -111,8 +108,7 @@ func TestPodcastEpisodeDeleteNeedsConfirm(t *testing.T) {
 	}
 }
 
-// An edit answers with the fields it changed and the episode as saved; a type
-// the apps do not know is refused, and a field already so is not sent.
+// An edit answers with the fields it changed and the episode as saved; a type the apps do not know is refused, and a field already so is not sent.
 func TestPodcastEpisodeEditSaysWhatChanged(t *testing.T) {
 	t.Parallel()
 
@@ -149,8 +145,7 @@ func TestPodcastEpisodeEditSaysWhatChanged(t *testing.T) {
 	}
 }
 
-// The server saves any schedule, and one its scheduler cannot read never
-// runs; a negative count means nothing. Both are refused before sending.
+// The server saves any schedule, and one its scheduler cannot read never runs; a negative count means nothing. Both are refused before sending.
 func TestPodcastSettingsRefusesWhatCannotRun(t *testing.T) {
 	t.Parallel()
 
@@ -190,8 +185,7 @@ func TestPodcastSettingsRefusesWhatCannotRun(t *testing.T) {
 	}
 }
 
-// A folder is made under the library folder: one that would leave it, or be
-// the library folder itself, is refused before anything is created.
+// A folder is made under the library folder: one that would leave it, or be the library folder itself, is refused before anything is created.
 func TestPodcastAddKeepsItsFolderInTheLibrary(t *testing.T) {
 	t.Parallel()
 
@@ -219,8 +213,7 @@ func TestPodcastAddKeepsItsFolderInTheLibrary(t *testing.T) {
 	}
 }
 
-// A feed lists episodes in its publisher's order and the title search in
-// order of how near each title is; both come back newest first, and the
+// A feed lists episodes in its publisher's order and the title search in order of how near each title is; both come back newest first, and the
 // indexes podcast_episode_download takes are the same ones.
 func TestPodcastFeedEpisodesAreNewestFirst(t *testing.T) {
 	t.Parallel()
@@ -260,8 +253,7 @@ func TestPodcastFeedEpisodesAreNewestFirst(t *testing.T) {
 	}
 }
 
-// What podcast_check_new queued is downloading already, and its place in that
-// list is not its place in the feed, so the rows carry no index that
+// What podcast_check_new queued is downloading already, and its place in that list is not its place in the feed, so the rows carry no index that
 // podcast_episode_download would read as a feed position.
 func TestPodcastCheckNewOffersNoIndex(t *testing.T) {
 	t.Parallel()
@@ -286,8 +278,7 @@ func TestPodcastCheckNewOffersNoIndex(t *testing.T) {
 	}
 }
 
-// podcast_edit answers the settings as the server saved them, read back
-// after the change, rather than a bare done.
+// podcast_edit answers the settings as the server saved them, read back after the change, rather than a bare done.
 func TestPodcastSettingsReadsTheSettingsBack(t *testing.T) {
 	t.Parallel()
 
@@ -333,8 +324,8 @@ func TestEpisodeProgressThatCannotBeReadIsAnError(t *testing.T) {
 	wantErr(t, "podcast_episode_get with its progress unreadable", err, "progress", "500")
 }
 
-// A negative offset used to index past the end of the episode list, and the
-// MCP transport has no recover: one bad argument took the whole server down.
+// A negative offset used to index past the end of the episode list, and the MCP transport has no recover: one bad argument took the whole server
+// down.
 func TestPodcastEpisodesOffsetBelowZero(t *testing.T) {
 	t.Parallel()
 
@@ -378,10 +369,8 @@ func feedEpisode(guid, title string, published int) string {
 	return fmt.Sprintf(`{"title":%q,"guid":%q,"publishedAt":%d,"enclosure":{"url":"http://feed.test/%s.mp3"}}`, title, guid, published, guid)
 }
 
-// The server takes no episodes with a new podcast, and dropped the ones sent
-// there, so download_latest queues the newest by publication once the
-// podcast exists; and a feed the library already has is refused before
-// anything is made.
+// The server takes no episodes with a new podcast, and dropped the ones sent there, so download_latest queues the newest by publication once the
+// podcast exists; and a feed the library already has is refused before anything is made.
 func TestPodcastAddQueuesTheNewestAndRefusesAHeldFeed(t *testing.T) {
 	t.Parallel()
 
@@ -433,9 +422,8 @@ func TestPodcastAddQueuesTheNewestAndRefusesAHeldFeed(t *testing.T) {
 	})
 }
 
-// The server downloads an episode it holds a second time, and drops a
-// request for one it is already fetching without a word: held is matched by
-// guid or audio url, not by a title an edit changed, and neither is sent.
+// The server downloads an episode it holds a second time, and drops a request for one it is already fetching without a word: held is matched by guid
+// or audio url, not by a title an edit changed, and neither is sent.
 func TestPodcastEpisodeDownloadSkipsHeldAndQueued(t *testing.T) {
 	t.Parallel()
 
@@ -474,8 +462,7 @@ func TestPodcastEpisodeDownloadSkipsHeldAndQueued(t *testing.T) {
 	}
 }
 
-// The server lists a podcast's episodes in the order they were downloaded;
-// newest first is by publication.
+// The server lists a podcast's episodes in the order they were downloaded; newest first is by publication.
 func TestPodcastEpisodesAreNewestByPublication(t *testing.T) {
 	t.Parallel()
 
@@ -504,12 +491,9 @@ func TestPodcastEpisodesAreNewestByPublication(t *testing.T) {
 	}
 }
 
-// Audiobookshelf caches every read under /api/libraries until the database
-// is next written, and the download queue lives in memory: the queue read
-// before a download started was the answer until the episode arrived, so
-// podcast_downloads showed nothing downloading, and a second request for the
-// same episode was reported queued while the server dropped it. A sort of
-// random is the one request its cache lets through.
+// Audiobookshelf caches every read under /api/libraries until the database is next written, and the download queue lives in memory: the queue read
+// before a download started was the answer until the episode arrived, so podcast_downloads showed nothing downloading, and a second request for the
+// same episode was reported queued while the server dropped it. A sort of random is the one request its cache lets through.
 func TestTheDownloadQueueIsReadPastTheServersCache(t *testing.T) {
 	t.Parallel()
 
@@ -570,8 +554,7 @@ func TestTheDownloadQueueIsReadPastTheServersCache(t *testing.T) {
 	}
 }
 
-// The server keeps an episode's publish date twice: the feed's text, and the
-// time its apps sort by, which the tools read as published and order by.
+// The server keeps an episode's publish date twice: the feed's text, and the time its apps sort by, which the tools read as published and order by.
 // Sent the text alone, the date read back unmoved.
 func TestPodcastEpisodeEditMovesThePublishDate(t *testing.T) {
 	t.Parallel()
@@ -611,9 +594,8 @@ func TestPodcastEpisodeEditMovesThePublishDate(t *testing.T) {
 	}
 }
 
-// safeFolderName builds the directory a subscribed podcast lands in, so a show
-// with a slash or a colon in its title cannot escape the library folder or
-// produce a path the server refuses.
+// safeFolderName builds the directory a subscribed podcast lands in, so a show with a slash or a colon in its title cannot escape the library folder
+// or produce a path the server refuses.
 func TestSafeFolderName(t *testing.T) {
 	t.Parallel()
 
@@ -641,8 +623,7 @@ func TestPodcastTimesInSecondsAndSizesInBytes(t *testing.T) {
 		`"chapters":[{"id":0,"start":0,"end":90.5,"title":"Intro"},{"id":1,"start":90.5,"end":2700.6,"title":"Main"}]}`))
 	// a record at the very start is a position all the same
 	f.json("GET /api/me", `{"id":"u1","username":"kt","type":"root","mediaProgress":[{"id":"mp1","libraryItemId":"`+podcastID+`","episodeId":"e1","currentTime":0,"progress":0}]}`)
-	// the server parses the feed's own duration, and leaves an unreadable one
-	// unparsed
+	// the server parses the feed's own duration, and leaves an unreadable one unparsed
 	f.json("POST /api/podcasts/feed", `{"podcast":{"metadata":{"title":"Show"},"episodes":[`+
 		`{"title":"Next","guid":"g2","publishedAt":2000,"duration":"45:00","durationSeconds":2700.4},`+
 		`{"title":"Odd","guid":"g3","publishedAt":1500,"duration":"about an hour"}]}}`)

@@ -11,14 +11,11 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// audit_genres: genres and tags against one rule. Genres hold a short list
-// of broad categories a reader browses by, a handful of values across the
-// whole library; tags hold everything finer and the collector's own markers.
-// Nothing in Audiobookshelf enforces that, and an importer fills both fields
-// from the same tree, so what accumulates is "Audiobook" on 457 books, a
-// category path written as one value ("Science Fiction & Fantasy, Fantasy"),
-// a genre carried by one book, and a tag that repeats the genre beside it.
-// Spelling variants are audit_spelling's and are not repeated here.
+// audit_genres: genres and tags against one rule. Genres hold a short list of broad categories a reader browses by, a handful of values across the
+// whole library; tags hold everything finer and the collector's own markers. Nothing in Audiobookshelf enforces that, and an importer fills both
+// fields from the same tree, so what accumulates is "Audiobook" on 457 books, a category path written as one value ("Science Fiction & Fantasy,
+// Fantasy"), a genre carried by one book, and a tag that repeats the genre beside it. Spelling variants are audit_spelling's and are not repeated
+// here.
 
 var (
 	// a value that says nothing about the book
@@ -31,11 +28,9 @@ var (
 	genreMarker = regexp.MustCompile(`^[a-z0-9_-]+:`)
 )
 
-// markerTag reports whether a tag is a marker rather than a subject: a
-// "prefix:value" tag such as lang:en, or the provider tag under whatever
-// prefix the server is set to. Two stores' markers are a letter apart by
-// design (zz-provider:audible.ca, zz-provider:audible.uk) and are not two
-// spellings of one thing, nor a compound value to split.
+// markerTag reports whether a tag is a marker rather than a subject: a "prefix:value" tag such as lang:en, or the provider tag under whatever prefix
+// the server is set to. Two stores' markers are a letter apart by design (zz-provider:audible.ca, zz-provider:audible.uk) and are not two spellings
+// of one thing, nor a compound value to split.
 func markerTag(prov providerConfig, tag string) bool {
 	if prov.providerTagging() && strings.HasPrefix(strings.ToLower(tag), strings.ToLower(prov.prefix())) {
 		return true

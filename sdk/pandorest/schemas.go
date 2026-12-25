@@ -35,8 +35,8 @@ func clone(s *schema) *schema {
 	return &out
 }
 
-// fingerprint tells two schemas apart, so a record is filled once from each shape the server answers it in: a field sent null in one answer
-// is another shape from the same field sent with a value in another.
+// fingerprint tells two schemas apart, so a record is filled once from each shape the server answers it in: a field sent null in one answer is
+// another shape from the same field sent with a value in another.
 func fingerprint(s *schema) string {
 	if s == nil {
 		return ""

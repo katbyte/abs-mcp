@@ -1,14 +1,10 @@
 //go:build acceptance
 
-// The binary, not the package. Everything else in this suite drives
-// tools.RegisterAll in process, which is every line of tool code the binary
-// runs; what it never touches is the thin layer around it - stdio framing,
-// the flags and environment reaching the server, the HTTP routes, and what a
-// bad start says. Those break silently: a stray line on stdout corrupts the
-// protocol and a client simply fails to connect, with every other test green.
+// The binary, not the package. Everything else in this suite drives tools.RegisterAll in process, which is every line of tool code the binary runs;
+// what it never touches is the thin layer around it - stdio framing, the flags and environment reaching the server, the HTTP routes, and what a bad
+// start says. Those break silently: a stray line on stdout corrupts the protocol and a client simply fails to connect, with every other test green.
 //
-// So this is a smoke test: the real binary, built from this checkout, spoken
-// to the way a client speaks to it, against the same seeded server.
+// So this is a smoke test: the real binary, built from this checkout, spoken to the way a client speaks to it, against the same seeded server.
 package tools_test
 
 import (
@@ -41,16 +37,14 @@ var (
 	errBinary error
 )
 
-// removeBinary deletes the binary the smoke test built, at the end of the
-// run: it is built once for the suite, so no one test can clean it up.
+// removeBinary deletes the binary the smoke test built, at the end of the run: it is built once for the suite, so no one test can clean it up.
 func removeBinary() {
 	if binDir != "" {
 		_ = os.RemoveAll(binDir)
 	}
 }
 
-// binary builds abs-mcp from this checkout, once per run, so the test speaks
-// to the code in the tree rather than to whatever is installed.
+// binary builds abs-mcp from this checkout, once per run, so the test speaks to the code in the tree rather than to whatever is installed.
 func binary(t *testing.T) string {
 	t.Helper()
 
@@ -66,8 +60,7 @@ func binary(t *testing.T) string {
 		binPath = filepath.Join(binDir, "abs-mcp")
 		args := []string{"build", "-o", binPath}
 		if coverDir() != "" {
-			// the main package too: without it the binary registers no exit
-			// hook and writes no counters at all
+			// the main package too: without it the binary registers no exit hook and writes no counters at all
 			args = append(args, "-cover", "-coverpkg=.,./tools/...,./lib/...,./cli/...")
 		}
 		build := exec.CommandContext(ctx, "go", append(args, ".")...)
@@ -84,10 +77,8 @@ func binary(t *testing.T) string {
 	return binPath
 }
 
-// serverEnv is the environment a client would give the binary: the seeded
-// server and key, and nothing else of ours, so a stray ABS_* in the shell
-// running the tests cannot change what is registered. HOME is an empty
-// directory, so a real ~/.abs-mcp cannot either.
+// serverEnv is the environment a client would give the binary: the seeded server and key, and nothing else of ours, so a stray ABS_* in the shell
+// running the tests cannot change what is registered. HOME is an empty directory, so a real ~/.abs-mcp cannot either.
 func serverEnv(t *testing.T, extra ...string) []string {
 	t.Helper()
 
@@ -128,10 +119,8 @@ type teeReadCloser struct {
 	io.Closer
 }
 
-// stdio starts "abs-mcp serve" as a client does, connects an MCP session over
-// its stdin and stdout, and keeps everything the process wrote to each stream
-// so a test can assert on them. dir is the working directory, for the config
-// file lookup.
+// stdio starts "abs-mcp serve" as a client does, connects an MCP session over its stdin and stdout, and keeps everything the process wrote to each
+// stream so a test can assert on them. dir is the working directory, for the config file lookup.
 func stdio(t *testing.T, dir string, env []string, args ...string) (session *mcp.ClientSession, wrote, wroteErr *syncBuffer) {
 	t.Helper()
 
@@ -186,8 +175,7 @@ func toolNamesOf(t *testing.T, session *mcp.ClientSession) []string {
 	return names
 }
 
-// librariesThrough calls a read-only tool over the session and returns the
-// library names, which proves the server url and key reached the client the
+// librariesThrough calls a read-only tool over the session and returns the library names, which proves the server url and key reached the client the
 // binary built.
 func librariesThrough(t *testing.T, session *mcp.ClientSession) []string {
 	t.Helper()
@@ -210,10 +198,8 @@ func librariesThrough(t *testing.T, session *mcp.ClientSession) []string {
 	return names
 }
 
-// MCP over stdio uses stdout for the protocol: one line of anything else -
-// a print, a log line, a cobra message - corrupts the stream, and the client
-// fails to connect with every test still green. So the binary is run at the
-// most verbose log level and every line it writes to stdout is checked.
+// MCP over stdio uses stdout for the protocol: one line of anything else - a print, a log line, a cobra message - corrupts the stream, and the client
+// fails to connect with every test still green. So the binary is run at the most verbose log level and every line it writes to stdout is checked.
 func TestBinaryStdioSpeaksOnlyTheProtocol(t *testing.T) {
 	session, out, errOut := stdio(t, t.TempDir(), serverEnv(t, "ABS_LOG=trace"), "--toolsets", "all")
 
@@ -241,8 +227,7 @@ func TestBinaryStdioSpeaksOnlyTheProtocol(t *testing.T) {
 	}
 }
 
-// The flags and the environment have to reach the running server, not just
-// parse: what a client lists is what was asked for.
+// The flags and the environment have to reach the running server, not just parse: what a client lists is what was asked for.
 func TestBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 	for _, c := range []struct {
 		name     string
@@ -304,8 +289,7 @@ func TestBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 		},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			// an empty working directory: only the flags and the environment
-			// under test decide what is registered
+			// an empty working directory: only the flags and the environment under test decide what is registered
 			session, _, _ := stdio(t, t.TempDir(), serverEnv(t, c.env...), c.args...)
 			names := toolNamesOf(t, session)
 			for _, want := range c.want {
@@ -322,8 +306,7 @@ func TestBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 	}
 }
 
-// A .abs-mcp in the working directory is how a project configures the binary
-// without putting a key in .mcp.json, and viper reads it before $HOME's.
+// A .abs-mcp in the working directory is how a project configures the binary without putting a key in .mcp.json, and viper reads it before $HOME's.
 func TestBinaryReadsTheConfigFileInTheWorkingDirectory(t *testing.T) {
 	dir := t.TempDir()
 	config := fmt.Sprintf("server=%s\ntoken=%s\ntoolsets=curation\n", os.Getenv("ABS_SERVER"), os.Getenv("ABS_TOKEN"))
@@ -342,8 +325,7 @@ func TestBinaryReadsTheConfigFileInTheWorkingDirectory(t *testing.T) {
 	}
 }
 
-// --listen has to serve the protocol at /mcp behind the bearer check, answer
-// the health probe a container watches, stay up, and shut down when asked.
+// --listen has to serve the protocol at /mcp behind the bearer check, answer the health probe a container watches, stay up, and shut down when asked.
 func TestBinaryServesHTTP(t *testing.T) {
 	const token = "zzyzx-binary-token" //nolint:gosec // a made-up token for the server this test starts
 
@@ -397,8 +379,7 @@ func TestBinaryServesHTTP(t *testing.T) {
 		}
 	})
 
-	// the session stays open through the shutdown below, as a client that is
-	// still connected when the container is stopped would
+	// the session stays open through the shutdown below, as a client that is still connected when the container is stopped would
 	var session *mcp.ClientSession
 	t.Run("and serves the protocol with it", func(t *testing.T) {
 		var err error
@@ -442,10 +423,8 @@ func TestBinaryServesHTTP(t *testing.T) {
 	})
 }
 
-// coverDir is where a coverage run (make cover) writes its counters, or ""
-// outside one. The binary is then built with coverage on and writes beside the
-// suite, so what the process ran counts too: the serve path is only ever run
-// by these tests.
+// coverDir is where a coverage run (make cover) writes its counters, or "" outside one. The binary is then built with coverage on and writes beside
+// the suite, so what the process ran counts too: the serve path is only ever run by these tests.
 func coverDir() string {
 	if f := flag.Lookup("test.gocoverdir"); f != nil {
 		return f.Value.String()
@@ -494,8 +473,7 @@ func freePort(t *testing.T) string {
 	return l.Addr().String()
 }
 
-// waitHealthy polls the health probe until the server answers it, failing
-// with whatever the process said if it exits first.
+// waitHealthy polls the health probe until the server answers it, failing with whatever the process said if it exits first.
 func waitHealthy(t *testing.T, base string, exited <-chan error, out *syncBuffer) {
 	t.Helper()
 
@@ -521,8 +499,7 @@ func waitHealthy(t *testing.T, base string, exited <-chan error, out *syncBuffer
 	t.Fatalf("no health response from the server\n%s", out)
 }
 
-// A start that cannot work has to say so and stop. A client waiting on stdio
-// sees nothing at all otherwise, and a container restarts in a loop.
+// A start that cannot work has to say so and stop. A client waiting on stdio sees nothing at all otherwise, and a container restarts in a loop.
 func TestBinaryRefusesAStartItCannotMake(t *testing.T) {
 	for _, c := range []struct {
 		name string

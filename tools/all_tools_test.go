@@ -13,13 +13,10 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A client reads a tool's annotations to tell what calling it can do, and MCP
-// reads destructive false as "only ever adds". Reads say so; a write that
-// only creates something new, or changes nothing on the server, may say it is
-// not destructive; every other write, and every delete, says it is. Only a
-// tool that reaches past the server, as an email does, says it is open world.
-// Each tool on either list must exist, so the lists cannot rot into names
-// nothing registers.
+// A client reads a tool's annotations to tell what calling it can do, and MCP reads destructive false as "only ever adds". Reads say so; a write that
+// only creates something new, or changes nothing on the server, may say it is not destructive; every other write, and every delete, says it is. Only
+// a tool that reaches past the server, as an email does, says it is open world. Each tool on either list must exist, so the lists cannot rot into
+// names nothing registers.
 func TestAnnotationsSayWhatAToolCanDo(t *testing.T) {
 	t.Parallel()
 
@@ -88,10 +85,8 @@ func TestAnnotationsSayWhatAToolCanDo(t *testing.T) {
 	}
 }
 
-// A handler that panics answers its call with an error naming the tool and
-// logs the stack, rather than ending the session: the next call is served.
-// The recovery is go-kt's registry's; what is checked here is that this
-// application's tools go through it, and that the stack reaches the log this
+// A handler that panics answers its call with an error naming the tool and logs the stack, rather than ending the session: the next call is served.
+// The recovery is go-kt's registry's; what is checked here is that this application's tools go through it, and that the stack reaches the log this
 // registry was given.
 func TestAPanicInAToolIsAnErrorNotACrash(t *testing.T) {
 	t.Parallel()
@@ -155,8 +150,8 @@ func TestAPanicInAToolIsAnErrorNotACrash(t *testing.T) {
 	}
 }
 
-// Every tool's schemas build. The server builds a tool's only when it is first called, so a fault in one would otherwise reach a caller and not
-// the start.
+// Every tool's schemas build. The server builds a tool's only when it is first called, so a fault in one would otherwise reach a caller and not the
+// start.
 func TestEveryToolsSchemasBuild(t *testing.T) {
 	t.Parallel()
 
@@ -231,10 +226,8 @@ func TestRegisterAllFilters(t *testing.T) {
 	}
 }
 
-// Beside toolsets an allow list adds to them: a session that works in one
-// set and needs one tool of another asks for the set and that tool, where it
-// used to have to ask for the whole of the other set. A deny list is what
-// narrows a set, and neither gets a tool past the delete gate.
+// Beside toolsets an allow list adds to them: a session that works in one set and needs one tool of another asks for the set and that tool, where it
+// used to have to ask for the whole of the other set. A deny list is what narrows a set, and neither gets a tool past the delete gate.
 func TestAnAllowListAddsToToolsets(t *testing.T) {
 	t.Parallel()
 
@@ -262,9 +255,8 @@ func TestAnAllowListAddsToToolsets(t *testing.T) {
 	}
 }
 
-// Every tool belongs to exactly one toolset. Without this a tool added later
-// is silently unreachable for anyone using --toolsets, which is the failure
-// mode that would go unnoticed longest.
+// Every tool belongs to exactly one toolset. Without this a tool added later is silently unreachable for anyone using --toolsets, which is the
+// failure mode that would go unnoticed longest.
 func TestToolsetsPartition(t *testing.T) {
 	t.Parallel()
 
@@ -299,8 +291,7 @@ func TestToolsetsPartition(t *testing.T) {
 	}
 }
 
-// core comes along with whatever else is asked for, because nothing else can
-// find a library or open an item.
+// core comes along with whatever else is asked for, because nothing else can find a library or open an item.
 func TestToolsetsIncludeCore(t *testing.T) {
 	t.Parallel()
 
@@ -319,8 +310,7 @@ func TestToolsetsIncludeCore(t *testing.T) {
 	}
 }
 
-// a family name is every tool with that prefix, derived from what is
-// registered so a new tool joins its family without anyone remembering to.
+// a family name is every tool with that prefix, derived from what is registered so a new tool joins its family without anyone remembering to.
 func TestToolsetsResourceFamily(t *testing.T) {
 	t.Parallel()
 
@@ -335,8 +325,7 @@ func TestToolsetsResourceFamily(t *testing.T) {
 	}
 }
 
-// a family and a curated set compose, which globs could not do: --toolsets
-// core is ANDed with --allow-tools, so "core plus every item tool" had no
+// a family and a curated set compose, which globs could not do: --toolsets core is ANDed with --allow-tools, so "core plus every item tool" had no
 // spelling before.
 func TestToolsetsFamilyAndSet(t *testing.T) {
 	t.Parallel()
@@ -379,8 +368,7 @@ func TestToolsetsUnknown(t *testing.T) {
 	}
 }
 
-// "all" is every tool, which is how someone gets the full surface back once
-// the binary defaults to core.
+// "all" is every tool, which is how someone gets the full surface back once the binary defaults to core.
 func TestToolsetsAll(t *testing.T) {
 	t.Parallel()
 
@@ -397,8 +385,7 @@ func TestToolsetsAll(t *testing.T) {
 	}
 }
 
-// no toolset at all is every tool: the library stays unopinionated, and the
-// binary applies its own default on top (cli.DefaultToolsets).
+// no toolset at all is every tool: the library stays unopinionated, and the binary applies its own default on top (cli.DefaultToolsets).
 func TestToolsetsEmptyMeansEverything(t *testing.T) {
 	t.Parallel()
 
@@ -407,8 +394,7 @@ func TestToolsetsEmptyMeansEverything(t *testing.T) {
 	}
 }
 
-// ToolsetNames and FamilyNames back `abs-mcp tools`, so they have to stay in
-// step with what is actually registered.
+// ToolsetNames and FamilyNames back `abs-mcp tools`, so they have to stay in step with what is actually registered.
 func TestToolsetAndFamilyNames(t *testing.T) {
 	t.Parallel()
 

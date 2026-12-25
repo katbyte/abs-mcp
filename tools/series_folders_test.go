@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// folderStyleOf runs the folder check over a shelf and answers each
-// finding's path, its suggested path and what differs.
+// folderStyleOf runs the folder check over a shelf and answers each finding's path, its suggested path and what differs.
 func folderStyleOf(t *testing.T, books [][5]string) map[string][2]string {
 	t.Helper()
 
@@ -26,10 +25,9 @@ func folderStyleOf(t *testing.T, books [][5]string) map[string][2]string {
 	return out
 }
 
-// The shapes the zbooks import left: a book under its bare title beside its
-// series' numbered folders, a double space, a number padded unlike the rest,
-// and a series named without its article. Each is reported with the folder it
-// would have; a series written one way throughout is not, whatever the way.
+// The shapes the zbooks import left: a book under its bare title beside its series' numbered folders, a double space, a number padded unlike the
+// rest, and a series named without its article. Each is reported with the folder it would have; a series written one way throughout is not, whatever
+// the way.
 func TestFolderStyleFindsASeriesWrittenTwoWays(t *testing.T) {
 	t.Parallel()
 
@@ -83,9 +81,8 @@ func TestFolderStyleFindsASeriesWrittenTwoWays(t *testing.T) {
 	}
 }
 
-// A single-file book sits as a file, not a folder: "Discworld - 09 -
-// Eric.m4b" beside the folders is a file named in the series' style, and a
-// bare "Eric.m4b" has no folder to rename.
+// A single-file book sits as a file, not a folder: "Discworld - 09 - Eric.m4b" beside the folders is a file named in the series' style, and a bare
+// "Eric.m4b" has no folder to rename.
 func TestFolderStyleLeavesFilesAlone(t *testing.T) {
 	t.Parallel()
 

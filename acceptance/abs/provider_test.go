@@ -1,11 +1,9 @@
 //go:build acceptance
 
-// The client calls that make Audiobookshelf reach outside itself: Audible,
-// Audnexus, iTunes and RSS feeds. Audiobookshelf makes those requests, not us,
-// so they are intercepted at the container's edge by go-kt's record/replay
-// proxy (test/replayproxy) and replayed from testdata/cassettes. The podcast,
-// and the iTunes search that finds it, is a made-up show the proxy serves
-// (acceptance/internal/podcastfeed), so no real show's notes are recorded.
+// The client calls that make Audiobookshelf reach outside itself: Audible, Audnexus, iTunes and RSS feeds. Audiobookshelf makes those requests, not
+// us, so they are intercepted at the container's edge by go-kt's record/replay proxy (test/replayproxy) and replayed from testdata/cassettes. The
+// podcast, and the iTunes search that finds it, is a made-up show the proxy serves (acceptance/internal/podcastfeed), so no real show's notes are
+// recorded.
 //
 //	make record-sdk   # re-record against the real providers
 package abs_test

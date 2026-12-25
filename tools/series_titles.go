@@ -6,17 +6,12 @@ import (
 	"strings"
 )
 
-// The titles section of audit_series: a title that is really the series.
-// Twenty-four Harry Hole books came in as "Harry Hole 1 (Sean Barrett)" and
-// "The Bat - Harry Hole Series, Book 1", Ann Bannon's as "Beebo Brinker" five
-// times over, and audit_path let every one through, because a folder called
-// "Harry Hole - 01 - The Bat" does name "Harry Hole 1" when the whole folder
-// is allowed as a name (which "Spice and Wolf, Vol. 4" needs). The series a
-// book is linked to is the tell: a title that is the series name with a
-// number, or carries the series name and a number inside it, is not the
-// title. The folder's own title segment, "The Bat", is the collector's record
-// of what is, so only the "Series - 03 - Title" layout is judged, and the
-// segment is the suggestion. No provider is asked.
+// The titles section of audit_series: a title that is really the series. Twenty-four Harry Hole books came in as "Harry Hole 1 (Sean Barrett)" and
+// "The Bat - Harry Hole Series, Book 1", Ann Bannon's as "Beebo Brinker" five times over, and audit_path let every one through, because a folder
+// called "Harry Hole - 01 - The Bat" does name "Harry Hole 1" when the whole folder is allowed as a name (which "Spice and Wolf, Vol. 4" needs). The
+// series a book is linked to is the tell: a title that is the series name with a number, or carries the series name and a number inside it, is not
+// the title. The folder's own title segment, "The Bat", is the collector's record of what is, so only the "Series - 03 - Title" layout is judged, and
+// the segment is the suggestion. No provider is asked.
 
 type titleFinding struct {
 	ID      string `json:"id"`
@@ -27,13 +22,12 @@ type titleFinding struct {
 	Suggest string `json:"suggest" jsonschema:"the title the folder carries, for item_edit title="`
 }
 
-// seriesMarkerWords are what sits between a series name and its number in
-// a title: "Harry Hole Series, Book 1", "Jumper Series Bk 1", "Vol. 4", "#2".
+// seriesMarkerWords are what sits between a series name and its number in a title: "Harry Hole Series, Book 1", "Jumper Series Bk 1", "Vol. 4", "#2".
 // Applied to normalized text, where punctuation is already gone.
 const seriesMarkerWords = `(?:\s+series)?\s*(?:book|bk|vol|volume|no|part|number)?\s*\d+(?:\s\d+)?`
 
-// seriesShapes are the patterns of each series name a sweep has met, made once: a library holds a few hundred series over thousands of books,
-// and making them again for every book was most of what the title check cost.
+// seriesShapes are the patterns of each series name a sweep has met, made once: a library holds a few hundred series over thousands of books, and
+// making them again for every book was most of what the title check cost.
 type seriesShapes map[string]seriesShape
 
 // seriesShape is a title that is a series name, with or without a number (whole), and one that carries the name and a number (within).
@@ -55,10 +49,8 @@ func (s seriesShapes) of(name string) seriesShape {
 	return shape
 }
 
-// seriesShapedTitle says how a title is shaped like its series, or "" when
-// it is not. Both are compared normalized, the title without its
-// parentheticals (and with them, for a series written in brackets), and the
-// series with and without a leading "The".
+// seriesShapedTitle says how a title is shaped like its series, or "" when it is not. Both are compared normalized, the title without its
+// parentheticals (and with them, for a series written in brackets), and the series with and without a leading "The".
 func seriesShapedTitle(title string, seriesNames []string, shapes seriesShapes) string {
 	t, raw := norm(pathStrip(title)), norm(title) // "[Jumper, #2.5]" is a bracket the strip would take
 	if t == "" {

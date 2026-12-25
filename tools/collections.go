@@ -51,10 +51,8 @@ func libraryCollections(ctx context.Context, gen *abs.Client, library abs.Librar
 	return got.Results, nil
 }
 
-// libraryBooks resolves ids or titles to the books they name in one library.
-// The server's batch routes drop what they cannot use without saying so - an
-// id from another library, a podcast, an id that names nothing - so each is
-// checked here and refused by name. A book named twice is kept once.
+// libraryBooks resolves ids or titles to the books they name in one library. The server's batch routes drop what they cannot use without saying so -
+// an id from another library, a podcast, an id that names nothing - so each is checked here and refused by name. A book named twice is kept once.
 func libraryBooks(ctx context.Context, gen *abs.Client, libraryID abs.LibraryID, refs []string) ([]abs.LibraryItemExpanded, error) {
 	if len(refs) == 0 {
 		return nil, errors.New("at least one item is required")
@@ -250,8 +248,7 @@ func registerCollectionTools(r *registry) {
 		if err != nil {
 			return nil, editOut{}, err
 		}
-		// what it holds is judged once held, so two adds of one book at once
-		// do not both say they added it
+		// what it holds is judged once held, so two adds of one book at once do not both say they added it
 		defer r.locks.By(lock.ID[abs.Collection](string(c.Id)))()
 		if c, err = getCollection(ctx, gen, c.Id); err != nil {
 			return nil, editOut{}, err
@@ -268,8 +265,7 @@ func registerCollectionTools(r *registry) {
 			}
 		}
 
-		// everything is resolved before anything is sent, so a book named
-		// wrongly changes nothing at all
+		// everything is resolved before anything is sent, so a book named wrongly changes nothing at all
 		var adding, removing []abs.LibraryItemExpanded
 		if len(in.AddItems) > 0 {
 			if adding, err = libraryBooks(ctx, gen, c.LibraryId, in.AddItems); err != nil {
@@ -289,8 +285,7 @@ func registerCollectionTools(r *registry) {
 		holds := func(c *abs.Collection, id abs.LibraryItemID) bool {
 			return slices.ContainsFunc(c.Books, func(b abs.LibraryItemExpanded) bool { return b.Id == id })
 		}
-		// the server answers 200 to adding a book it holds and to removing one
-		// it does not, and changes nothing: the split is made here, so what
+		// the server answers 200 to adding a book it holds and to removing one it does not, and changes nothing: the split is made here, so what
 		// comes back says what was actually done
 		out := editOut{}
 		var add, remove []abs.LibraryItemExpanded
@@ -309,8 +304,7 @@ func registerCollectionTools(r *registry) {
 			}
 		}
 
-		// each change after the first is said to have followed it when it
-		// fails, so a partial edit is never reported as none
+		// each change after the first is said to have followed it when it fails, so a partial edit is never reported as none
 		var done []string
 		failed := func(what string, err error) error {
 			if len(done) == 0 {
@@ -362,8 +356,7 @@ func registerCollectionTools(r *registry) {
 		Deleted string `json:"deleted"`
 		ID      string `json:"id"`
 	}
-	// a delete tool, registered only with --enable-delete: a collection is
-	// shared by every account, and what it gathered is not kept anywhere else
+	// a delete tool, registered only with --enable-delete: a collection is shared by every account, and what it gathered is not kept anywhere else
 	add(r, deleteTool, &mcp.Tool{
 		Name:        "collection_delete",
 		Description: "Delete a collection, which every account shares (its books stay in the library). Requires the delete permission.",
@@ -375,8 +368,7 @@ func registerCollectionTools(r *registry) {
 		if _, err := gen.CollectionDelete(ctx, c.Id); err != nil {
 			return nil, deleteOut{}, err
 		}
-		// read back rather than trusted: the answer to a delete is not the
-		// collection gone
+		// read back rather than trusted: the answer to a delete is not the collection gone
 		left, err := libraryCollections(ctx, gen, c.LibraryId)
 		if err != nil {
 			return nil, deleteOut{}, fmt.Errorf("deleted %q, but reading the collections back failed: %w", c.Name, err)

@@ -12,8 +12,8 @@ import (
 
 // --- catalogue ----------------------------------------------------------
 
-// A narrator is renamed on every book carrying them, and back. A narrator has no record of its own, so the route names one by its name,
-// written in base64.
+// A narrator is renamed on every book carrying them, and back. A narrator has no record of its own, so the route names one by its name, written in
+// base64.
 func TestRenameNarrator(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)
@@ -38,8 +38,8 @@ func TestRenameNarrator(t *testing.T) {
 	}
 }
 
-// The series listing carries no sequence numbers: only an item list filtered by the series does, which is what audit_series_gaps reads. It
-// was silently broken until this was pinned down, so the shape is asserted outright.
+// The series listing carries no sequence numbers: only an item list filtered by the series does, which is what audit_series_gaps reads. It was
+// silently broken until this was pinned down, so the shape is asserted outright.
 func TestSeriesSequences(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)

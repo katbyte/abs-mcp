@@ -1,8 +1,7 @@
 //go:build acceptance
 
-// Journey 7: a library's whole life, with its contents read back at each
-// step, over a scratch folder no fixture library covers and titles no
-// provider knows.
+// Journey 7: a library's whole life, with its contents read back at each step, over a scratch folder no fixture library covers and titles no provider
+// knows.
 package tools_test
 
 import (
@@ -163,8 +162,7 @@ func TestJourneyLibraryLife(t *testing.T) {
 	})
 
 	t.Run("deleted", func(t *testing.T) {
-		// there is no tool for this: deleting a library is the one step a
-		// session is not trusted with
+		// there is no tool for this: deleting a library is the one step a session is not trusted with
 		if _, err := admin.LibraryDelete(ctx, abs.LibraryID(libID)); err != nil {
 			t.Fatal(err)
 		}

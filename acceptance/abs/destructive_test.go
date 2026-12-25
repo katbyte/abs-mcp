@@ -15,11 +15,11 @@ import (
 	pclient "github.com/katbyte/pandorest/client"
 )
 
-// The delete paths, each against something the test creates for the purpose,
-// so nothing the other tests rely on is touched. They run last by file name.
+// The delete paths, each against something the test creates for the purpose, so nothing the other tests rely on is touched. They run last by file
+// name.
 
-// Deleting an item and sweeping away the items with issues both need an item that can be thrown away, so they share one: a folder copied in,
-// scanned, then taken away again.
+// Deleting an item and sweeping away the items with issues both need an item that can be thrown away, so they share one: a folder copied in, scanned,
+// then taken away again.
 func TestDeleteItemAndRemoveIssues(t *testing.T) {
 	ctx := skipUnlessLive(t)
 
@@ -33,8 +33,7 @@ func TestDeleteItemAndRemoveIssues(t *testing.T) {
 		t.Fatalf("reading a fixture to copy: %v", err)
 	}
 
-	// a library of its own over the otherwise unused /nonfiction mount, so
-	// nothing here can disturb the fixture the rest of the suite asserts on
+	// a library of its own over the otherwise unused /nonfiction mount, so nothing here can disturb the fixture the rest of the suite asserts on
 	dirs := map[string]string{
 		"SDK Disposable":  filepath.Join(data, "nonfiction", "SDK Author", "SDK Disposable"),
 		"SDK Abandonable": filepath.Join(data, "nonfiction", "SDK Author", "SDK Abandonable"),
@@ -202,8 +201,8 @@ func TestSetCoverFromFile(t *testing.T) {
 	}
 }
 
-// Uploading a cover sends the image itself, and the cover asked for raw is the file the server kept: the bytes that were sent, where the
-// cover otherwise is a resized copy.
+// Uploading a cover sends the image itself, and the cover asked for raw is the file the server kept: the bytes that were sent, where the cover
+// otherwise is a resized copy.
 func TestUploadCoverAndReadItBack(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)
@@ -234,8 +233,7 @@ func TestUploadCoverAndReadItBack(t *testing.T) {
 	}
 }
 
-// tinyJPEG is a 1x1 baseline JPEG, enough for the server to accept and for
-// image.DecodeConfig to read a size out of.
+// tinyJPEG is a 1x1 baseline JPEG, enough for the server to accept and for image.DecodeConfig to read a size out of.
 func tinyJPEG() []byte {
 	return []byte{
 		0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01,
@@ -300,9 +298,9 @@ func TestBatchDelete(t *testing.T) {
 	}
 }
 
-// Deleting one file takes it off a book and off the disk, and answers a plain OK: the client once decoded that as the item, so every delete
-// that worked came back as an error. The check for a path is what tells the file is gone, and a gone file inside an item's folder still
-// answers exists, with the item's title.
+// Deleting one file takes it off a book and off the disk, and answers a plain OK: the client once decoded that as the item, so every delete that
+// worked came back as an error. The check for a path is what tells the file is gone, and a gone file inside an item's folder still answers exists,
+// with the item's title.
 func TestDeleteItemFile(t *testing.T) {
 	ctx := skipUnlessLive(t)
 
@@ -370,9 +368,9 @@ func TestDeleteItemFile(t *testing.T) {
 	}
 }
 
-// Merging a book's audio into one m4b is a task the server runs in the background, and a merge that finishes moves the files it merged out of
-// the book's folder. A one-second file can merge before the cancel arrives, so it runs on a throwaway book in a library of its own, and the
-// cancel is taken either way: the merge stopped, or already done.
+// Merging a book's audio into one m4b is a task the server runs in the background, and a merge that finishes moves the files it merged out of the
+// book's folder. A one-second file can merge before the cancel arrives, so it runs on a throwaway book in a library of its own, and the cancel is
+// taken either way: the merge stopped, or already done.
 func TestEncodeM4B(t *testing.T) {
 	ctx := skipUnlessLive(t)
 

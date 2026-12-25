@@ -354,8 +354,8 @@ func TestReadOfNoFolderIsNone(t *testing.T) {
 	}
 }
 
-// A record keeps the field that says which of a union's records it is with any part of it kept, within one answer and across them, so the
-// part is put with its kind when the document is filled.
+// A record keeps the field that says which of a union's records it is with any part of it kept, within one answer and across them, so the part is put
+// with its kind when the document is filled.
 func TestRecorderKeepsAKind(t *testing.T) {
 	t.Parallel()
 

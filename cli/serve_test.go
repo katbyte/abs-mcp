@@ -17,8 +17,7 @@ const (
 	appName = "abs-mcp"
 )
 
-// Serving itself is go-kt's, tested there. What is this tool's own is what it
-// hands over: the flags, and the names an operator and a client are told.
+// Serving itself is go-kt's, tested there. What is this tool's own is what it hands over: the flags, and the names an operator and a client are told.
 func TestServeOptions(t *testing.T) {
 	t.Parallel()
 
@@ -28,9 +27,8 @@ func TestServeOptions(t *testing.T) {
 	}
 }
 
-// The health probe has to stay outside the auth check, or a container with a
-// token configured never becomes healthy; the MCP endpoint is behind it, and
-// a client sent away is told whose token it lacks.
+// The health probe has to stay outside the auth check, or a container with a token configured never becomes healthy; the MCP endpoint is behind it,
+// and a client sent away is told whose token it lacks.
 func TestServeRoutes(t *testing.T) {
 	t.Parallel()
 
@@ -53,8 +51,7 @@ func TestServeRoutes(t *testing.T) {
 	}
 }
 
-// --listen with no bearer token is an open port, so it is refused unless the
-// operator said so in as many words, and the refusal names this tool's own
+// --listen with no bearer token is an open port, so it is refused unless the operator said so in as many words, and the refusal names this tool's own
 // variables.
 func TestServeNeedsAnAuthToken(t *testing.T) {
 	t.Parallel()

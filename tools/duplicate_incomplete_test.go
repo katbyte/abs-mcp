@@ -11,16 +11,13 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// A copy with files missing beside the whole one is not a duplicate but a
-// bad copy: kept out of the groups for its length, it comes back as
-// incomplete when every track it has is one of the whole copy's. Another
-// reading as far apart, whose tracks match none, is neither; nor is a single
+// A copy with files missing beside the whole one is not a duplicate but a bad copy: kept out of the groups for its length, it comes back as
+// incomplete when every track it has is one of the whole copy's. Another reading as far apart, whose tracks match none, is neither; nor is a single
 // file, whose one length could match by chance.
 func TestDuplicatesFindAnIncompleteCopy(t *testing.T) {
 	t.Parallel()
 
-	// tracks is n audio files, the i-th running 6000+10i seconds, from
-	// the first given
+	// tracks is n audio files, the i-th running 6000+10i seconds, from the first given
 	tracks := func(name string, from, n int) (string, int) {
 		files := make([]string, 0, n)
 		total := 0
@@ -40,15 +37,13 @@ func TestDuplicatesFindAnIncompleteCopy(t *testing.T) {
 		// another reading a third shorter: its tracks match none of these
 		shelfBook("f1", "Isaac Asimov/Foundation", "Foundation", "Isaac Asimov", "", 30000, 3, ""),
 		shelfBook("f2", "Isaac Asimov/Foundation (2)", "Foundation", "Isaac Asimov", "", 20000, 2, ""),
-		// one file, the length of one of the whole copy's three and nothing
-		// else in common
+		// one file, the length of one of the whole copy's three and nothing else in common
 		shelfBook("m1", "Isaac Asimov/Nightfall", "Nightfall", "Isaac Asimov", "", 30000, 3, ""),
 		shelfBook("m2", "Isaac Asimov/Nightfall (single)", "Nightfall", "Isaac Asimov", "", 10000, 1, ""),
 		// one file, the whole copy's first to the name
 		shelfBook("s1", "Frank Herbert/Children of Dune", "Children of Dune", "Frank Herbert", "", 20000, 2, ""),
 		shelfBook("s2", "Frank Herbert/Children of Dune (old)", "Children of Dune", "Frank Herbert", "", 10000, 1, ""),
-		// a record whose folder is gone keeps the length it had: it groups
-		// with the copy its file went to, and is audit_issues' to report
+		// a record whose folder is gone keeps the length it had: it groups with the copy its file went to, and is audit_issues' to report
 		`{"id":"gone","libraryId":"`+libID+`","mediaType":"book","relPath":"Terry Pratchett/Mort","isMissing":true,"media":{"metadata":{"title":"Mort","authorName":"Terry Pratchett"},"duration":1,"numTracks":1}}`,
 		shelfBook("kept", "Terry Pratchett/Discworld - 04 - Mort", "Mort", "Terry Pratchett", "", 2, 2, ""),
 	))
@@ -108,10 +103,8 @@ func TestDuplicatesFindAnIncompleteCopy(t *testing.T) {
 	}
 }
 
-// Track matching follows play order, as the same rip with files missing
-// keeps it, and when few tracks match, or few of the long copy's, each must
-// be the same file by name or size: two tracks can match two of a CD rip's
-// hundred by length alone.
+// Track matching follows play order, as the same rip with files missing keeps it, and when few tracks match, or few of the long copy's, each must be
+// the same file by name or size: two tracks can match two of a CD rip's hundred by length alone.
 func TestHeldTracksFollowPlayOrder(t *testing.T) {
 	t.Parallel()
 
@@ -142,8 +135,7 @@ func TestHeldTracksFollowPlayOrder(t *testing.T) {
 	}
 }
 
-// One incomplete copy is one row, against the fullest copy it is part of,
-// however many whole copies there are; and a record whose folder is gone is
+// One incomplete copy is one row, against the fullest copy it is part of, however many whole copies there are; and a record whose folder is gone is
 // neither the whole copy nor the incomplete one.
 func TestIncompleteIsOneRowPerCopy(t *testing.T) {
 	t.Parallel()
@@ -171,8 +163,7 @@ func TestIncompleteIsOneRowPerCopy(t *testing.T) {
 		shelfBook("whole1", "Frank Herbert/Dune", "Dune", "Frank Herbert", "", length(12), 12, ""),
 		shelfBook("whole2", "Frank Herbert/Dune (copy)", "Dune", "Frank Herbert", "", length(12), 12, ""),
 		shelfBook("part", "Frank Herbert/Dune (old rip)", "Dune", "Frank Herbert", "", length(8), 8, ""),
-		// a record whose folder is gone, its stale files one more than the
-		// whole copy's: it would make the whole copy look incomplete
+		// a record whose folder is gone, its stale files one more than the whole copy's: it would make the whole copy look incomplete
 		gone("gone", "Jane Austen/Emma (old)", 13),
 		shelfBook("emma", "Jane Austen/Emma", "Emma", "Jane Austen", "", length(12), 12, ""),
 		shelfBook("emmapart", "Jane Austen/Emma (part)", "Emma", "Jane Austen", "", length(4), 4, ""),
@@ -210,9 +201,8 @@ func TestIncompleteIsOneRowPerCopy(t *testing.T) {
 	}
 }
 
-// The whole copy anchors the group: of three rips with 12, 11 and 10 tracks,
-// the 11 is a duplicate of the 12, 8% shorter, and only the 10, 17% shorter
-// than the 12, is incomplete; neither is reported against the other rip.
+// The whole copy anchors the group: of three rips with 12, 11 and 10 tracks, the 11 is a duplicate of the 12, 8% shorter, and only the 10, 17%
+// shorter than the 12, is incomplete; neither is reported against the other rip.
 func TestIncompleteAgainstTheWholeCopyOnly(t *testing.T) {
 	t.Parallel()
 
@@ -270,10 +260,8 @@ func TestIncompleteAgainstTheWholeCopyOnly(t *testing.T) {
 	}
 }
 
-// A copy is judged incomplete only against a copy more than 15% longer than
-// itself, not one whose group spreads that far: a rip 10% shorter than the
-// middle copy is no incomplete copy of it, though the whole group is 21%
-// apart.
+// A copy is judged incomplete only against a copy more than 15% longer than itself, not one whose group spreads that far: a rip 10% shorter than the
+// middle copy is no incomplete copy of it, though the whole group is 21% apart.
 func TestIncompleteOnlyAgainstAFarLongerCopy(t *testing.T) {
 	t.Parallel()
 
@@ -317,9 +305,8 @@ func TestIncompleteOnlyAgainstAFarLongerCopy(t *testing.T) {
 	}
 }
 
-// An incomplete copy is a bad copy, not a duplicate: it leaves the groups,
-// so the whole copies it stretched join again, and the other reading it
-// was grouped with stands alone.
+// An incomplete copy is a bad copy, not a duplicate: it leaves the groups, so the whole copies it stretched join again, and the other reading it was
+// grouped with stands alone.
 func TestIncompleteCopiesLeaveTheGroups(t *testing.T) {
 	t.Parallel()
 
@@ -347,8 +334,7 @@ func TestIncompleteCopiesLeaveTheGroups(t *testing.T) {
 	}
 }
 
-// An incomplete copy is judged against the copy it was cut from even when
-// its group's longest copy is another rip, one file; and against the copy
+// An incomplete copy is judged against the copy it was cut from even when its group's longest copy is another rip, one file; and against the copy
 // that shares its asin.
 func TestIncompleteAgainstTheCopyItWasCutFrom(t *testing.T) {
 	t.Parallel()
@@ -374,8 +360,7 @@ func TestIncompleteAgainstTheCopyItWasCutFrom(t *testing.T) {
 	}
 }
 
-// dupFixtureOut is dupFixture with each item's own title and asin free:
-// an item line is id, path, title, seconds, tracks, asin.
+// dupFixtureOut is dupFixture with each item's own title and asin free: an item line is id, path, title, seconds, tracks, asin.
 func tracksOf(n int, each float64) []float64 {
 	out := make([]float64, n)
 	for i := range out {
@@ -384,8 +369,7 @@ func tracksOf(n int, each float64) []float64 {
 	return out
 }
 
-// A copy whose only title mate incomplete reports is still in the answer:
-// a split row holds it, beside the bad copy.
+// A copy whose only title mate incomplete reports is still in the answer: a split row holds it, beside the bad copy.
 func TestSplitKeepsTheMateOfAnIncompleteCopy(t *testing.T) {
 	t.Parallel()
 
@@ -412,8 +396,7 @@ func TestSplitKeepsTheMateOfAnIncompleteCopy(t *testing.T) {
 	}
 }
 
-// An asin's copies are read against its fullest copy, and a rip the first
-// regroup leaves in a group is found by the next: none is left grouped as a
+// An asin's copies are read against its fullest copy, and a rip the first regroup leaves in a group is found by the next: none is left grouped as a
 // duplicate.
 func TestIncompleteCopiesInAnAsinGroup(t *testing.T) {
 	t.Parallel()
@@ -430,8 +413,7 @@ func TestIncompleteCopiesInAnAsinGroup(t *testing.T) {
 	}
 }
 
-// A folder that plays the book twice, its tracks and a file of the whole,
-// holds nothing the copy of just the tracks lacks.
+// A folder that plays the book twice, its tracks and a file of the whole, holds nothing the copy of just the tracks lacks.
 func TestDoubledFolderMakesNoIncompleteCopy(t *testing.T) {
 	t.Parallel()
 
@@ -445,8 +427,7 @@ func TestDoubledFolderMakesNoIncompleteCopy(t *testing.T) {
 	}
 }
 
-// The incomplete row says what joined the pair: an asin, where the titles
-// differ.
+// The incomplete row says what joined the pair: an asin, where the titles differ.
 func TestIncompleteSaysWhatJoinedThePair(t *testing.T) {
 	t.Parallel()
 

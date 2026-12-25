@@ -57,9 +57,8 @@ With --ask (ABS_ASK=true), each call of a tool that changes or deletes asks the 
 	}
 }
 
-// serveOptions is how this tool serves: stdio, or HTTP at --listen behind
-// --auth-token, with the health probe a container asks outside the check.
-// The serving itself is go-kt's.
+// serveOptions is how this tool serves: stdio, or HTTP at --listen behind --auth-token, with the health probe a container asks outside the check. The
+// serving itself is go-kt's.
 func (f *FlagData) serveOptions() server.Options {
 	return server.Options{
 		Listen:      f.Listen,

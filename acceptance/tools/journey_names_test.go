@@ -8,15 +8,11 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// A session clearing a stray "Ph.D." off the narrators, on a shelf where one
-// narrator's name holds a comma. The listing joins a book's narrators with
-// ", ", so "Zzyzx Jane Doe, Ph.D." read as a narrator and a "Ph.D." fragment
-// on every book she reads, and the metadata_rename remove the audit suggested
-// matched nothing there. Now the fragment is found on the books that really
-// carry it, both where the joined string reads one way and where the shelf
-// also holds "Zzyzx Jane Doe" alone so that only the book's record can say,
-// and removing it leaves her name whole. It would catch the name split
-// again, and a fix that takes her name with the fragment.
+// A session clearing a stray "Ph.D." off the narrators, on a shelf where one narrator's name holds a comma. The listing joins a book's narrators with
+// ", ", so "Zzyzx Jane Doe, Ph.D." read as a narrator and a "Ph.D." fragment on every book she reads, and the metadata_rename remove the audit
+// suggested matched nothing there. Now the fragment is found on the books that really carry it, both where the joined string reads one way and where
+// the shelf also holds "Zzyzx Jane Doe" alone so that only the book's record can say, and removing it leaves her name whole. It would catch the name
+// split again, and a fix that takes her name with the fragment.
 func TestJourneyANarratorWithACommaInTheName(t *testing.T) {
 	const author = "Zzyzx Comma Author"
 	s := newDiskShelf(t, "Zzyzx Comma Shelf", "zzyzx-comma")

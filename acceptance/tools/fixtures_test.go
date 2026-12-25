@@ -10,11 +10,9 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// keepAudioFiles puts a seeded book's files back as they were once the test
-// is done, and rescans it. An embed writes tags into the audio itself, which
-// no tool takes out again: left in, a second run of the suite on the same
-// server found the fixture already tagged, and a copy of the file carried the
-// book's title into another test.
+// keepAudioFiles puts a seeded book's files back as they were once the test is done, and rescans it. An embed writes tags into the audio itself,
+// which no tool takes out again: left in, a second run of the suite on the same server found the fixture already tagged, and a copy of the file
+// carried the book's title into another test.
 func keepAudioFiles(t *testing.T, item string) {
 	t.Helper()
 
@@ -28,8 +26,7 @@ func keepAudioFiles(t *testing.T, item string) {
 	if id == "" || folder == "" {
 		t.Fatalf("item_get %q has no id or folder: %v", item, got)
 	}
-	// the container mounts each library folder at the root, under the name
-	// it has under ABS_TEST_DATA
+	// the container mounts each library folder at the root, under the name it has under ABS_TEST_DATA
 	dir := filepath.Join(data, folder)
 	entries, err := os.ReadDir(dir)
 	if err != nil {

@@ -59,8 +59,7 @@ func TestTrackOrder(t *testing.T) {
 	}
 }
 
-// Disc folders repeat names: a name two files share is refused with both
-// paths, and the path picks one.
+// Disc folders repeat names: a name two files share is refused with both paths, and the path picks one.
 func TestTrackOrderByPath(t *testing.T) {
 	t.Parallel()
 
@@ -84,8 +83,7 @@ func TestChaptersMoved(t *testing.T) {
 	a, b, c := track("a", "01.mp3", 1, 100), track("b", "02.mp3", 2, 50), track("c", "03.mp3", 3, 30)
 	before, after := []abs.AudioFile{a, b, c}, []abs.AudioFile{c, a, b}
 
-	// one chapter per file, as the scanner cuts them: each goes with its
-	// file and keeps its title
+	// one chapter per file, as the scanner cuts them: each goes with its file and keeps its title
 	perFile := []abs.Chapter{{Id: 0, Start: 0, End: 100, Title: "One"}, {Id: 1, Start: 100, End: 150, Title: "Two"}, {Id: 2, Start: 150, End: 180.2, Title: "Three"}}
 	got, ok := chaptersMoved(perFile, before, after)
 	if !ok {

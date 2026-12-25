@@ -1,5 +1,5 @@
-// Command pandorest generates sdk/abs with github.com/katbyte/pandorest from the Audiobookshelf API document under api-defs, which
-// spec writes by reading the server's own source, because Audiobookshelf publishes no complete one.
+// Command pandorest generates sdk/abs with github.com/katbyte/pandorest from the Audiobookshelf API document under api-defs, which spec writes by
+// reading the server's own source, because Audiobookshelf publishes no complete one.
 //
 // It is run from the repository root, as the make targets do:
 //

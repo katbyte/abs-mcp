@@ -20,20 +20,14 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// audit_covers is everything wrong with cover art, in five parts. Three come
-// from the library alone: a book with no cover, a cover that is not square
-// (audiobook art is square by convention, so a tall book-jacket scan stands
-// out), and a cover too small to look right. Two come from asking the store
-// a matched book came from: a bigger copy of the same picture on offer, and
-// a cover that is a different picture from the one the store shows for that
-// asin, which is either a wrong match or another edition's art, and either
-// way worth a look. The store checks cost a provider request and two image
+// audit_covers is everything wrong with cover art, in five parts. Three come from the library alone: a book with no cover, a cover that is not square
+// (audiobook art is square by convention, so a tall book-jacket scan stands out), and a cover too small to look right. Two come from asking the store
+// a matched book came from: a bigger copy of the same picture on offer, and a cover that is a different picture from the one the store shows for that
+// asin, which is either a wrong match or another edition's art, and either way worth a look. The store checks cost a provider request and two image
 // fetches per book, so they run over a window of matched books at a time.
 //
-// item_cover_upgrade does the fix: for each book it fetches the store's
-// full-size cover and sets it when it is bigger and, unless told otherwise,
-// the same picture as what is there now, so a curated cover is never
-// replaced by another edition's art by accident.
+// item_cover_upgrade does the fix: for each book it fetches the store's full-size cover and sets it when it is bigger and, unless told otherwise, the
+// same picture as what is there now, so a curated cover is never replaced by another edition's art by accident.
 
 const (
 	defaultCoverTolerance = 0.1
@@ -47,12 +41,10 @@ const (
 // coverHTTP fetches images from the stores' image hosts.
 var coverHTTP = &http.Client{Timeout: 60 * time.Second}
 
-// amazonSize is the size suffix Amazon's image host puts on a URL:
-// "51abc._SL500_.jpg" is the 500-pixel rendition of "51abc.jpg".
+// amazonSize is the size suffix Amazon's image host puts on a URL: "51abc._SL500_.jpg" is the 500-pixel rendition of "51abc.jpg".
 var amazonSize = regexp.MustCompile(`\._S[A-Z]{1,2}\d+_(\.[a-zA-Z]+)$`)
 
-// fullSizeCoverURL is the store's cover URL without its size suffix, which is
-// the original the renditions are made from. A URL of any other shape is
+// fullSizeCoverURL is the store's cover URL without its size suffix, which is the original the renditions are made from. A URL of any other shape is
 // returned as it is.
 func fullSizeCoverURL(u string) string {
 	return amazonSize.ReplaceAllString(u, "$1")
@@ -101,10 +93,8 @@ type coverLocalScope struct {
 	Limit     int  // findings kept; 0 keeps none, as audit_all wants
 }
 
-// sweepCoverLocal measures every cover in a library from the library alone:
-// the ones missing, not square within tolerance, or narrower than minPixels,
-// and with Banner the ones wearing the "Only from Audible" ribbon, which
-// costs a fetch of the server's 400-pixel copy of every cover.
+// sweepCoverLocal measures every cover in a library from the library alone: the ones missing, not square within tolerance, or narrower than
+// minPixels, and with Banner the ones wearing the "Only from Audible" ribbon, which costs a fetch of the server's 400-pixel copy of every cover.
 func sweepCoverLocal(ctx context.Context, gen *abs.Client, libraryID abs.LibraryID, scope coverLocalScope, out *coversOut) error {
 	tolerance, minPixels, limit := scope.Tolerance, scope.MinPixels, scope.Limit
 	if err := eachItem(ctx, gen, libraryID, abs.LibraryGetLibraryItemsOptions{}, func(it *abs.LibraryItemMinified) bool {
@@ -131,8 +121,7 @@ func sweepCoverLocal(ctx context.Context, gen *abs.Client, libraryID abs.Library
 			if ctx.Err() != nil {
 				return false // stopped: the sweep answers the context's error
 			}
-			// one cover that cannot be read is that book's to report, as
-			// the store window does: the sweep goes on, and says why
+			// one cover that cannot be read is that book's to report, as the store window does: the sweep goes on, and says why
 			out.skip(it, err, limit)
 			return true
 		}
@@ -188,8 +177,7 @@ func (o *coversOut) add(row coverRow, limit int) {
 	}
 }
 
-// skip counts a cover that could not be judged and lists it with why, apart
-// from the findings' count.
+// skip counts a cover that could not be judged and lists it with why, apart from the findings' count.
 func (o *coversOut) skip(it *abs.LibraryItemMinified, err error, limit int) {
 	o.Skipped++
 	if len(o.Findings) < limit {
@@ -207,9 +195,8 @@ type storeCover struct {
 	Banner  bool // the store's copy wears the "Only from Audible" ribbon
 }
 
-// storeCoverFor looks a matched book's asin up at the stores in order and
-// measures and hashes the cover the first hit carries. nil when no store
-// has the asin or the record has no cover.
+// storeCoverFor looks a matched book's asin up at the stores in order and measures and hashes the cover the first hit carries. nil when no store has
+// the asin or the record has no cover.
 func storeCoverFor(ctx context.Context, gen *abs.Client, it *abs.LibraryItemMinified, providers []string) (*storeCover, error) {
 	asin := strings.TrimSpace(it.Media.Metadata.Asin)
 	for _, provider := range providers {
@@ -245,8 +232,7 @@ func storeCoverFor(ctx context.Context, gen *abs.Client, it *abs.LibraryItemMini
 	return nil, nil
 }
 
-// libraryCoverImage is the cover as the server serves it, resized to 400
-// wide as JPEG, which is small and is a format Go can read whatever the file
+// libraryCoverImage is the cover as the server serves it, resized to 400 wide as JPEG, which is small and is a format Go can read whatever the file
 // on disk is.
 func libraryCoverImage(ctx context.Context, gen *abs.Client, itemID abs.LibraryItemID) (image.Image, error) {
 	got, err := gen.LibraryItemGetCover(ctx, itemID, abs.LibraryItemGetCoverOptions{Width: "400", Format: "jpeg"})
@@ -269,8 +255,8 @@ func libraryCoverImage(ctx context.Context, gen *abs.Client, itemID abs.LibraryI
 // errNoCover is a book with no cover file: none named, or the one named gone from disk.
 var errNoCover = errors.New("item has no cover")
 
-// errCoverUnreadable is a cover the server sent whole that cannot be decoded: a format Go does not read (webp, avif), or a damaged file. The
-// file's problem, not the server's.
+// errCoverUnreadable is a cover the server sent whole that cannot be decoded: a format Go does not read (webp, avif), or a damaged file. The file's
+// problem, not the server's.
 var errCoverUnreadable = errors.New("the cover image cannot be decoded")
 
 // coverSize is the size of the cover file on disk, from its first bytes: the server's own answer is a copy cut to 400 wide, the wrong thing to
@@ -302,8 +288,7 @@ func coverSize(ctx context.Context, gen *abs.Client, itemID abs.LibraryItemID) (
 	return cfg.Width, cfg.Height, nil
 }
 
-// bodyRead is a reader that keeps the error a read of it failed with, other
-// than its end, so a body that broke off is not taken for a bad image.
+// bodyRead is a reader that keeps the error a read of it failed with, other than its end, so a body that broke off is not taken for a bad image.
 type bodyRead struct {
 	r   io.Reader
 	err error
@@ -326,8 +311,7 @@ func libraryCoverHash(ctx context.Context, gen *abs.Client, itemID abs.LibraryIt
 	return hashImage(img), nil
 }
 
-// remoteImageSize reads an image's dimensions from its header, closing the
-// body as soon as they are known.
+// remoteImageSize reads an image's dimensions from its header, closing the body as soon as they are known.
 func remoteImageSize(ctx context.Context, u string) (width, height int, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, http.NoBody)
 	if err != nil {
@@ -378,10 +362,8 @@ type coverStoreScope struct {
 	Offset    int     // matched books to pass over first
 }
 
-// sweepCoverStore compares a window of a library's matched books with their
-// store: a bigger copy of the same picture is an upgrade, and so is any
-// cover where the book has none; another picture is reported as differing,
-// with both images to look at. Says whether more lie past the window.
+// sweepCoverStore compares a window of a library's matched books with their store: a bigger copy of the same picture is an upgrade, and so is any
+// cover where the book has none; another picture is reported as differing, with both images to look at. Says whether more lie past the window.
 func sweepCoverStore(ctx context.Context, gen *abs.Client, prov providerConfig, lib *abs.Library, scope coverStoreScope, out *coversOut) (bool, error) {
 	if lib.IsPodcast() {
 		return false, nil
@@ -394,8 +376,7 @@ func sweepCoverStore(ctx context.Context, gen *abs.Client, prov providerConfig, 
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			// one book's store or cover failing is that book's problem: a
-			// window that stopped at it could never be got past
+			// one book's store or cover failing is that book's problem: a window that stopped at it could never be got past
 			out.Skipped++
 			out.Findings = append(out.Findings, coverRow{ID: string(it.Id), Title: it.Title(), Problem: "skipped", Why: err.Error()})
 			return nil
@@ -411,15 +392,13 @@ func sweepCoverStore(ctx context.Context, gen *abs.Client, prov providerConfig, 
 			out.Counts.Differs++
 			out.Found++
 		}
-		// a ratio row carries the store's art for a book the library-wide
-		// sweep counted already, so it is not counted again
+		// a ratio row carries the store's art for a book the library-wide sweep counted already, so it is not counted again
 		out.Findings = append(out.Findings, *row) // a window is already a bound: the limit is for the library-wide checks
 		return nil
 	})
 }
 
-// compareWithStore is one book against its store's cover: nil when they
-// agree and the store's is not worth having, or when no store has the asin.
+// compareWithStore is one book against its store's cover: nil when they agree and the store's is not worth having, or when no store has the asin.
 func compareWithStore(ctx context.Context, gen *abs.Client, it *abs.LibraryItemMinified, providers []string, factor, tolerance float64) (*coverRow, error) {
 	sc, err := storeCoverFor(ctx, gen, it, providers)
 	if err != nil || sc == nil {
@@ -443,10 +422,8 @@ func compareWithStore(ctx context.Context, gen *abs.Client, it *abs.LibraryItemM
 	}
 	row.Width, row.Height = w, h
 	if w > 0 && h > 0 && math.Abs(float64(w)/float64(h)-1) > tolerance {
-		// a jacket scan against square store art: the hash would say
-		// "different picture", which is true and beside the point. Store
-		// art is square by convention, so this is the ratio problem with
-		// its fix attached
+		// a jacket scan against square store art: the hash would say "different picture", which is true and beside the point. Store art is square by
+		// convention, so this is the ratio problem with its fix attached
 		row.Problem = "ratio"
 		row.Ratio = fmt.Sprintf("%.2f", float64(w)/float64(h))
 		row.Why = fmt.Sprintf("not square (%dx%d); %s has square art %dpx wide", w, h, sc.FoundIn, sc.Width)
@@ -521,9 +498,8 @@ func registerCoverAudit(r *registry) {
 		if in.Offset != 0 && !in.Store {
 			return nil, coversOut{}, errors.New("offset only means something with store: the library-wide checks read every cover in one call")
 		}
-		// a store the server lacks, or a library whose own cannot look an
-		// asin up, is refused before the library-wide sweep, not after
-		// reading every cover in it
+		// a store the server lacks, or a library whose own cannot look an asin up, is refused before the library-wide sweep, not after reading every
+		// cover in it
 		if in.Store {
 			if err := prov.checkProviders(ctx, gen, in.Providers, true); err != nil {
 				return nil, coversOut{}, err
@@ -534,9 +510,7 @@ func registerCoverAudit(r *registry) {
 		}
 
 		out := coversOut{Findings: []coverRow{}}
-		// the library-wide checks answer the same at every offset, so a
-		// later store window leaves them to the first rather than repeating
-		// them
+		// the library-wide checks answer the same at every offset, so a later store window leaves them to the first rather than repeating them
 		offset := max(in.Offset, 0)
 		if !in.Store || offset == 0 {
 			local := coverLocalScope{Tolerance: tolerance, MinPixels: minPixels, Banner: in.Banner, Limit: limit}
@@ -609,8 +583,7 @@ func registerCoverAudit(r *registry) {
 		if err := prov.checkProviders(ctx, gen, in.Providers, true); err != nil {
 			return nil, upgradeOut{}, err
 		}
-		// a named library is refused before any book; without one each book's
-		// own is, when it is looked up
+		// a named library is refused before any book; without one each book's own is, when it is looked up
 		if in.Library != "" {
 			lib, err := resolveLibrary(ctx, gen, in.Library)
 			if err != nil {
@@ -653,9 +626,8 @@ func registerCoverAudit(r *registry) {
 				switch {
 				case err == nil:
 					row.Width = w
-				// a size unknown only for a format Go cannot read (webp): the
-				// picture is still compared. Anything else leaves the size
-				// unknown for the wrong reason, and a write must not follow
+				// a size unknown only for a format Go cannot read (webp): the picture is still compared. Anything else leaves the size unknown for
+				// the wrong reason, and a write must not follow
 				case !errors.Is(err, errNoCover) && !errors.Is(err, errCoverUnreadable):
 					return fmt.Errorf("the size of %s's cover: %w", it.Title(), err)
 				}
@@ -706,8 +678,7 @@ func registerCoverAudit(r *registry) {
 				if len(out.Rows) == 0 {
 					return nil, upgradeOut{}, err // nothing done yet: the error is the whole answer
 				}
-				// covers already set stay set: say which, what failed, and
-				// what was never tried, rather than only the failure
+				// covers already set stay set: say which, what failed, and what was never tried, rather than only the failure
 				if row.ID == "" {
 					row.Title = ref
 				}

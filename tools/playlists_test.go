@@ -9,10 +9,9 @@ import (
 	"testing"
 )
 
-// A playlist entry the server cannot take is refused before anything is sent:
-// Audiobookshelf's batch add exits the whole server on a book sent with an
-// episode or a podcast episode that is not the podcast's, stores a broken
-// entry for a podcast with no episode, and takes a book from another library.
+// A playlist entry the server cannot take is refused before anything is sent: Audiobookshelf's batch add exits the whole server on a book sent with
+// an episode or a podcast episode that is not the podcast's, stores a broken entry for a podcast with no episode, and takes a book from another
+// library.
 func TestPlaylistEntriesRefusedBeforeTheServerSeesThem(t *testing.T) {
 	t.Parallel()
 
@@ -44,9 +43,8 @@ func TestPlaylistEntriesRefusedBeforeTheServerSeesThem(t *testing.T) {
 	}
 }
 
-// What an add or a remove actually changed is reported: the server answers 200
-// to adding what a playlist holds and removing what it does not, and deletes
-// a playlist whose last entry goes.
+// What an add or a remove actually changed is reported: the server answers 200 to adding what a playlist holds and removing what it does not, and
+// deletes a playlist whose last entry goes.
 func TestPlaylistEntriesReportWhatChanged(t *testing.T) {
 	t.Parallel()
 
@@ -110,8 +108,8 @@ func TestPlaylistEntriesReportWhatChanged(t *testing.T) {
 	}
 }
 
-// A playlist copied from a collection takes the description asked for, not
-// only when a new name is asked for too; a blank name keeps the collection's.
+// A playlist copied from a collection takes the description asked for, not only when a new name is asked for too; a blank name keeps the
+// collection's.
 func TestPlaylistFromCollectionKeepsTheDescription(t *testing.T) {
 	t.Parallel()
 
@@ -149,9 +147,8 @@ func TestPlaylistFromCollectionKeepsTheDescription(t *testing.T) {
 	}
 }
 
-// Audiobookshelf deletes a playlist its last entry leaves, so emptying one is
-// a delete and needs the delete tools switched on, as playlist_delete does;
-// otherwise it was a way round --enable-delete.
+// Audiobookshelf deletes a playlist its last entry leaves, so emptying one is a delete and needs the delete tools switched on, as playlist_delete
+// does; otherwise it was a way round --enable-delete.
 func TestEmptyingAPlaylistNeedsDeletesOn(t *testing.T) {
 	t.Parallel()
 
@@ -170,9 +167,8 @@ func TestEmptyingAPlaylistNeedsDeletesOn(t *testing.T) {
 	}
 }
 
-// One call adds an entry and takes another out: with deletes off that is
-// allowed, as the playlist is not left empty, where taking out the only
-// entry alone is refused.
+// One call adds an entry and takes another out: with deletes off that is allowed, as the playlist is not left empty, where taking out the only entry
+// alone is refused.
 func TestPlaylistEditAddsAndRemovesAtOnce(t *testing.T) {
 	t.Parallel()
 

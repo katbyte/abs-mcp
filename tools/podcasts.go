@@ -32,9 +32,7 @@ func resolvePodcast(ctx context.Context, gen *abs.Client, library, idOrTitle str
 	return it, nil
 }
 
-// resolvePodcastToChange is resolvePodcast for a tool that writes or
-// deletes: a title must be the podcast's whole title (see
-// resolveItemToChange).
+// resolvePodcastToChange is resolvePodcast for a tool that writes or deletes: a title must be the podcast's whole title (see resolveItemToChange).
 func resolvePodcastToChange(ctx context.Context, gen *abs.Client, library, idOrTitle string) (*abs.LibraryItemExpanded, error) {
 	it, err := resolveItemToChange(ctx, gen, library, idOrTitle)
 	if err != nil {
@@ -46,10 +44,8 @@ func resolvePodcastToChange(ctx context.Context, gen *abs.Client, library, idOrT
 	return it, nil
 }
 
-// findEpisode locates an episode of a podcast by id, or by a title only one
-// of its episodes has. The server's second download of an episode is added
-// under the same title, so a title can name the original and its copy, and
-// taking the first would act on whichever the server lists first: a title
+// findEpisode locates an episode of a podcast by id, or by a title only one of its episodes has. The server's second download of an episode is added
+// under the same title, so a title can name the original and its copy, and taking the first would act on whichever the server lists first: a title
 // that names several is refused with their ids.
 func findEpisode(it *abs.LibraryItemExpanded, idOrTitle string) (*abs.PodcastEpisode, error) {
 	idOrTitle = strings.TrimSpace(idOrTitle)
@@ -80,8 +76,7 @@ func findEpisode(it *abs.LibraryItemExpanded, idOrTitle string) (*abs.PodcastEpi
 	return nil, fmt.Errorf("%d episodes of %q are titled %q; pass an id: %s", len(named), it.Title(), idOrTitle, strings.Join(labels, "; "))
 }
 
-// episodeLabel is an episode's id with what tells two of one title apart:
-// when it was published and added, and its file.
+// episodeLabel is an episode's id with what tells two of one title apart: when it was published and added, and its file.
 func episodeLabel(e *abs.PodcastEpisode) string {
 	var about []string
 	if published := cmp.Or(fmtDate(e.PublishedAt), e.PubDate); published != "" {
@@ -127,8 +122,7 @@ func feedEpisodeRows(eps []abs.RssPodcastEpisode, withDescription bool) []feedEp
 		if row.Published == "" {
 			row.Published = e.PubDate
 		}
-		// the server parses the feed's own duration, and leaves this unset
-		// when it cannot
+		// the server parses the feed's own duration, and leaves this unset when it cannot
 		row.Duration = wholeSec(e.DurationSeconds)
 		if withDescription {
 			row.Description = clip(plain(e.Description), 200)
@@ -158,8 +152,7 @@ func registerPodcastTools(r *registry) {
 		Name:        "podcast_episodes",
 		Description: "Downloaded podcast episodes, newest first. Name a podcast for its own episodes with the API key user's progress on each; omit it for the newest episodes across every podcast in the library - 'what is new to listen to'. For episodes not downloaded yet, see podcast_feed_episodes.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in episodesIn) (*mcp.CallToolResult, episodesOut, error) {
-		// no podcast named: the library-wide recent-episodes endpoint, which is
-		// the same question asked of everything rather than of one show
+		// no podcast named: the library-wide recent-episodes endpoint, which is the same question asked of everything rather than of one show
 		if strings.TrimSpace(in.Item) == "" {
 			libs, err := resolveLibraries(ctx, gen, in.Library)
 			if err != nil {
@@ -206,8 +199,7 @@ func registerPodcastTools(r *registry) {
 
 		eps := newestEpisodes(it.Media.Episodes)
 		limit := mcpregistry.LimitOr(in.Limit, 50)
-		// a negative offset would index past the end of the list; treat it as
-		// the start, like an offset past the end yields nothing
+		// a negative offset would index past the end of the list; treat it as the start, like an offset past the end yields nothing
 		offset := max(in.Offset, 0)
 		out := episodesOut{Podcast: it.Title(), Total: len(eps), Offset: offset, Episodes: []episodeSummary{}}
 		for i := offset; i < len(eps) && len(out.Episodes) < limit; i++ {
@@ -296,8 +288,7 @@ func registerPodcastTools(r *registry) {
 		if typ != "" && !slices.Contains(episodeTypes, typ) {
 			return nil, episodeEditOut{}, fmt.Errorf("type %q must be one of %s", in.Type, strings.Join(episodeTypes, ", "))
 		}
-		// the server keeps a publish date twice, as the feed's text and as the
-		// time it and these tools sort and judge by, and moves the time only
+		// the server keeps a publish date twice, as the feed's text and as the time it and these tools sort and judge by, and moves the time only
 		// when it is sent as well
 		var publishedMs int64
 		if in.PubDate != "" {
@@ -420,8 +411,7 @@ func registerPodcastTools(r *registry) {
 		if _, err := gen.PodcastRemoveEpisode(ctx, it.Id, e.Id, hard); err != nil {
 			return nil, episodeDeleteOut{}, err
 		}
-		// read back rather than trusted: the answer to a delete is not the
-		// episode gone
+		// read back rather than trusted: the answer to a delete is not the episode gone
 		after, err := getItem(ctx, gen, it.Id)
 		if err != nil {
 			return nil, episodeDeleteOut{}, fmt.Errorf("deleted %q, but reading %q back failed: %w", e.Title, it.Title(), err)
@@ -459,8 +449,7 @@ func registerPodcastTools(r *registry) {
 			return nil, checkNewOut{}, err
 		}
 
-		// these are queued already, and their place in this list is not their
-		// place in the feed, so no index is offered for a second download
+		// these are queued already, and their place in this list is not their place in the feed, so no index is offered for a second download
 		rows := feedEpisodeRows(found.Episodes, false)
 		for i := range rows {
 			rows[i].Index = nil
@@ -531,8 +520,7 @@ func registerPodcastTools(r *registry) {
 			return nil, downloadOut{}, err
 		}
 
-		// the server downloads an episode it already has a second time, under
-		// a filename with a random suffix, and adds it as another episode
+		// the server downloads an episode it already has a second time, under a filename with a random suffix, and adds it as another episode
 		var pick []abs.RssPodcastEpisode
 		out := downloadOut{Podcast: it.Title()}
 		picked := map[int]bool{}
@@ -703,8 +691,7 @@ func registerPodcastTools(r *registry) {
 		}
 		feed := pointer.From(parsed.Podcast)
 		meta := pointer.From(feed.Metadata)
-		// the server refuses only a folder it already has a podcast in; the
-		// same feed under another folder would be a second copy of the show
+		// the server refuses only a folder it already has a podcast in; the same feed under another folder would be a second copy of the show
 		var dup error
 		if err := eachItem(ctx, gen, lib.Id, abs.LibraryGetLibraryItemsOptions{}, func(it *abs.LibraryItemMinified) bool {
 			have := strings.TrimSpace(it.Media.Metadata.FeedUrl)
@@ -744,8 +731,7 @@ func registerPodcastTools(r *registry) {
 		it := &made
 		out := addOut{itemSummary: summarizeWhole(it), FeedEpisodes: len(feed.Episodes)}
 
-		// queued once the podcast exists: the server takes no episodes with
-		// the create, and dropped the ones sent there without a word
+		// queued once the podcast exists: the server takes no episodes with the create, and dropped the ones sent there without a word
 		if in.Download > 0 && len(feed.Episodes) > 0 {
 			newest := slices.Clone(feed.Episodes)
 			slices.SortStableFunc(newest, func(a, b abs.RssPodcastEpisode) int { return b.PublishedAt.Compare(a.PublishedAt.Time) })
@@ -781,8 +767,7 @@ func registerPodcastTools(r *registry) {
 		Name:        "podcast_edit",
 		Description: "Change a podcast's automatic download settings: on/off, schedule, how many episodes to keep and to fetch per check, and answer them as the server now has them. Changes server state.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in settingsIn) (*mcp.CallToolResult, settingsOut, error) {
-		// the server saves whatever it is sent: a schedule its scheduler
-		// cannot read never runs, and a negative count means nothing
+		// the server saves whatever it is sent: a schedule its scheduler cannot read never runs, and a negative count means nothing
 		schedule := strings.TrimSpace(in.Schedule)
 		if schedule != "" {
 			if err := checkSchedule(schedule); err != nil {
@@ -811,8 +796,7 @@ func registerPodcastTools(r *registry) {
 		if err != nil {
 			return nil, settingsOut{}, err
 		}
-		// the settings as saved, not as asked: the answer to the update
-		// says only whether anything changed
+		// the settings as saved, not as asked: the answer to the update says only whether anything changed
 		after, err := getItem(ctx, gen, it.Id)
 		if err != nil {
 			return nil, settingsOut{}, fmt.Errorf("the settings were sent, but reading %q back failed: %w", it.Title(), err)
@@ -826,12 +810,9 @@ func registerPodcastTools(r *registry) {
 	})
 }
 
-// feedEpisodes lists a podcast's feed, newest first, filtered by title when
-// given. The server only exposes a title search, so an empty title uses a
-// feed parse. Neither comes back by date - a feed is in whatever order its
-// publisher wrote it, the search in order of how near each title is - so
-// both are sorted here, where podcast_feed_episodes and
-// podcast_episode_download both read them and their indexes agree.
+// feedEpisodes lists a podcast's feed, newest first, filtered by title when given. The server only exposes a title search, so an empty title uses a
+// feed parse. Neither comes back by date - a feed is in whatever order its publisher wrote it, the search in order of how near each title is - so
+// both are sorted here, where podcast_feed_episodes and podcast_episode_download both read them and their indexes agree.
 func feedEpisodes(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpanded, title string) ([]abs.RssPodcastEpisode, error) {
 	var eps []abs.RssPodcastEpisode
 	if strings.TrimSpace(title) != "" {
@@ -859,15 +840,13 @@ func feedEpisodes(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpan
 	return eps, nil
 }
 
-// pubDateLayouts are the ways a publish date is written: as a feed writes
-// it, as a timestamp, or as a date.
+// pubDateLayouts are the ways a publish date is written: as a feed writes it, as a timestamp, or as a date.
 var pubDateLayouts = []string{
 	time.RFC1123Z, time.RFC1123, "Mon, 2 Jan 2006 15:04:05 -0700", "Mon, 2 Jan 2006 15:04:05 MST",
 	time.RFC3339, "2006-01-02T15:04:05", "2006-01-02",
 }
 
-// parsePubDate reads a publish date written the way a feed or a person
-// writes one.
+// parsePubDate reads a publish date written the way a feed or a person writes one.
 func parsePubDate(s string) (time.Time, error) {
 	for _, layout := range pubDateLayouts {
 		if when, err := time.Parse(layout, strings.TrimSpace(s)); err == nil {
@@ -894,9 +873,8 @@ func episodeByID(it *abs.LibraryItemExpanded, id abs.EpisodeID) *abs.PodcastEpis
 	return nil
 }
 
-// podcastDir is where a new podcast goes: a folder under the library folder.
-// Joined as given, "../x" would make the podcast outside the library, where
-// no scan of it looks, so a folder that leaves it is refused.
+// podcastDir is where a new podcast goes: a folder under the library folder. Joined as given, "../x" would make the podcast outside the library,
+// where no scan of it looks, so a folder that leaves it is refused.
 func podcastDir(root, folder string) (string, error) {
 	clean := path.Clean(folder)
 	if clean == "." || clean == ".." || strings.HasPrefix(clean, "../") || path.IsAbs(clean) {
@@ -906,16 +884,14 @@ func podcastDir(root, folder string) (string, error) {
 	return path.Join(root, clean), nil
 }
 
-// cronField is one field of a schedule and the values it takes; names, for
-// the month and the weekday, count up from lo.
+// cronField is one field of a schedule and the values it takes; names, for the month and the weekday, count up from lo.
 type cronField struct {
 	name   string
 	lo, hi int
 	names  []string
 }
 
-// cronFields are a schedule's five fields, in order. A six-field schedule
-// has seconds first.
+// cronFields are a schedule's five fields, in order. A six-field schedule has seconds first.
 var cronFields = []cronField{
 	{name: "minute", hi: 59},
 	{name: "hour", hi: 23},
@@ -924,8 +900,7 @@ var cronFields = []cronField{
 	{name: "day of week", hi: 7, names: []string{"sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"}},
 }
 
-// checkSchedule refuses a schedule the server's cron scheduler cannot read,
-// which it would save and then never run: each field a *, a number or name
+// checkSchedule refuses a schedule the server's cron scheduler cannot read, which it would save and then never run: each field a *, a number or name
 // in range, a range of them, a list, or any of those with a /step.
 func checkSchedule(s string) error {
 	fields := strings.Fields(s)
@@ -981,10 +956,8 @@ func (c *cronField) value(s string) (int, bool) {
 	return 0, false
 }
 
-// newestEpisodes is a podcast's episodes by publication, newest first. The
-// server lists them in the order they were downloaded, so an episode fetched
-// from the back catalogue would otherwise come ahead of this week's. One with
-// no publish date goes by when it was added.
+// newestEpisodes is a podcast's episodes by publication, newest first. The server lists them in the order they were downloaded, so an episode fetched
+// from the back catalogue would otherwise come ahead of this week's. One with no publish date goes by when it was added.
 func newestEpisodes(eps []abs.PodcastEpisode) []abs.PodcastEpisode {
 	out := slices.Clone(eps)
 	when := func(e *abs.PodcastEpisode) time.Time {
@@ -997,8 +970,7 @@ func newestEpisodes(eps []abs.PodcastEpisode) []abs.PodcastEpisode {
 	return out
 }
 
-// heldEpisode is the episode a podcast already has for a feed entry, matched
-// the way the server's own new-episode check matches: by guid, or by the
+// heldEpisode is the episode a podcast already has for a feed entry, matched the way the server's own new-episode check matches: by guid, or by the
 // audio url. Not by title, which an edit changes.
 func heldEpisode(it *abs.LibraryItemExpanded, fe *abs.RssPodcastEpisode) *abs.PodcastEpisode {
 	for i := range it.Media.Episodes {
@@ -1013,8 +985,7 @@ func heldEpisode(it *abs.LibraryItemExpanded, fe *abs.RssPodcastEpisode) *abs.Po
 	return nil
 }
 
-// queuedURLs are the audio urls of a podcast's episodes downloading or
-// waiting to: the server drops a second request for one without saying so.
+// queuedURLs are the audio urls of a podcast's episodes downloading or waiting to: the server drops a second request for one without saying so.
 func queuedURLs(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpanded) (map[string]bool, error) {
 	current, queue, err := downloadQueue(ctx, gen, it.LibraryId)
 	if err != nil {
@@ -1029,8 +1000,8 @@ func queuedURLs(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpande
 	return out, nil
 }
 
-// downloadQueue is the episode a library is downloading and those waiting. The server keeps every read under /api/libraries until its database
-// is next written, and the queue is not in it, so the queue is asked for in a random sort, the one read that is never kept.
+// downloadQueue is the episode a library is downloading and those waiting. The server keeps every read under /api/libraries until its database is
+// next written, and the queue is not in it, so the queue is asked for in a random sort, the one read that is never kept.
 func downloadQueue(ctx context.Context, gen *abs.Client, library abs.LibraryID) (current *abs.PodcastEpisodeDownload, queue []abs.PodcastEpisodeDownload, err error) {
 	got, err := client.Record(gen.LibraryGetEpisodeDownloadQueue(ctx, library, abs.LibraryGetEpisodeDownloadQueueOptions{Sort: "random"}))
 	if err != nil {

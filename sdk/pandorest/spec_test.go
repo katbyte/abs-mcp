@@ -87,8 +87,8 @@ func TestSpec(t *testing.T) {
 		}
 	}
 
-	// a query value the code makes a number is one, a helper handed the query and a name reads it, and the length of a list from a call the
-	// scan cannot follow is a count
+	// a query value the code makes a number is one, a helper handed the query and a name reads it, and the length of a list from a call the scan
+	// cannot follow is a count
 	search := doc.Paths["/api/libraries/{id}/search"]["get"]
 	query := map[string]string{}
 	for _, p := range search.Parameters {

@@ -6,10 +6,8 @@ import (
 	"testing"
 )
 
-// An account kept from some books sees a search's authors, narrators, tags
-// and genres counted over the books it can see: the server counts the whole
-// library, so a count of two told an account of one book that another was
-// hidden from it.
+// An account kept from some books sees a search's authors, narrators, tags and genres counted over the books it can see: the server counts the whole
+// library, so a count of two told an account of one book that another was hidden from it.
 func TestRestrictedSearchCountsOnlyWhatTheKeySees(t *testing.T) {
 	t.Parallel()
 
@@ -36,9 +34,8 @@ func TestRestrictedSearchCountsOnlyWhatTheKeySees(t *testing.T) {
 	}
 }
 
-// An account kept from some books by tag is shown only what it can see: the
-// server's filter data, stats, narrator list and search name groups cover the
-// whole library, so they are not read for it.
+// An account kept from some books by tag is shown only what it can see: the server's filter data, stats, narrator list and search name groups cover
+// the whole library, so they are not read for it.
 func TestRestrictedKeySeesOnlyItsBooks(t *testing.T) {
 	t.Parallel()
 

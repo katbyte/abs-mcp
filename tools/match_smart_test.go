@@ -30,8 +30,7 @@ func TestSmartDecide(t *testing.T) {
 		Series: []abs.SearchFindBooksAnswerSeries{{Series: "Nemesis Series", Sequence: "2"}}, Genres: []string{"Literary Fiction"},
 		Publisher: "Fourth Estate", PublishedYear: "2023", Language: "English", Description: "A long description of the book that runs well past the stub threshold and says something about the plot.",
 	}
-	// "Nemesis #2" against "Nemesis Series #2": the name differs, the
-	// number agrees, and the name is the collector's to keep
+	// "Nemesis #2" against "Nemesis Series #2": the name differs, the number agrees, and the name is the collector's to keep
 	want := map[string]string{
 		"title": actWritten, "authors": actKept, "narrators": actWritten, "series": actKept, "genres": actWritten,
 		"publisher": actWritten, "year": actWritten, "language": actWritten, "description": actWritten,
@@ -48,8 +47,7 @@ func TestSmartDecide(t *testing.T) {
 		t.Errorf("%s not decided", f)
 	}
 
-	// curated values are kept, a different reader is for review, an empty
-	// field is filled by the match
+	// curated values are kept, a different reader is for review, an empty field is filled by the match
 	it.Media.Metadata = &abs.LibraryItemExpandedMediaMetadata{Title: "Feet of Clay", AuthorName: "Terry Pratchett", NarratorName: "Nigel Planer", Genres: []string{"Fantasy"}, PublishedYear: "1996", Description: string(make([]byte, 200))}
 	hit = &abs.SearchFindBooksAnswer{Title: "Feet Of Clay", Author: "Terry Pratchett", Narrator: "Jon Culshaw, Bill Nighy", Genres: []string{"Science Fiction & Fantasy"}, PublishedYear: "2023", Subtitle: "Discworld, Book 19", Description: "x"}
 	it.Media.Metadata.Series = []abs.SeriesMinimal{{Name: "Foundation", Sequence: "7"}}
@@ -70,9 +68,8 @@ func TestSmartDecide(t *testing.T) {
 		t.Error("a written description was decided against the provider's stub")
 	}
 
-	// a bare extra name from the provider is for review, never written:
-	// Audible lists illustrators, translators and pen names this way as
-	// often as co-authors
+	// a bare extra name from the provider is for review, never written: Audible lists illustrators, translators and pen names this way as often as
+	// co-authors
 	it.Media.Metadata = &abs.LibraryItemExpandedMediaMetadata{Title: "The Rithmatist", AuthorName: "Brandon Sanderson"}
 	hit = &abs.SearchFindBooksAnswer{Title: "The Rithmatist", Author: "Brandon Sanderson, Ben McSweeney"}
 	decided := false

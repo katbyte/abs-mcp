@@ -13,16 +13,12 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// A shelf of books that will not play, laid out on disk the way they turn
-// up in a library: an iTunes book whose audio is locked, a download that
-// broke off, an mp3 named .m4b, a folder holding only the locked Audible
-// original beside an ebook, a book with noise through the middle of its
-// file, and a book that plays. audit_unplayable has to find each for what it
-// is, leave the good one alone, and, with decode, hear the damaged one.
+// A shelf of books that will not play, laid out on disk the way they turn up in a library: an iTunes book whose audio is locked, a download that
+// broke off, an mp3 named .m4b, a folder holding only the locked Audible original beside an ebook, a book with noise through the middle of its file,
+// and a book that plays. audit_unplayable has to find each for what it is, leave the good one alone, and, with decode, hear the damaged one.
 //
-// The locked book is a playable m4b with its sample description renamed
-// from mp4a to drms, which is all the lock looks like to anything but
-// Apple's player: what ffprobe reports of Children of the Mind.
+// The locked book is a playable m4b with its sample description renamed from mp4a to drms, which is all the lock looks like to anything but Apple's
+// player: what ffprobe reports of Children of the Mind.
 func TestJourneyBooksThatWillNotPlay(t *testing.T) {
 	const author = "Zzyzx Unplayable Author"
 	locked, cut, misnamed, original, damaged, good := author+"/Zzyzx Locked Book", author+"/Zzyzx Cut Book", author+"/Zzyzx Misnamed Book", author+"/Zzyzx Original Only", author+"/Zzyzx Damaged Book", author+"/Zzyzx Good Book"
@@ -61,8 +57,7 @@ func TestJourneyBooksThatWillNotPlay(t *testing.T) {
 	copy(b[i+j:], "drms")
 	rewrite(locked+"/01 Zzyzx Locked Book.m4b", b)
 
-	// cut: the header first, so the server still reads the whole length,
-	// and the last third of the audio gone
+	// cut: the header first, so the server still reads the whole length, and the last third of the audio gone
 	b = m4b(cut+"/Zzyzx Cut Book.m4b", "60", "-movflags", "+faststart")
 	rewrite(cut+"/Zzyzx Cut Book.m4b", b[:len(b)*2/3])
 
@@ -72,8 +67,7 @@ func TestJourneyBooksThatWillNotPlay(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// original only: the locked download beside an ebook, which is what
-	// makes the folder a book the server lists
+	// original only: the locked download beside an ebook, which is what makes the folder a book the server lists
 	s.write(t, original+"/Zzyzx Original Only.epub")
 	rewrite(original+"/Zzyzx Original Only.aax", bytes.Repeat([]byte("locked"), 2000))
 
@@ -125,8 +119,7 @@ func TestJourneyBooksThatWillNotPlay(t *testing.T) {
 		t.Errorf("unchecked = %v, want every file read", out["unchecked"])
 	}
 
-	// with decode the damaged book is heard; the good one, and the locked
-	// and cut ones already found, are not reported for it
+	// with decode the damaged book is heard; the good one, and the locked and cut ones already found, are not reported for it
 	out = suite.Call(t, "audit_unplayable", map[string]any{"library": s.name, "decode": true})
 	got = byPath(out)
 	if _, ok := got[damaged+" damaged"]; !ok {

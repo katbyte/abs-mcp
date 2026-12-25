@@ -14,12 +14,9 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// Accounts: making one and changing one. The server's account routes take
-// what they are sent loosely - an unknown permission or one that is not true
-// or false is logged and dropped, a new account is made inactive unless told
-// otherwise, the root account's type is left as it was whatever is asked,
-// and a new library list is ignored unless it comes with permissions - so
-// every change is read back and held to what was asked.
+// Accounts: making one and changing one. The server's account routes take what they are sent loosely - an unknown permission or one that is not true
+// or false is logged and dropped, a new account is made inactive unless told otherwise, the root account's type is left as it was whatever is asked,
+// and a new library list is ignored unless it comes with permissions - so every change is read back and held to what was asked.
 
 // accountFields are what user_create and user_edit both set.
 type accountFields struct {
@@ -56,8 +53,7 @@ func newPassword() string {
 	return string(b)
 }
 
-// permissions is the part of an account change that the server keeps in its
-// permissions object, and what each should read back as; one not asked for
+// permissions is the part of an account change that the server keeps in its permissions object, and what each should read back as; one not asked for
 // is left out.
 func (f accountFields) permissions() abs.UserPermissions {
 	out := abs.UserPermissions{
@@ -88,8 +84,7 @@ func (f accountFields) check() error {
 	return nil
 }
 
-// libraryIDs resolves library names or ids to ids; nil with all for every
-// library.
+// libraryIDs resolves library names or ids to ids; nil with all for every library.
 func libraryIDs(ctx context.Context, gen *abs.Client, refs []string) (ids []string, all bool, err error) {
 	switch {
 	case len(refs) == 0:

@@ -13,8 +13,8 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/pandorest/answers"
 )
 
-// answerFill types the document from what a real server was sent and answered: it fills what the source leaves untyped, and corrects what the
-// answers prove wrong, such as a whole number that came back with a fraction, a value that came back null, or a field the document did not have.
+// answerFill types the document from what a real server was sent and answered: it fills what the source leaves untyped, and corrects what the answers
+// prove wrong, such as a whole number that came back with a fraction, a value that came back null, or a field the document did not have.
 type answerFill struct {
 	files      int
 	filled     int
@@ -112,8 +112,8 @@ func inferAll(values []any) *schema {
 	return out
 }
 
-// unite is the schema two samples of one place both fit: a field either holds is kept, a whole number and a fraction are a number, a null makes
-// it nullable, two kinds that do not go together leave it untyped, and a record referred to stays referred to.
+// unite is the schema two samples of one place both fit: a field either holds is kept, a whole number and a fraction are a number, a null makes it
+// nullable, two kinds that do not go together leave it untyped, and a record referred to stays referred to.
 func unite(a, b *schema) *schema {
 	switch {
 	case a == nil:
@@ -159,8 +159,8 @@ func unite(a, b *schema) *schema {
 	return out
 }
 
-// loosen makes every whole number of a schema read from answers a number marked as seen whole, since a count in a small test library does not
-// prove a value is never a fraction; the names of whole numbers settle it.
+// loosen makes every whole number of a schema read from answers a number marked as seen whole, since a count in a small test library does not prove a
+// value is never a fraction; the names of whole numbers settle it.
 func loosen(s *schema) *schema {
 	if s == nil {
 		return nil
@@ -185,8 +185,8 @@ type place struct {
 	sent bool
 }
 
-// merge types the untyped places of to from what was sent or answered, and, in an answer, corrects to where the server sent what it says cannot
-// be. What an answer shows that may not be a mistake, and what a client sent beyond the document, is listed for a person to judge.
+// merge types the untyped places of to from what was sent or answered, and, in an answer, corrects to where the server sent what it says cannot be.
+// What an answer shows that may not be a mistake, and what a client sent beyond the document, is listed for a person to judge.
 func (a *answerFill) merge(to, from *schema, components map[string]*schema, where string, at place) {
 	if to == nil || from == nil {
 		return
@@ -206,8 +206,7 @@ func (a *answerFill) merge(to, from *schema, components map[string]*schema, wher
 		a.merge(components[name], from, components, name, place{sent: at.sent})
 		return
 	}
-	// a value of several kinds is stated, and each kind's record is filled where it is used on its own: the answers here are of every kind at
-	// once
+	// a value of several kinds is stated, and each kind's record is filled where it is used on its own: the answers here are of every kind at once
 	if len(to.OneOf) > 0 {
 		return
 	}
@@ -292,8 +291,8 @@ func (a *answerFill) merge(to, from *schema, components map[string]*schema, wher
 	}
 }
 
-// throughUnions merges each record an answer holds where the document has a union into the member the record's field names, which the merge
-// of every answer at once cannot do, as it sees the kinds together. A kind the union has no member for is listed.
+// throughUnions merges each record an answer holds where the document has a union into the member the record's field names, which the merge of every
+// answer at once cannot do, as it sees the kinds together. A kind the union has no member for is listed.
 func (a *answerFill) throughUnions(to *schema, v any, components map[string]*schema, where string) {
 	if to == nil || v == nil {
 		return

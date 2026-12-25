@@ -12,8 +12,7 @@ import (
 	"github.com/katbyte/go-kt/version"
 )
 
-// kind=Tags matched neither lowercase test and answered genres as well; an
-// unknown kind answered both.
+// kind=Tags matched neither lowercase test and answered genres as well; an unknown kind answered both.
 func TestServerTagsKindIgnoresCase(t *testing.T) {
 	t.Parallel()
 
@@ -73,10 +72,8 @@ func TestServerInfoListsNoLibrariesAsEmpty(t *testing.T) {
 	}
 }
 
-// The server names a backup by the minute it was made, so a second backup in
-// one minute replaces the first, and it deletes the oldest past the number it
-// keeps: the answer names the backup made and says when either happened,
-// where a count of the list read the replacement as nothing made.
+// The server names a backup by the minute it was made, so a second backup in one minute replaces the first, and it deletes the oldest past the number
+// it keeps: the answer names the backup made and says when either happened, where a count of the list read the replacement as nothing made.
 func TestServerBackupCreateSaysWhichItMade(t *testing.T) {
 	t.Parallel()
 
@@ -151,8 +148,7 @@ func TestSessionsWhoseUsersCannotBeReadAreAnError(t *testing.T) {
 	wantErr(t, "sessions with the users unreadable", err, "reading the users", "500")
 }
 
-// nowMillis is the time as the server writes it, for a session the 60-day
-// history window keeps.
+// nowMillis is the time as the server writes it, for a session the 60-day history window keeps.
 func nowMillis() string { return strconv.FormatInt(time.Now().UnixMilli(), 10) }
 
 // An open session names its user by id only; the tools say who it is.
@@ -183,8 +179,7 @@ func TestSessionsNameTheirUser(t *testing.T) {
 	}
 }
 
-// A non-admin key is told why it cannot see open sessions: the server answers
-// 404, not 403.
+// A non-admin key is told why it cannot see open sessions: the server answers 404, not 403.
 func TestServerSessionsSaysAdminOnly(t *testing.T) {
 	t.Parallel()
 
@@ -241,8 +236,7 @@ func TestServerTasksLogBeforeTheFirstLine(t *testing.T) {
 	}
 }
 
-// log adds today's server log, newest first, from warnings up unless level
-// says otherwise, narrowed by match and cut at limit; the log's options are
+// log adds today's server log, newest first, from warnings up unless level says otherwise, narrowed by match and cut at limit; the log's options are
 // refused without it.
 func TestServerTasksLog(t *testing.T) {
 	t.Parallel()

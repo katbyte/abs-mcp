@@ -8,8 +8,8 @@ import (
 	"github.com/tdewolff/parse/v2/js"
 )
 
-// mounts are the routers the document covers and where the server mounts each. The login and single sign-on routes in Auth.js and the
-// audio streams in HlsRouter.js are left out: an API key needs neither.
+// mounts are the routers the document covers and where the server mounts each. The login and single sign-on routes in Auth.js and the audio streams
+// in HlsRouter.js are left out: an API key needs neither.
 var mounts = []struct {
 	file   string
 	prefix string
@@ -39,8 +39,8 @@ type pattern struct {
 	chain []js.IExpr
 }
 
-// readRoutes finds every router.get('/path', ...) and its kin in the methods of each mounted file's classes, each with the handlers of the
-// patterns declared before it that match it run first.
+// readRoutes finds every router.get('/path', ...) and its kin in the methods of each mounted file's classes, each with the handlers of the patterns
+// declared before it that match it run first.
 func readRoutes(e *evaluator) []*route {
 	var out []*route
 	for _, m := range mounts {

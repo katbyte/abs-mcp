@@ -12,31 +12,22 @@ import (
 	"github.com/katbyte/go-kt/pointer"
 )
 
-// Incomplete copies: a copy of a book with some of its files missing is not
-// a second copy to choose between but a bad one. Joined by title it would be
-// a duplicate, but the groups keep copies more than 15% apart in length out,
-// as two readings of one book differ that much. The files tell the two
-// apart: an incomplete copy's tracks are some of the whole copy's, each the
-// same length to the second, where another reading's tracks match none.
+// Incomplete copies: a copy of a book with some of its files missing is not a second copy to choose between but a bad one. Joined by title it would
+// be a duplicate, but the groups keep copies more than 15% apart in length out, as two readings of one book differ that much. The files tell the two
+// apart: an incomplete copy's tracks are some of the whole copy's, each the same length to the second, where another reading's tracks match none.
 
 const (
-	// incompleteTrackSeconds is how close two tracks' lengths must be to be
-	// one file copied, not another recording that happens to run as long
+	// incompleteTrackSeconds is how close two tracks' lengths must be to be one file copied, not another recording that happens to run as long
 	incompleteTrackSeconds = 1.0
-	// incompleteMinTracks: one track the length of another could be chance;
-	// this many, every one matching in play order, is one rip. Fewer must
-	// share the file name or the size to the byte as well
+	// incompleteMinTracks: one track the length of another could be chance; this many, every one matching in play order, is one rip. Fewer must share
+	// the file name or the size to the byte as well
 	incompleteMinTracks = 2
-	// incompleteMinShare: a short copy holding under a quarter of the long
-	// one's tracks must share each file's name or size too. Two tracks can
-	// match two of a hundred-track CD rip's by length alone two times in
-	// three
+	// incompleteMinShare: a short copy holding under a quarter of the long one's tracks must share each file's name or size too. Two tracks can match
+	// two of a hundred-track CD rip's by length alone two times in three
 	incompleteMinShare = 4
-	// incompleteWholeShare: a missing track this near the short copy's whole
-	// length is the book again in one file, not what the copy lacks
+	// incompleteWholeShare: a missing track this near the short copy's whole length is the book again in one file, not what the copy lacks
 	incompleteWholeShare = 0.02
-	// incompleteRounds is how many times settle reads for incomplete copies
-	// and groups again: each round can only find copies the last one left
+	// incompleteRounds is how many times settle reads for incomplete copies and groups again: each round can only find copies the last one left
 	incompleteRounds = 4
 	// incompleteShowMissing is how many missing file names a row lists
 	incompleteShowMissing = 5
@@ -51,12 +42,9 @@ type dupIncomplete struct {
 	Missing []string      `json:"missing,omitempty" jsonschema:"file names the whole copy has and the incomplete one lacks, the first five"`
 }
 
-// incomplete reads the files of each pair of copies groups kept apart for
-// their lengths alone, and reports the shorter one when every track it has
-// is one of the longer one's: the same rip with files missing. A copy is one
-// row, against the copy with the most tracks it is a part of. A record whose
-// folder is gone or holds nothing playable has only stale files to show, and
-// is audit_issues' to report, so a pair with one is passed over. The items
+// incomplete reads the files of each pair of copies groups kept apart for their lengths alone, and reports the shorter one when every track it has is
+// one of the longer one's: the same rip with files missing. A copy is one row, against the copy with the most tracks it is a part of. A record whose
+// folder is gone or holds nothing playable has only stale files to show, and is audit_issues' to report, so a pair with one is passed over. The items
 // are fetched whole a batch at a time, and only the ones in such a pair.
 func (d *dupCollector) incomplete(ctx context.Context, gen *abs.Client) ([]dupIncomplete, error) {
 	pairs := slices.DeleteFunc(slices.Clone(d.apart), func(p dupPair) bool {
@@ -122,8 +110,7 @@ func (d *dupCollector) incomplete(ctx context.Context, gen *abs.Client) ([]dupIn
 	return out, nil
 }
 
-// playedTracks is an item's audio files in play order, the excluded ones left
-// out.
+// playedTracks is an item's audio files in play order, the excluded ones left out.
 func playedTracks(it *abs.LibraryItemExpanded) []abs.AudioFile {
 	var out []abs.AudioFile
 	for _, f := range it.Media.AudioFiles {
@@ -135,14 +122,10 @@ func playedTracks(it *abs.LibraryItemExpanded) []abs.AudioFile {
 	return out
 }
 
-// heldTracks matches the short copy's tracks, in play order, to the long
-// copy's, in play order, each to the next of the same length to the second:
-// the same rip with files missing keeps its order. It reports whether every
-// one matched and the long copy has more, and when few tracks match, or few
-// of the long copy's, that each shares its file's name or size as well;
-// then how many were held and the long copy's tracks left over, in play
-// order. Taking the first match along is as good as any: if the tracks fit
-// in order at all, they fit that way.
+// heldTracks matches the short copy's tracks, in play order, to the long copy's, in play order, each to the next of the same length to the second:
+// the same rip with files missing keeps its order. It reports whether every one matched and the long copy has more, and when few tracks match, or few
+// of the long copy's, that each shares its file's name or size as well; then how many were held and the long copy's tracks left over, in play order.
+// Taking the first match along is as good as any: if the tracks fit in order at all, they fit that way.
 func heldTracks(short, long []abs.AudioFile) (held int, missing []string, ok bool) {
 	if len(short) == 0 || len(short) >= len(long) {
 		return 0, nil, false
@@ -166,9 +149,8 @@ func heldTracks(short, long []abs.AudioFile) (held int, missing []string, ok boo
 		next = match + 1
 		held++
 	}
-	// a long copy that plays the book twice - the short one's tracks and
-	// one file of them all - holds nothing the short one lacks. Only that
-	// shape: one track of two missing is as long as the one held, too
+	// a long copy that plays the book twice - the short one's tracks and one file of them all - holds nothing the short one lacks. Only that shape:
+	// one track of two missing is as long as the one held, too
 	var total float64
 	for i := range short {
 		total += short[i].Duration
@@ -185,8 +167,7 @@ func heldTracks(short, long []abs.AudioFile) (held int, missing []string, ok boo
 	return held, missing, true
 }
 
-// sameFile reports whether two tracks share a file name or a size to the
-// byte: what one track alone needs beside its length to be the same file.
+// sameFile reports whether two tracks share a file name or a size to the byte: what one track alone needs beside its length to be the same file.
 func sameFile(a, b *abs.AudioFile) bool {
 	am, bm := pointer.From(a.Metadata), pointer.From(b.Metadata)
 	if am.Filename != "" && am.Filename == bm.Filename {
@@ -195,12 +176,9 @@ func sameFile(a, b *abs.AudioFile) bool {
 	return am.Size > 0 && am.Size == bm.Size
 }
 
-// settle groups the copies, reads the pairs far apart for incomplete ones,
-// and groups again without them, until no new one turns up: taking a bad
-// copy out of a group can join copies it held apart, and leave another
-// pair to read. With each copy read against its group's fullest copy, the
-// first round finds every one seen so far; the rounds after are a net for
-// a shape not yet seen.
+// settle groups the copies, reads the pairs far apart for incomplete ones, and groups again without them, until no new one turns up: taking a bad
+// copy out of a group can join copies it held apart, and leave another pair to read. With each copy read against its group's fullest copy, the first
+// round finds every one seen so far; the rounds after are a net for a shape not yet seen.
 func (d *dupCollector) settle(ctx context.Context, gen *abs.Client) ([]dupGroup, []dupIncomplete, error) {
 	groups := d.groups()
 	found := []dupIncomplete{}

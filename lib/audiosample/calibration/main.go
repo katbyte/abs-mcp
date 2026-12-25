@@ -1,8 +1,8 @@
 // Command calibration fetches the recordings item_compare_audio is calibrated on into a cache outside the repository, with the manifest the
 // calibration test reads.
 //
-// They are LibriVox readings of one text by different readers, the hardest case the by-ear check meets: the same words in another voice. All
-// of it is in the public domain and none of it is copied into the repository. docs/CALIBRATION.md has the detail.
+// They are LibriVox readings of one text by different readers, the hardest case the by-ear check meets: the same words in another voice. All of it is
+// in the public domain and none of it is copied into the repository. docs/CALIBRATION.md has the detail.
 //
 //	go run ./lib/audiosample/calibration                     # about 925 MB into ~/.cache/abs-mcp/calibration; run again if archive.org drops a file
 //	go run ./lib/audiosample/calibration -dir /some/dir
@@ -34,8 +34,8 @@ const agent = "abs-mcp-calibration (https://github.com/katbyte/abs-mcp)"
 // manifestName is the manifest's name in the cache, where the calibration test reads it.
 const manifestName = "manifest.json"
 
-// recordings are the LibriVox books fetched. Alice's Adventures in Wonderland has more complete solo readings than any other text, and its
-// readers recorded other books too.
+// recordings are the LibriVox books fetched. Alice's Adventures in Wonderland has more complete solo readings than any other text, and its readers
+// recorded other books too.
 var recordings = []recording{
 	// one text, six readers, unabridged: every pair is two readings
 	{ID: 900, Work: "alice", Kind: "solo", Reader: "Peter Yearsley"},
@@ -52,8 +52,8 @@ var recordings = []recording{
 	// a full cast
 	{ID: 4511, Work: "alice", Kind: "cast", Reader: "full cast"},
 
-	// the group reading of 2006: several readers, Kara Shallenberg among them reading chapters she recorded again alone in 2010, so the same
-	// voice and the same words in another recording
+	// the group reading of 2006: several readers, Kara Shallenberg among them reading chapters she recorded again alone in 2010, so the same voice
+	// and the same words in another recording
 	{ID: 200, Work: "alice", Kind: "group", Reader: "various"},
 
 	// the same reader on another book: her voice without her Alice
@@ -343,8 +343,8 @@ func (f fetcher) run(ctx context.Context, w io.Writer, o options) ([]string, err
 	return missing, nil
 }
 
-// readKnown is what an earlier run wrote to the manifest, by id. A rerun for the files one of the services dropped then needs neither to answer.
-// A manifest that is not there or cannot be read is nothing known.
+// readKnown is what an earlier run wrote to the manifest, by id. A rerun for the files one of the services dropped then needs neither to answer. A
+// manifest that is not there or cannot be read is nothing known.
 func readKnown(dir string) map[int]entry {
 	known := map[int]entry{}
 
@@ -492,8 +492,8 @@ func readJSON(ctx context.Context, addr string, v any) error {
 	return json.NewDecoder(resp.Body).Decode(v)
 }
 
-// fetchFile fetches one file of an item to dest under root, unless it is there already at the size archive.org gives, and says whether it
-// fetched it. archive.org answers 500 now and then and recovers in a minute, so a file is tried for a while before it is given up on.
+// fetchFile fetches one file of an item to dest under root, unless it is there already at the size archive.org gives, and says whether it fetched it.
+// archive.org answers 500 now and then and recovers in a minute, so a file is tried for a while before it is given up on.
 func (f fetcher) fetchFile(ctx context.Context, root *os.Root, item, name, dest string, size int64) (bool, error) {
 	if st, err := root.Stat(dest); err == nil && st.Size() == size {
 		return false, nil

@@ -10,26 +10,19 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// audit_series is everything wrong with series, in three parts, the way
-// audit_authors and audit_narrators cover people.
+// audit_series is everything wrong with series, in three parts, the way audit_authors and audit_narrators cover people.
 //
 // Gaps: a series missing a book between the lowest and highest number it has.
 //
-// Names: two series that are one series spelled two ways. A library of ninety
-// series held "The Chronicles of Amber" with nine books beside "Chronicles of
-// Amber" with one, and the same for The Murderbot Diaries, because one book's
-// metadata dropped the article. The detectors that find variant spellings
-// elsewhere run here with a "The" at the start or after a colon set aside.
+// Names: two series that are one series spelled two ways. A library of ninety series held "The Chronicles of Amber" with nine books beside
+// "Chronicles of Amber" with one, and the same for The Murderbot Diaries, because one book's metadata dropped the article. The detectors that find
+// variant spellings elsewhere run here with a "The" at the start or after a colon set aside.
 //
-// Numbering: the folder is the collector's own record of where a book goes.
-// A book whose folder says " - 1 - " and whose series says #4, a book whose
-// folder sits in a series it is not linked to, and two different titles at
-// the same number.
+// Numbering: the folder is the collector's own record of where a book goes. A book whose folder says " - 1 - " and whose series says #4, a book whose
+// folder sits in a series it is not linked to, and two different titles at the same number.
 //
-// Odd: a name that is not really a series name. One that ends in the word
-// Series, one that is the author's name, one carrying a book number, one with
-// a trademark sign, a space before its colon or doubled spaces. Whether
-// "Siege of Terra: The Horus Heresy" should be "Siege of Terra" is taste, not
+// Odd: a name that is not really a series name. One that ends in the word Series, one that is the author's name, one carrying a book number, one with
+// a trademark sign, a space before its colon or doubled spaces. Whether "Siege of Terra: The Horus Heresy" should be "Siege of Terra" is taste, not
 // an error, and is left to whoever reads the list.
 
 type oddSeries struct {
@@ -41,10 +34,8 @@ type oddSeries struct {
 	Suggest  string   `json:"suggest,omitempty" jsonschema:"the name with the redundant word or stray characters removed, when that is all that is wrong"`
 }
 
-// articleSeries is a series name that opens with an article, reported only
-// when asked: whether "The Expanse" should be "Expanse" is the collector's
-// taste, and the name of a book standing in for a series ("The Shining") is
-// not touched either way.
+// articleSeries is a series name that opens with an article, reported only when asked: whether "The Expanse" should be "Expanse" is the collector's
+// taste, and the name of a book standing in for a series ("The Shining") is not touched either way.
 type articleSeries struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`
@@ -84,8 +75,7 @@ var (
 	trailingPunct  = regexp.MustCompile(`[\s:;,\-]+$`)
 )
 
-// oddSeriesName lists what is odd about a series name and, when the oddity is
-// something to strip, the name without it.
+// oddSeriesName lists what is odd about a series name and, when the oddity is something to strip, the name without it.
 func oddSeriesName(name, author string) (problems []string, suggest string) {
 	fixed := strings.TrimSpace(name)
 	if seriesWord.MatchString(fixed) {
@@ -115,9 +105,8 @@ func oddSeriesName(name, author string) (problems []string, suggest string) {
 	return problems, suggest
 }
 
-// articleSeriesName is the name without its leading article, or "" when the
-// name has none or is one of the series' own book titles: "The Shining", and
-// "The Executioner and Her Way of Life" whose books are "..., Vol. 01".
+// articleSeriesName is the name without its leading article, or "" when the name has none or is one of the series' own book titles: "The Shining",
+// and "The Executioner and Her Way of Life" whose books are "..., Vol. 01".
 func articleSeriesName(name string, titles []string) string {
 	m := leadingArticle.FindStringIndex(name)
 	if m == nil {
@@ -132,10 +121,8 @@ func articleSeriesName(name string, titles []string) string {
 	return strings.TrimSpace(name[m[1]:])
 }
 
-// seriesNames feeds one library's series into the name detectors, the odd
-// list and, when asked, the articles list, from the listing alone, and
-// records whose series each name is and that the listing had it (listed,
-// by listedKey). Podcast libraries have no series.
+// seriesNames feeds one library's series into the name detectors, the odd list and, when asked, the articles list, from the listing alone, and
+// records whose series each name is and that the listing had it (listed, by listedKey). Podcast libraries have no series.
 func seriesNames(ctx context.Context, gen *abs.Client, lib *abs.Library, out *seriesOut, names spellingCounts, authors map[string]string, listed map[string]bool, articles bool) error {
 	if lib.IsPodcast() {
 		return nil
@@ -173,19 +160,15 @@ func seriesNames(ctx context.Context, gen *abs.Client, lib *abs.Library, out *se
 	return nil
 }
 
-// listedKey is how seriesNames records a series the listing had: by library
-// and name, and by name alone under library "" for an item that does not
+// listedKey is how seriesNames records a series the listing had: by library and name, and by name alone under library "" for an item that does not
 // say which library it is in.
 func listedKey(library, name string) string {
 	return library + "/" + name
 }
 
-// unlistedSeries feeds the names, odd and articles sections the series the
-// listing left out, read from the books the numbering sweep gathered. A
-// library set to hide single-book series lists none of them, and a one-book
-// series is where a stray name most often sits. An odd one needs its id for
-// series_edit, which the listing would have carried: one of its books is
-// fetched for it when the sweep only had the name.
+// unlistedSeries feeds the names, odd and articles sections the series the listing left out, read from the books the numbering sweep gathered. A
+// library set to hide single-book series lists none of them, and a one-book series is where a stray name most often sits. An odd one needs its id for
+// series_edit, which the listing would have carried: one of its books is fetched for it when the sweep only had the name.
 func unlistedSeries(ctx context.Context, gen *abs.Client, coll *numberingCollector, listed map[string]bool, out *seriesOut, names spellingCounts, authors map[string]string, articles bool) error {
 	type unlisted struct {
 		name, id, author, lookup string
@@ -269,11 +252,9 @@ func unlistedSeries(ctx context.Context, gen *abs.Client, coll *numberingCollect
 	return nil
 }
 
-// withSeriesAuthors puts each spelling's author on the name groups and drops
-// the near matches that are two authors' series: Witchery and The Witcher
-// are a letter apart and nothing to do with each other. A spelling group
-// (the same key) stays whoever the authors are, since one of them is a
-// record with the wrong author on it.
+// withSeriesAuthors puts each spelling's author on the name groups and drops the near matches that are two authors' series: Witchery and The Witcher
+// are a letter apart and nothing to do with each other. A spelling group (the same key) stays whoever the authors are, since one of them is a record
+// with the wrong author on it.
 func withSeriesAuthors(groups []vocabGroup, authors map[string]string) []vocabGroup {
 	out := make([]vocabGroup, 0, len(groups))
 	for _, g := range groups {
@@ -299,12 +280,9 @@ func withSeriesAuthors(groups []vocabGroup, authors map[string]string) []vocabGr
 	return out
 }
 
-// crossReferenceGaps reads each gap beside the other sections. A missing
-// number whose book sits unlinked in the right folder is not missing, it is
-// unlinked, and the numbering suggestion is carried onto the gap. A series
-// the names section reports as one of several spellings has its gap read
-// across all of them: Wheel of Time 0-4 and 10-14 beside The Wheel of Time
-// 5-9 and 13 is a complete run, not two broken ones.
+// crossReferenceGaps reads each gap beside the other sections. A missing number whose book sits unlinked in the right folder is not missing, it is
+// unlinked, and the numbering suggestion is carried onto the gap. A series the names section reports as one of several spellings has its gap read
+// across all of them: Wheel of Time 0-4 and 10-14 beside The Wheel of Time 5-9 and 13 is a complete run, not two broken ones.
 func crossReferenceGaps(gaps []seriesGap, names []vocabGroup, numbering []numberingFinding, coll *numberingCollector) {
 	for i := range gaps {
 		g := &gaps[i]

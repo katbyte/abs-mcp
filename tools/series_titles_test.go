@@ -2,10 +2,8 @@ package tools
 
 import "testing"
 
-// A title that is the series name, or carries it with a number, where the
-// folder says what the title is. Light-novel titles that really are
-// "Series, Vol. 4" sit in folders without a title segment and are left alone,
-// and so is a first book named after its series.
+// A title that is the series name, or carries it with a number, where the folder says what the title is. Light-novel titles that really are "Series,
+// Vol. 4" sit in folders without a title segment and are left alone, and so is a first book named after its series.
 func TestSeriesShapedTitle(t *testing.T) {
 	t.Parallel()
 

@@ -6,8 +6,7 @@ import (
 	"testing"
 )
 
-// The sweep sees the minified shape, where narrators are one joined string;
-// the spellings still have to be found.
+// The sweep sees the minified shape, where narrators are one joined string; the spellings still have to be found.
 func TestAuditSpellingReadsMinifiedNarrators(t *testing.T) {
 	t.Parallel()
 
@@ -38,11 +37,9 @@ func TestAuditSpellingReadsMinifiedNarrators(t *testing.T) {
 	}
 }
 
-// The listing joins a book's narrators and authors with ", ", so a name with a
-// comma in it read as two: "Jane Doe, Ph.D." gave a "Ph.D." fragment that no
-// narrator carries, and metadata_rename could not remove. The parts are put
-// back together wherever the library holds them as one name, and a string
-// that reads both ways is settled by the book's own record.
+// The listing joins a book's narrators and authors with ", ", so a name with a comma in it read as two: "Jane Doe, Ph.D." gave a "Ph.D." fragment
+// that no narrator carries, and metadata_rename could not remove. The parts are put back together wherever the library holds them as one name, and a
+// string that reads both ways is settled by the book's own record.
 func TestAuditNarratorsReadsANameWithAComma(t *testing.T) {
 	t.Parallel()
 
@@ -68,8 +65,7 @@ func TestAuditNarratorsReadsANameWithAComma(t *testing.T) {
 		return led
 	}
 
-	// the library holds the name whole: no fragment, and the author and
-	// narrator with a comma in their name is one person in two roles
+	// the library holds the name whole: no fragment, and the author and narrator with a comma in their name is one person in two roles
 	f := books()
 	f.json("GET /api/libraries/"+libID+"/narrators", `{"narrators":[{"name":"Jane Doe, Ph.D."},{"name":"Jim Dale"},{"name":"Kate Reading"},{"name":"Martin Luther King, Jr."}]}`)
 	call := toolCaller(t, f)
@@ -97,8 +93,7 @@ func TestAuditNarratorsReadsANameWithAComma(t *testing.T) {
 		}
 	}
 
-	// the library holds the name whole and in halves: each book's record says
-	// which it carries, and the one that carries a real "Ph.D." has it found
+	// the library holds the name whole and in halves: each book's record says which it carries, and the one that carries a real "Ph.D." has it found
 	f = books(item("i5", "Five", `"narratorName":"Jane Doe, Ph.D.","authorName":"Some Writer"`, ""))
 	f.json("GET /api/libraries/"+libID+"/narrators", `{"narrators":[{"name":"Jane Doe, Ph.D."},{"name":"Jane Doe"},{"name":"Ph.D."},{"name":"Jim Dale"},{"name":"Kate Reading"},{"name":"Martin Luther King, Jr."}]}`)
 	f.json("POST /api/items/batch/get", `{"libraryItems":[`+
@@ -119,9 +114,8 @@ func TestAuditNarratorsReadsANameWithAComma(t *testing.T) {
 	}
 }
 
-// A name on both sides of a book is normal; a name that wrote one volume and
-// read the rest, or that reads for a living and is credited as an author once,
-// is a role in the wrong field.
+// A name on both sides of a book is normal; a name that wrote one volume and read the rest, or that reads for a living and is credited as an author
+// once, is a role in the wrong field.
 func TestAuditNarratorAsAuthor(t *testing.T) {
 	t.Parallel()
 
@@ -150,8 +144,7 @@ func TestAuditNarratorAsAuthor(t *testing.T) {
 	if got := num(t, out["total_findings"]); got != 3 || len(findings) != 3 {
 		t.Fatalf("total_findings = %d, findings = %v; want Mato Sato, Annie Wild and Abby Craden", got, findings)
 	}
-	// fewest written first, then most read: Abby Craden and Mato Sato each
-	// wrote one, Mato Sato read two; Annie Wild wrote two
+	// fewest written first, then most read: Abby Craden and Mato Sato each wrote one, Mato Sato read two; Annie Wild wrote two
 	if str(t, findings[0]["name"]) != "Mato Sato" || num(t, findings[0]["books_written"]) != 1 || num(t, findings[0]["books_read_only"]) != 2 {
 		t.Errorf("first finding = %v, want Mato Sato, wrote 1, read 2", findings[0])
 	}

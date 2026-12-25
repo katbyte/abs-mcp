@@ -28,8 +28,8 @@ type goType struct {
 	Name string `json:"name"`
 }
 
-// applyGoTypes marks each place with its type, and returns the places whose operation the document does not have, for the report. A place
-// inside them that is not there is an error, so the statement is mended when the source changes.
+// applyGoTypes marks each place with its type, and returns the places whose operation the document does not have, for the report. A place inside them
+// that is not there is an error, so the statement is mended when the source changes.
 func applyGoTypes(doc *document, all []goTypeAt) (missing []string, err error) {
 	for _, g := range all {
 		root, path, err := placeRoot(doc, g.at)

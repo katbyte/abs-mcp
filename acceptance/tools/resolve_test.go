@@ -9,10 +9,8 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// Every tool that takes a thing documents "id, or an exact title" - and only
-// the title half was ever tested, across all ten looksLikeID call sites. An id
-// is what a model actually has after a search or a list, so this walks each
-// resource: list it, take the id, and ask for it again by id.
+// Every tool that takes a thing documents "id, or an exact title" - and only the title half was ever tested, across all ten looksLikeID call sites.
+// An id is what a model actually has after a search or a list, so this walks each resource: list it, take the id, and ask for it again by id.
 func TestResolveByID(t *testing.T) {
 	// library
 	libs := acctest.Rows(t, suite.Call(t, "library_list", nil)["libraries"], "libraries")
@@ -88,8 +86,7 @@ func TestResolveByID(t *testing.T) {
 	}
 }
 
-// A collection and a playlist are created here rather than listed, so their id
-// path is exercised on a record this test owns.
+// A collection and a playlist are created here rather than listed, so their id path is exercised on a record this test owns.
 func TestResolveCollectionAndPlaylistByID(t *testing.T) {
 	created := suite.Call(t, "collection_create", map[string]any{
 		"library": "Fiction", "name": "By ID Collection", "items": []any{"Foundation"},
@@ -117,15 +114,13 @@ func TestResolveCollectionAndPlaylistByID(t *testing.T) {
 	}
 }
 
-// The README promises an ambiguous name comes back as an error listing the
-// candidates. Nothing tested it, because no fixture name spans two libraries -
-// so this makes one span, checks the error names both, and puts it back.
+// The README promises an ambiguous name comes back as an error listing the candidates. Nothing tested it, because no fixture name spans two
+// libraries - so this makes one span, checks the error names both, and puts it back.
 func TestResolveAmbiguousAcrossLibraries(t *testing.T) {
 	const shared = "Tad Williams"  // Fiction only; Asimov is in Messy too
 	const book = "War Is a Racket" // Non-Fiction
 
-	// call, not invoke: only call skips when there is no server, and this is
-	// the one test that ran into a nil session on a plain `go test`
+	// call, not invoke: only call skips when there is no server, and this is the one test that ran into a nil session on a plain `go test`
 	if got := suite.Call(t, "author_get", map[string]any{"author": shared}); got["name"] != shared {
 		t.Fatalf("%s should resolve in one library to begin with: %v", shared, got)
 	}
@@ -161,9 +156,8 @@ func TestResolveAmbiguousAcrossLibraries(t *testing.T) {
 	}
 }
 
-// The server's search also answers on subtitle, asin and isbn, without saying
-// which field matched. A lone hit on one of those is not the title that was
-// named, so it is refused with the id on offer rather than acted on.
+// The server's search also answers on subtitle, asin and isbn, without saying which field matched. A lone hit on one of those is not the title that
+// was named, so it is refused with the id on offer rather than acted on.
 func TestResolveRejectsNonTitleMatch(t *testing.T) {
 	const book, asin = "The Arms of Krupp", "B0KRUPPZQ1"
 	suite.Call(t, "item_edit", map[string]any{"item": book, "asin": asin})

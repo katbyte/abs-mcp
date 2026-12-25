@@ -1,10 +1,8 @@
 //go:build acceptance
 
-// Journeys through the catalogue: every listing read a page at a time the way
-// a session walks one, a matched shelf audited while it is being fixed, a
-// missing book imported into its series and taken out again, and the reads a
-// caller takes the first row of. Each checks what the rows are, in what order
-// and how many, against another way of asking the server the same thing.
+// Journeys through the catalogue: every listing read a page at a time the way a session walks one, a matched shelf audited while it is being fixed, a
+// missing book imported into its series and taken out again, and the reads a caller takes the first row of. Each checks what the rows are, in what
+// order and how many, against another way of asking the server the same thing.
 package tools_test
 
 import (
@@ -23,10 +21,8 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// pageWalk reads a listing that pages by offset from one offset to its end,
-// following next_offset, and checks each page against what a caller relies
-// on: it starts where it was asked to, is full unless it is the last, says
-// where the next begins, and the total never moves. It returns the ids in
+// pageWalk reads a listing that pages by offset from one offset to its end, following next_offset, and checks each page against what a caller relies
+// on: it starts where it was asked to, is full unless it is the last, says where the next begins, and the total never moves. It returns the ids in
 // the order read.
 func pageWalk(t *testing.T, tool, key string, args map[string]any, from, limit int) []string {
 	t.Helper()
@@ -65,10 +61,8 @@ func pageWalk(t *testing.T, tool, key string, args map[string]any, from, limit i
 	}
 }
 
-// everyPageOnce reads a listing whole, then a page at a time from the start
-// and from two offsets that fall inside a page, and each walk must be the
-// whole listing from where it began: the same rows in the same order, none
-// twice. Past the end there is nothing and nowhere to go next. It returns
+// everyPageOnce reads a listing whole, then a page at a time from the start and from two offsets that fall inside a page, and each walk must be the
+// whole listing from where it began: the same rows in the same order, none twice. Past the end there is nothing and nowhere to go next. It returns
 // the rows of the whole listing.
 func everyPageOnce(t *testing.T, tool, key string, args map[string]any, limit int) []map[string]any {
 	t.Helper()
@@ -101,8 +95,7 @@ func everyPageOnce(t *testing.T, tool, key string, args map[string]any, limit in
 	return all
 }
 
-// ordered checks a column runs one way down a listing, text compared the way
-// the server's NOCASE collation does.
+// ordered checks a column runs one way down a listing, text compared the way the server's NOCASE collation does.
 func ordered(t *testing.T, what string, all []map[string]any, key string, desc bool) {
 	t.Helper()
 
@@ -122,14 +115,10 @@ func ordered(t *testing.T, what string, all []map[string]any, key string, desc b
 	}
 }
 
-// Every listing that pages, walked a page at a time the way a session walks
-// one, in each order it can be sorted: the pages together are the listing
-// asked for whole, no row twice and none missed, whether the walk starts at
-// zero or part way into a page, and the rows run in the order asked for. Two
-// Messy books are titled Mort, so a title sort has a tie across which a page
-// break must not lose or repeat a book. It also refuses the sorts and filter
-// groups the server would silently ignore - and answer with every book in no
-// order - by name, and takes the ones it knows in any case.
+// Every listing that pages, walked a page at a time the way a session walks one, in each order it can be sorted: the pages together are the listing
+// asked for whole, no row twice and none missed, whether the walk starts at zero or part way into a page, and the rows run in the order asked for.
+// Two Messy books are titled Mort, so a title sort has a tie across which a page break must not lose or repeat a book. It also refuses the sorts and
+// filter groups the server would silently ignore - and answer with every book in no order - by name, and takes the ones it knows in any case.
 func TestJourneyEveryPageReadOnce(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
@@ -215,17 +204,13 @@ func toRows(rs []map[string]any) any {
 	return out
 }
 
-// A shelf of matched books audited a window at a time while it is being
-// fixed, then tagged with its store a window at a time. audit_matched counts
-// matched books in the order they were added, which no fix changes: a title
-// fixed between two calls must not move the book across the offset,
-// skipping one. item_match_tag walks the matched books the same way, and
-// each must be tagged once, however many windows it takes.
+// A shelf of matched books audited a window at a time while it is being fixed, then tagged with its store a window at a time. audit_matched counts
+// matched books in the order they were added, which no fix changes: a title fixed between two calls must not move the book across the offset,
+// skipping one. item_match_tag walks the matched books the same way, and each must be tagged once, however many windows it takes.
 func TestJourneyMatchedBooksPageInTheOrderAdded(t *testing.T) {
 	requireProviders(t)
 
-	// Foundation, and four Discworld books given its asin for the journey:
-	// one recording on the cassette serves every lookup
+	// Foundation, and four Discworld books given its asin for the journey: one recording on the cassette serves every lookup
 	paths := []string{
 		"Isaac Asimov/Foundation",
 		"Terry Pratchett/Discworld - 02 - The Light Fantastic",
@@ -265,8 +250,7 @@ func TestJourneyMatchedBooksPageInTheOrderAdded(t *testing.T) {
 	if !slices.Equal(found, added[:2]) || scanned != 2 || fmt.Sprint(next) != "2" {
 		t.Errorf("offset 0 = %v (%d scanned, next %v), want %v", found, scanned, next, added[:2])
 	}
-	// the first book fixed between calls: a new title puts it last by title,
-	// and not anywhere else in the order added
+	// the first book fixed between calls: a new title puts it last by title, and not anywhere else in the order added
 	suite.Call(t, "item_edit", map[string]any{"item": added[0], "title": "Zzyzx Retitled Mid-Audit"})
 	found, scanned, next = auditFrom(t, 2, nil)
 	if !slices.Equal(found, added[2:4]) || scanned != 2 || fmt.Sprint(next) != "4" {
@@ -280,9 +264,8 @@ func TestJourneyMatchedBooksPageInTheOrderAdded(t *testing.T) {
 	if found, _, next = auditFrom(t, 1, nil); !slices.Equal(found, added[1:3]) || fmt.Sprint(next) != "3" {
 		t.Errorf("offset 1 = %v (next %v), want %v", found, next, added[1:3])
 	}
-	// under a filter the window is still two matched books, however many
-	// of the filter's books have no asin: Discworld holds unmatched books
-	// between the four given an asin
+	// under a filter the window is still two matched books, however many of the filter's books have no asin: Discworld holds unmatched books between
+	// the four given an asin
 	var discworld []string
 	for _, id := range added {
 		if id != messyID(t, "Isaac Asimov/Foundation") {
@@ -297,8 +280,7 @@ func TestJourneyMatchedBooksPageInTheOrderAdded(t *testing.T) {
 		t.Errorf("series:Discworld offset 2 = %v (%d scanned, next %v), want %v and the end", found, scanned, next, discworld[2:])
 	}
 
-	// tagged a window at a time: every book once, and none left for a sweep
-	// that is not windowed
+	// tagged a window at a time: every book once, and none left for a sweep that is not windowed
 	var tagged []string
 	for offset, calls := 0, 0; calls < 10; calls++ {
 		out := suite.Call(t, "item_match_tag", map[string]any{"library": "Messy", "providers": []any{"audible"}, "limit": 2, "offset": offset})
@@ -382,14 +364,11 @@ func readExpanse(t *testing.T) expanseShelf {
 	return s
 }
 
-// The Expanse in Fiction skips its second book. The missing book is copied
-// into the library folder, scanned in, linked into its series, and then
+// The Expanse in Fiction skips its second book. The missing book is copied into the library folder, scanned in, linked into its series, and then
 // deleted with its files: at each step every tool that counts the catalogue
 // - the library, the series, the gap audit, the author, the narrator, the
-// filter vocabulary - must agree, and after the delete each must be back
-// where it began. It catches a count one tool updates and another does not,
-// a scan that makes a second author or series record for a name it already
-// has, and a delete that leaves the folder, or the book, behind.
+// filter vocabulary - must agree, and after the delete each must be back where it began. It catches a count one tool updates and another does not, a
+// scan that makes a second author or series record for a name it already has, and a delete that leaves the folder, or the book, behind.
 func TestJourneyAMissingBookJoinsItsSeries(t *testing.T) {
 	data := dataDir()
 	if data == "" {
@@ -480,12 +459,9 @@ func TestJourneyAMissingBookJoinsItsSeries(t *testing.T) {
 	}
 }
 
-// The reads a caller takes the first row of, or reads a column from, asked
-// the question they answer: a title searched for comes first, the newest
-// additions come first across every library, and a series says which of its
-// books the reader has finished as they finish them. It catches an answer
-// that holds the right rows in the wrong order, which every count-only test
-// passes.
+// The reads a caller takes the first row of, or reads a column from, asked the question they answer: a title searched for comes first, the newest
+// additions come first across every library, and a series says which of its books the reader has finished as they finish them. It catches an answer
+// that holds the right rows in the wrong order, which every count-only test passes.
 func TestJourneyReadsAnswerWhatWasAsked(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
@@ -590,10 +566,8 @@ func TestJourneyReadsAnswerWhatWasAsked(t *testing.T) {
 	})
 }
 
-// The lists the tools hold whole and page themselves - collections,
-// playlists, accounts, feeds, narrators and a library's vocabulary - each
-// walked a page at a time: the pages together are the list asked for whole,
-// nothing twice and nothing missed.
+// The lists the tools hold whole and page themselves - collections, playlists, accounts, feeds, narrators and a library's vocabulary - each walked a
+// page at a time: the pages together are the list asked for whole, nothing twice and nothing missed.
 func TestJourneyListsHeldWholeArePaged(t *testing.T) {
 	admin := adminClient(t)
 	titles := []string{"Foundation", "Foundation and Empire", "Second Foundation", "City of Golden Shadow", "Sea of Silver Light"}

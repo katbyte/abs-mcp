@@ -6,8 +6,8 @@ import (
 	"strings"
 )
 
-// union is an answer that is a list of records of several kinds, told apart by one of their fields, which the scan sees merged into one: the
-// kinds differ in what one list field holds, and the field that tells them apart takes a value the source does not write out.
+// union is an answer that is a list of records of several kinds, told apart by one of their fields, which the scan sees merged into one: the kinds
+// differ in what one list field holds, and the field that tells them apart takes a value the source does not write out.
 type union struct {
 	// name is the record the union is written as
 	name         string
@@ -24,11 +24,11 @@ type unionMember struct {
 	record string
 }
 
-// unions are stated here from the source, as the scan cannot tell the kinds apart, and the document says each as a oneOf named by its field,
-// so a client asks for the record a value says it is.
+// unions are stated here from the source, as the scan cannot tell the kinds apart, and the document says each as a oneOf named by its field, so a
+// client asks for the record a value says it is.
 var unions = []union{{
-	// LibraryItem.getPersonalizedShelves: book, episode and podcast shelves hold library items, a podcast library's recently added shelf typed
-	// by the library's media type; series shelves hold series with their books, and author shelves authors with a count of their books
+	// LibraryItem.getPersonalizedShelves: book, episode and podcast shelves hold library items, a podcast library's recently added shelf typed by the
+	// library's media type; series shelves hold series with their books, and author shelves authors with a count of their books
 	name: "Shelf", method: "get", path: "/api/libraries/{id}/personalized", field: "type", list: "entities",
 	members: []unionMember{
 		{name: "ItemShelf", kinds: []string{"book", "episode", "podcast"}, record: "LibraryItemMinified"},
@@ -43,9 +43,9 @@ type discriminator struct {
 	Mapping      map[string]string `json:"mapping,omitempty"`
 }
 
-// applyUnions writes each union into the document as a record of its name, one of a record per kind: the scanned record with the field that
-// names it and the list it holds. The answer's items are the union. It returns the unions whose operation the document does not have, for the
-// report; an answer no longer of the shape stated is an error, so the statement is mended when the source changes.
+// applyUnions writes each union into the document as a record of its name, one of a record per kind: the scanned record with the field that names it
+// and the list it holds. The answer's items are the union. It returns the unions whose operation the document does not have, for the report; an
+// answer no longer of the shape stated is an error, so the statement is mended when the source changes.
 func applyUnions(doc *document, all []union) (missing []string, err error) {
 	for _, u := range all {
 		op := doc.Paths[u.path][u.method]

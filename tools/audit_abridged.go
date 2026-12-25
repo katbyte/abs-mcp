@@ -17,96 +17,68 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// audit_abridged: books that are probably abridged and not marked so. An
-// abridged recording filed as the book gives half the story, and nothing in
-// the library says so: the flag is false, the folder and title are silent,
-// and a match by title carries the unabridged edition's description. Two
-// checks find them. The store's editions of the book, searched by title and
-// author: a book the length of an edition the store marks abridged, or far
-// shorter than every unabridged one. And two readings of one book in the
-// library, compared chapter by chapter: two unabridged readings keep a steady
-// ratio, the readers' pace, where an abridgement cuts some chapters far more
-// than others. The store check is a provider request per book, so it works a
-// window at a time and audit_all runs it only with deep.
+// audit_abridged: books that are probably abridged and not marked so. An abridged recording filed as the book gives half the story, and nothing in
+// the library says so: the flag is false, the folder and title are silent, and a match by title carries the unabridged edition's description. Two
+// checks find them. The store's editions of the book, searched by title and author: a book the length of an edition the store marks abridged, or far
+// shorter than every unabridged one. And two readings of one book in the library, compared chapter by chapter: two unabridged readings keep a steady
+// ratio, the readers' pace, where an abridgement cuts some chapters far more than others. The store check is a provider request per book, so it works
+// a window at a time and audit_all runs it only with deep.
 
 const (
-	// abridgedTolerance is how close a book must be to an abridged edition's
-	// length to be that edition: wider than a match's 3%, since Enchantment
-	// read by Alyssa Bresnahan is 3.2% off Audible's abridged 377 minutes.
-	// An unabridged edition inside it clears the book whatever else is there.
+	// abridgedTolerance is how close a book must be to an abridged edition's length to be that edition: wider than a match's 3%, since Enchantment
+	// read by Alyssa Bresnahan is 3.2% off Audible's abridged 377 minutes. An unabridged edition inside it clears the book whatever else is there.
 	abridgedTolerance = 0.05
-	// abridgedShare is the share of the shortest unabridged edition under
-	// which a book is too short to be a whole reading. The abridged copies
-	// found came in at 37 to 49% (Enchantment 6.5h of 17.4h, Heartfire 5.95h
-	// of 12.1h, The Shock Doctrine 9h of 22.3h); a fast reader against a
-	// slow one at 77% (Destroyer of Worlds, 10.95h against 14.2h).
+	// abridgedShare is the share of the shortest unabridged edition under which a book is too short to be a whole reading. The abridged copies found
+	// came in at 37 to 49% (Enchantment 6.5h of 17.4h, Heartfire 5.95h of 12.1h, The Shock Doctrine 9h of 22.3h); a fast reader against a slow one at
+	// 77% (Destroyer of Worlds, 10.95h against 14.2h).
 	abridgedShare = 0.6
-	// a book under shorterWorkSeconds and under shorterWorkShare of the
-	// shortest unabridged edition is more likely another, shorter work
-	// sharing the title than a cut: Heinlein's "—All You Zombies—", one
-	// 28-minute story, came to 15% of the collection named after it, and The
-	// Green Hills of Earth read alone to 7% of its collection
+	// a book under shorterWorkSeconds and under shorterWorkShare of the shortest unabridged edition is more likely another, shorter work sharing the
+	// title than a cut: Heinlein's "—All You Zombies—", one 28-minute story, came to 15% of the collection named after it, and The Green Hills of
+	// Earth read alone to 7% of its collection
 	shorterWorkSeconds = 3600
 	shorterWorkShare   = 0.2
-	// unless the store sells a cut near its length: an abridged edition
-	// under this many times the book's length says a cut that short exists,
-	// and the book is judged as one (a 50-minute Matilda beside Audible's
-	// 58-minute abridged edition is far_shorter, not another work)
+	// unless the store sells a cut near its length: an abridged edition under this many times the book's length says a cut that short exists, and the
+	// book is judged as one (a 50-minute Matilda beside Audible's 58-minute abridged edition is far_shorter, not another work)
 	shorterWorkCutRatio = 2.0
-	// abridgedMinSeconds: an item this short is a sample or a stub, not a
-	// reading of a book, and asking the store about it only says it is
-	// shorter than the book
+	// abridgedMinSeconds: an item this short is a sample or a stub, not a reading of a book, and asking the store about it only says it is shorter
+	// than the book
 	abridgedMinSeconds = 600
-	// abridgedSpread is the chapter spread over which the shorter of two
-	// readings was cut: 1.05 to 1.19 on about 45 unabridged pairs, 1.46 for
-	// The Gods Themselves read abridged by Morgan against Brick.
+	// abridgedSpread is the chapter spread over which the shorter of two readings was cut: 1.05 to 1.19 on about 45 unabridged pairs, 1.46 for The
+	// Gods Themselves read abridged by Morgan against Brick.
 	abridgedSpread = 1.35
-	// a spread needs this many chapters in common, each over a minute on
-	// both sides, covering at least this share of each reading: a handful
-	// of them says nothing about the rest
+	// a spread needs this many chapters in common, each over a minute on both sides, covering at least this share of each reading: a handful of them
+	// says nothing about the rest
 	spreadMinChapters = 5
 	spreadMinSeconds  = 60.0
 	spreadMinCover    = 0.5
-	// spreadMinCut is how much shorter one reading must be than the other to
-	// be read as cut rather than read faster: Morgan's abridged Gods
-	// Themselves is 32% shorter than Brick's, while two copies a few percent
-	// apart are one recording, or two paces, split into sections two ways
+	// spreadMinCut is how much shorter one reading must be than the other to be read as cut rather than read faster: Morgan's abridged Gods
+	// Themselves is 32% shorter than Brick's, while two copies a few percent apart are one recording, or two paces, split into sections two ways
 	spreadMinCut = 0.10
-	// spreadMaxDrift is how far the middle chapter's ratio may sit from the
-	// ratio of the two whole readings before the chapters are taken not to
-	// line up: two releases that cut the book at different points, under
-	// the same names, compare different stretches of text. World of Ptavvs,
-	// 6.83h against 5.92h (1.15), gave a middle ratio of 2.60; the real cut,
-	// Gods Themselves, 1.38 against 1.44
+	// spreadMaxDrift is how far the middle chapter's ratio may sit from the ratio of the two whole readings before the chapters are taken not to line
+	// up: two releases that cut the book at different points, under the same names, compare different stretches of text. World of Ptavvs, 6.83h
+	// against 5.92h (1.15), gave a middle ratio of 2.60; the real cut, Gods Themselves, 1.38 against 1.44
 	spreadMaxDrift = 1.3
 )
 
 var (
-	// abridgedWord is abridged and not unabridged, which has no word
-	// boundary before the a
+	// abridgedWord is abridged and not unabridged, which has no word boundary before the a
 	abridgedWord = regexp.MustCompile(`(?i)\babridged\b`)
-	// a production - a dramatisation, a full cast, a radio or audio drama or
-	// play - is shorter than the book by design; it is not an abridgement to
-	// flag. "Neuromancer [Full Cast]", the BBC's 1h55m radio drama, came out
-	// far shorter than the 6h reading. Read by productionName, which first
-	// turns what a folder name joins words with into spaces. The BBC alone is
-	// not a production: a Book at Bedtime is one reader's cut, which is what
+	// a production - a dramatisation, a full cast, a radio or audio drama or play - is shorter than the book by design; it is not an abridgement to
+	// flag. "Neuromancer [Full Cast]", the BBC's 1h55m radio drama, came out far shorter than the 6h reading. Read by productionName, which first
+	// turns what a folder name joins words with into spaces. The BBC alone is not a production: a Book at Bedtime is one reader's cut, which is what
 	// this audit finds. "Dramatis Personae" and "The Dramatist" are not one
 	dramatisedWord = regexp.MustCompile(`(?i)\b(dramati[sz](e|ed|es|ing|ation|ations)\b|full[\s.\-]*cast\b|(radio|audio)([\s.\-]*(\d+|four))?[\s.\-]*(dramas?|plays?|theat(re|er)s?)\b|h(ö|oe)rspiele?\b)`)
-	// unabridgedWord: a production that says so is a reading of the whole
-	// book, "A Full-Cast Unabridged Recording", and is measured as one
+	// unabridgedWord: a production that says so is a reading of the whole book, "A Full-Cast Unabridged Recording", and is measured as one
 	unabridgedWord = regexp.MustCompile(`(?i)\bunabridged\b`)
 	// chapterNumber is the "12: " or "03 - " a chapter title opens with
 	chapterNumber = regexp.MustCompile(`^\d+\s*[:.-]?\s*`)
-	// readingNote is a parenthetical naming no number, "(Nana Visitor)" or
-	// "(Unabridged)", which a second reading's folder adds to the title; one
+	// readingNote is a parenthetical naming no number, "(Nana Visitor)" or "(Unabridged)", which a second reading's folder adds to the title; one
 	// with a number, "(Part 2)", is another book
 	readingNote = regexp.MustCompile(`\s*[(\[{][^)\]}0-9]*[)\]}]`)
 )
 
-// splitWords name a piece of a release rather than of the book. Two readings
-// split into discs share "Disc 3" without sharing what is on it; "Chapter 3"
-// is the book's own.
+// splitWords name a piece of a release rather than of the book. Two readings split into discs share "Disc 3" without sharing what is on it; "Chapter
+// 3" is the book's own.
 var splitWords = map[string]bool{"track": true, "disc": true, "disk": true, "cd": true, "part": true, "side": true, "tape": true, "file": true, "of": true}
 
 var abridgedFixes = map[string]string{
@@ -184,23 +156,18 @@ func (o *abridgedOut) add(f abridgedFinding) {
 	o.Findings = append(o.Findings, f)
 }
 
-// saysAbridged reports whether a book already says what this audit would:
-// the flag, or abridged in its title or its own folder or file name. Only the
-// book's own name counts: a shelf folder called "Abridged" says nothing about
-// a book filed under it by mistake. A production is left out with them: a
+// saysAbridged reports whether a book already says what this audit would: the flag, or abridged in its title or its own folder or file name. Only the
+// book's own name counts: a shelf folder called "Abridged" says nothing about a book filed under it by mistake. A production is left out with them: a
 // dramatisation, a full cast, a radio or audio drama or play.
 func saysAbridged(it *abs.LibraryItemMinified) bool {
 	m := it.Media.Metadata
 	text := m.Title + " " + m.Subtitle + " " + path.Base(strings.Trim(it.RelPath, "/"))
-	// the reader credit counts for a production, "Full Cast" read it, and
-	// the name's "Unabridged" counts against it
+	// the reader credit counts for a production, "Full Cast" read it, and the name's "Unabridged" counts against it
 	return pointer.From(m.Abridged) || abridgedWord.MatchString(nameWords(text)) || productionName(text+" "+m.NarratorDisplay())
 }
 
-// nameWords is a name with what a folder joins its words with - an
-// underscore, a slash, a plus, any space or dash - made a space or a
-// hyphen, so the words read as words: an underscore is a letter to \b, and
-// "Heartfire_Abridged" would not say abridged.
+// nameWords is a name with what a folder joins its words with - an underscore, a slash, a plus, any space or dash - made a space or a hyphen, so the
+// words read as words: an underscore is a letter to \b, and "Heartfire_Abridged" would not say abridged.
 func nameWords(s string) string {
 	return strings.Map(func(r rune) rune {
 		switch {
@@ -213,11 +180,9 @@ func nameWords(s string) string {
 	}, s)
 }
 
-// productionName reports whether a name says the recording is a production,
-// and not also that it is unabridged. A folder name joins its words with
-// anything - "Neuromancer_Full_Cast", "Full–Cast", "Full/Cast", a
-// non-breaking space - and an underscore is a letter to \b, so each of those
-// is a space before the words are read.
+// productionName reports whether a name says the recording is a production, and not also that it is unabridged. A folder name joins its words with
+// anything - "Neuromancer_Full_Cast", "Full–Cast", "Full/Cast", a non-breaking space - and an underscore is a letter to \b, so each of those is a
+// space before the words are read.
 func productionName(s string) bool {
 	s = nameWords(s)
 	return !unabridgedWord.MatchString(s) && dramatisedWord.MatchString(s)
@@ -226,8 +191,7 @@ func productionName(s string) bool {
 // abridgedLimitMax is the most books one call searches the store for.
 const abridgedLimitMax = 50
 
-// abridgedRefusal refuses a library whose stores cannot say how long an
-// edition is or whether it is abridged: only the Audible stores do, and a new
+// abridgedRefusal refuses a library whose stores cannot say how long an edition is or whether it is abridged: only the Audible stores do, and a new
 // library is on google.
 func abridgedRefusal(prov providerConfig, named []string, lib *abs.Library) error {
 	if lib.IsPodcast() {
@@ -251,10 +215,8 @@ func abridgedRefusal(prov providerConfig, named []string, lib *abs.Library) erro
 	return nil
 }
 
-// storeTitled is the book as the store would title it: a second reading's
-// folder names its reader, "Heartfire (Nana Visitor)", and the store knows
-// the book as Heartfire. The copy has its own media and metadata, so the
-// book itself keeps its title.
+// storeTitled is the book as the store would title it: a second reading's folder names its reader, "Heartfire (Nana Visitor)", and the store knows
+// the book as Heartfire. The copy has its own media and metadata, so the book itself keeps its title.
 func storeTitled(it *abs.LibraryItemMinified) *abs.LibraryItemMinified {
 	probe := *it
 	if title := strings.TrimSpace(readingNote.ReplaceAllString(it.Title(), " ")); title != "" {
@@ -267,13 +229,11 @@ func storeTitled(it *abs.LibraryItemMinified) *abs.LibraryItemMinified {
 	return &probe
 }
 
-// judgeEditions compares a book with the store's editions of it: the hits
-// with the same title and author and a length. It says how many there were,
+// judgeEditions compares a book with the store's editions of it: the hits with the same title and author and a length. It says how many there were,
 // so a store with none can be passed over for the next.
 func judgeEditions(it *abs.LibraryItemMinified, results []abs.SearchFindBooksAnswer, provider string) (row *abridgedFinding, editions int) {
 	book, probe := it.Media.Duration, storeTitled(it)
-	// the closest abridged edition in tolerance; the shortest unabridged;
-	// the shortest abridged, whatever its length
+	// the closest abridged edition in tolerance; the shortest unabridged; the shortest abridged, whatever its length
 	var near, shortest, shortestCut *abs.SearchFindBooksAnswer
 	nearDelta, unabridgedNear, productionNear := math.Inf(1), false, false
 	for i := range results {
@@ -285,11 +245,9 @@ func judgeEditions(it *abs.LibraryItemMinified, results []abs.SearchFindBooksAns
 		if s.TitleLevel == 0 || !s.AuthorOK {
 			continue
 		}
-		// the store's own production is not a reading of the book: neither
-		// the whole book to measure against nor a cut of it. A book its
-		// length is that production, whatever its own name says ("The
-		// Hobbit (BBC)" beside the BBC's full-cast dramatisation), and is
-		// no finding. An Audible Original credits its full cast as the reader
+		// the store's own production is not a reading of the book: neither the whole book to measure against nor a cut of it. A book its length is
+		// that production, whatever its own name says ("The Hobbit (BBC)" beside the BBC's full-cast dramatisation), and is no finding. An Audible
+		// Original credits its full cast as the reader
 		if productionName(r.Title + " " + r.Subtitle + " " + r.Narrator) {
 			if math.Abs(s.DurationDelta) <= abridgedTolerance {
 				productionNear = true
@@ -321,8 +279,7 @@ func judgeEditions(it *abs.LibraryItemMinified, results []abs.SearchFindBooksAns
 	case unabridgedNear:
 		return nil, editions // the length of an unabridged edition: it is that one
 	case productionNear:
-		// the length of the store's production: it is that one, and the next
-		// store, which may sell only the reading, is not asked
+		// the length of the store's production: it is that one, and the next store, which may sell only the reading, is not asked
 		return nil, max(editions, 1)
 	case near != nil:
 		f.Problem, f.Edition = "abridged_length", edition(near)
@@ -344,16 +301,13 @@ func judgeEditions(it *abs.LibraryItemMinified, results []abs.SearchFindBooksAns
 	return &f, editions
 }
 
-// abridgedEdition reports whether the store says an edition is abridged: its
-// format, or its title.
+// abridgedEdition reports whether the store says an edition is abridged: its format, or its title.
 func abridgedEdition(r *abs.SearchFindBooksAnswer) bool {
 	return r.Abridged || abridgedWord.MatchString(nameWords(r.Title+" "+r.Subtitle))
 }
 
-// percentUnder is a share found under a limit, as a percent to one place,
-// rounded down: it reads under the limit, where rounding would print 19.96%
-// as the limit's 20%. The nudge keeps a share the float arithmetic lands a
-// hair under a tenth, 0.29 as 28.999...%, at the tenth it is, and a share a
+// percentUnder is a share found under a limit, as a percent to one place, rounded down: it reads under the limit, where rounding would print 19.96%
+// as the limit's 20%. The nudge keeps a share the float arithmetic lands a hair under a tenth, 0.29 as 28.999...%, at the tenth it is, and a share a
 // hair under the limit is shown a tenth under it, never at it.
 func percentUnder(p, limit float64) string {
 	shown, top := math.Floor(p*1000+1e-9)/10, math.Round(limit*1000)/10
@@ -363,9 +317,8 @@ func percentUnder(p, limit float64) string {
 	return strconv.FormatFloat(shown, 'f', 1, 64) + "%"
 }
 
-// spreadOver is a chapter spread found over the limit, rounded down to two
-// places, or to as many more as it takes to read over it: 1.352 is not
-// shown as the limit's 1.35.
+// spreadOver is a chapter spread found over the limit, rounded down to two places, or to as many more as it takes to read over it: 1.352 is not shown
+// as the limit's 1.35.
 func spreadOver(sp, limit float64) float64 {
 	for places := 100.0; places <= 1e6; places *= 10 {
 		if shown := math.Floor(sp*places) / places; shown > limit {
@@ -383,8 +336,7 @@ func readBy(narrator string) string {
 	return ", read by " + narrator
 }
 
-// checkAbridgedStore searches the stores for one book, the one it was
-// matched from first, until one has editions of it with a length, and adds a
+// checkAbridgedStore searches the stores for one book, the one it was matched from first, until one has editions of it with a length, and adds a
 // finding when the book's length gives it away.
 func checkAbridgedStore(ctx context.Context, gen *abs.Client, it *abs.LibraryItemMinified, providers []string, out *abridgedOut) error {
 	for _, provider := range providers {
@@ -414,13 +366,11 @@ type abridgedScope struct {
 	Offset    int    // books to pass over first
 	Filter    string // a built library_items filter; empty is every book
 
-	// seen counts the books walked so far, across every library a call
-	// sweeps, so a window runs on from one library into the next
+	// seen counts the books walked so far, across every library a call sweeps, so a window runs on from one library into the next
 	seen *int
 }
 
-// sweepAbridged runs both checks over the whole of one library, as audit_all
-// does.
+// sweepAbridged runs both checks over the whole of one library, as audit_all does.
 func sweepAbridged(ctx context.Context, gen *abs.Client, prov providerConfig, lib *abs.Library, out *abridgedOut) error {
 	if err := sweepReadings(ctx, gen, lib, "", out); err != nil {
 		return err
@@ -429,8 +379,7 @@ func sweepAbridged(ctx context.Context, gen *abs.Client, prov providerConfig, li
 	return err
 }
 
-// sweepAbridgedStore searches a window of a library's books at the store.
-// more says a book lies past the window.
+// sweepAbridgedStore searches a window of a library's books at the store. more says a book lies past the window.
 func sweepAbridgedStore(ctx context.Context, gen *abs.Client, prov providerConfig, lib *abs.Library, scope abridgedScope, out *abridgedOut) (more bool, err error) {
 	if lib.IsPodcast() {
 		return false, nil
@@ -439,8 +388,7 @@ func sweepAbridgedStore(ctx context.Context, gen *abs.Client, prov providerConfi
 		return false, err
 	}
 	providers := prov.providersFor(scope.Providers, lib.Provider)
-	// every book counts toward the window, searched or not, so marking one
-	// abridged between calls moves no book across the offset
+	// every book counts toward the window, searched or not, so marking one abridged between calls moves no book across the offset
 	return matchedWindow(ctx, gen, lib.Id, bookWindow{Filter: scope.Filter, Offset: scope.Offset, Limit: scope.Limit, seen: scope.seen}, func(it *abs.LibraryItemMinified) error {
 		out.Scanned++
 		if saysAbridged(it) || it.Media.Duration < abridgedMinSeconds || prov.markedUnmatchable(it.Media.Tags) {
@@ -451,8 +399,7 @@ func sweepAbridgedStore(ctx context.Context, gen *abs.Client, prov providerConfi
 	})
 }
 
-// readingKey files a book under its title and first author, loosely: a
-// second reading's folder often adds the reader, "Heartfire (Nana Visitor)".
+// readingKey files a book under its title and first author, loosely: a second reading's folder often adds the reader, "Heartfire (Nana Visitor)".
 func readingKey(it *abs.LibraryItemMinified) string {
 	title := cleanTitle(readingNote.ReplaceAllString(it.Title(), " "))
 	if title == "" {
@@ -465,10 +412,8 @@ func readingKey(it *abs.LibraryItemMinified) string {
 	return title + "|" + author
 }
 
-// sweepReadings compares every pair of readings of one book in a library
-// chapter by chapter and reports the shorter of each pair cut unevenly, once,
-// against the reading it differs from most. The listing carries a chapter
-// count and not the chapters, so the books held more than once are fetched
+// sweepReadings compares every pair of readings of one book in a library chapter by chapter and reports the shorter of each pair cut unevenly, once,
+// against the reading it differs from most. The listing carries a chapter count and not the chapters, so the books held more than once are fetched
 // whole, fifty to a request; nothing is asked of a store.
 func sweepReadings(ctx context.Context, gen *abs.Client, lib *abs.Library, filter string, out *abridgedOut) error {
 	if lib.IsPodcast() {
@@ -522,8 +467,7 @@ func sweepReadings(ctx context.Context, gen *abs.Client, lib *abs.Library, filte
 				if short.Media.Duration > long.Media.Duration {
 					short, long = long, short
 				}
-				// two copies near one length are one recording, or two paces,
-				// chaptered two ways, not a cut
+				// two copies near one length are one recording, or two paces, chaptered two ways, not a cut
 				if short.Media.Duration <= 0 || short.Media.Duration >= long.Media.Duration*(1-spreadMinCut) {
 					continue
 				}
@@ -559,14 +503,10 @@ func sweepReadings(ctx context.Context, gen *abs.Client, lib *abs.Library, filte
 	return nil
 }
 
-// chapterSpread compares two readings of one book chapter by chapter, the
-// way the zbooks session's section_ratio.py did: titles with any leading
-// number stripped, lengths summed per title, the titles both have at over a
-// minute each, and the long reading's length over the short one's for each.
-// Two unabridged readings keep the ratio steady, their readers' pace; the
-// spread is the 90th percentile of the ratios over the 10th. A title that
-// names only a disc, a track or the book itself is left out: two releases
-// split differently share it without sharing the text.
+// chapterSpread compares two readings of one book chapter by chapter, the way the zbooks session's section_ratio.py did: titles with any leading
+// number stripped, lengths summed per title, the titles both have at over a minute each, and the long reading's length over the short one's for each.
+// Two unabridged readings keep the ratio steady, their readers' pace; the spread is the 90th percentile of the ratios over the 10th. A title that
+// names only a disc, a track or the book itself is left out: two releases split differently share it without sharing the text.
 func chapterSpread(long, short *abs.LibraryItemExpanded) (spread, lo, hi float64, n int, ok bool) {
 	book := map[string]bool{}
 	for _, it := range []*abs.LibraryItemExpanded{long, short} {
@@ -603,8 +543,7 @@ func chapterSpread(long, short *abs.LibraryItemExpanded) (spread, lo, hi float64
 	if lo <= 0 {
 		return 0, 0, 0, len(ratios), false
 	}
-	// sections that line up run, in the middle, about as much longer as the
-	// whole reading does; far from it, they are different stretches of text
+	// sections that line up run, in the middle, about as much longer as the whole reading does; far from it, they are different stretches of text
 	if short.Media.Duration > 0 {
 		whole := long.Media.Duration / short.Media.Duration
 		if mid := decile(ratios, 5); mid > whole*spreadMaxDrift || mid < whole/spreadMaxDrift {
@@ -614,9 +553,8 @@ func chapterSpread(long, short *abs.LibraryItemExpanded) (spread, lo, hi float64
 	return hi / lo, lo, hi, len(ratios), true
 }
 
-// chapterKey is a chapter title as the readings are matched on, or "" for one
-// that names nothing of the book's own: no word left once the numbers, the
-// split words and the book's title and author are taken out.
+// chapterKey is a chapter title as the readings are matched on, or "" for one that names nothing of the book's own: no word left once the numbers,
+// the split words and the book's title and author are taken out.
 func chapterKey(title string, book map[string]bool) string {
 	t := strings.ToLower(strings.TrimSpace(chapterNumber.ReplaceAllString(strings.TrimSpace(title), "")))
 	for w := range strings.FieldsSeq(norm(t)) {
@@ -627,9 +565,8 @@ func chapterKey(title string, book map[string]bool) string {
 	return ""
 }
 
-// decile is the i-th of the nine points cutting sorted into tenths, the way
-// Python's statistics.quantiles cuts them by default, so a spread here is the
-// spread section_ratio.py measured.
+// decile is the i-th of the nine points cutting sorted into tenths, the way Python's statistics.quantiles cuts them by default, so a spread here is
+// the spread section_ratio.py measured.
 func decile(sorted []float64, i int) float64 {
 	const n = 10
 	ld := len(sorted)
@@ -680,12 +617,10 @@ func registerAbridgedAudit(r *registry) {
 			}
 		}
 		out := abridgedOut{Findings: []abridgedFinding{}}
-		// each book is a title search the server fans out to as many as ten
-		// store requests, as item_match_batch's is, and a store that starts
+		// each book is a title search the server fans out to as many as ten store requests, as item_match_batch's is, and a store that starts
 		// refusing leaves editions out without saying so: so as few per call
 		limit, offset := min(auditLimit(in.Limit, 50), abridgedLimitMax), max(in.Offset, 0)
-		// the readings answer the same at every offset: the first call
-		// reports them for every library, before its window ends in one
+		// the readings answer the same at every offset: the first call reports them for every library, before its window ends in one
 		if offset == 0 {
 			for i := range libs {
 				if err := sweepReadings(ctx, gen, &libs[i], filter, &out); err != nil {

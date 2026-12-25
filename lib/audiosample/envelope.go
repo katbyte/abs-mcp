@@ -5,10 +5,8 @@ import (
 	"slices"
 )
 
-// Envelope is a stretch's loudness over time: the natural log of the RMS of
-// each window of samples (200 samples at 4 kHz is 50 ms). Speech rises and
-// falls with every syllable and pause, and that pattern survives a new
-// encoding, a new bitrate and a small change of speed, where the samples
+// Envelope is a stretch's loudness over time: the natural log of the RMS of each window of samples (200 samples at 4 kHz is 50 ms). Speech rises and
+// falls with every syllable and pause, and that pattern survives a new encoding, a new bitrate and a small change of speed, where the samples
 // themselves do not; two narrators reading the same words do not share it.
 func Envelope(pcm []int16, window int) []float64 {
 	e := NewEnveloper(window)
@@ -16,8 +14,7 @@ func Envelope(pcm []int16, window int) []float64 {
 	return e.Envelope()
 }
 
-// Enveloper builds an Envelope a chunk of samples at a time, for a stretch
-// read with Stream.
+// Enveloper builds an Envelope a chunk of samples at a time, for a stretch read with Stream.
 type Enveloper struct {
 	window int
 	sum    float64
@@ -61,31 +58,25 @@ func Speeds(lo, hi float64, n int) []float64 {
 
 // Found is where a needle fits a haystack best.
 type Found struct {
-	// Score is the correlation of the needle with the stretch of haystack it
-	// fits: 1 is the same shape, 0 no relation.
+	// Score is the correlation of the needle with the stretch of haystack it fits: 1 is the same shape, 0 no relation.
 	Score float64
 	// At is where that stretch starts, in haystack samples.
 	At int
-	// Speed is the speed the needle was played at to fit: 1.02 means the
-	// haystack runs 2% faster than the needle's recording.
+	// Speed is the speed the needle was played at to fit: 1.02 means the haystack runs 2% faster than the needle's recording.
 	Speed float64
 }
 
-// Match finds where needle best fits in haystack, both envelopes, trying the
-// needle played at each speed. The score at each offset is the normalised
-// cross-correlation (Pearson's r of the needle against the stretch under it),
-// so a copy recorded louder or quieter scores as high as the original. The
-// correlation at every offset comes from one FFT of the haystack and two per
-// speed, which is what makes searching an hour of envelope for 30 seconds of
-// it, at 25 speeds, take a fraction of a second rather than minutes.
+// Match finds where needle best fits in haystack, both envelopes, trying the needle played at each speed. The score at each offset is the normalised
+// cross-correlation (Pearson's r of the needle against the stretch under it), so a copy recorded louder or quieter scores as high as the original.
+// The correlation at every offset comes from one FFT of the haystack and two per speed, which is what makes searching an hour of envelope for 30
+// seconds of it, at 25 speeds, take a fraction of a second rather than minutes.
 func Match(needle, haystack, speeds []float64) Found {
 	best := Found{Speed: 1}
 	if len(needle) < 2 || len(haystack) < 2 {
 		return best
 	}
 
-	// the haystack's own mean is taken out first: r does not change, and the
-	// running sums below stay small
+	// the haystack's own mean is taken out first: r does not change, and the running sums below stay small
 	var mean float64
 	for _, v := range haystack {
 		mean += v
@@ -117,9 +108,8 @@ func Match(needle, haystack, speeds []float64) Found {
 		if n < 2 || n > len(h) {
 			continue
 		}
-		// the correlation at every offset at once: the product of the
-		// haystack's transform with the conjugate of the needle's. The
-		// needle is zero past n, so offsets up to len(h)-n never wrap
+		// the correlation at every offset at once: the product of the haystack's transform with the conjugate of the needle's. The needle is zero
+		// past n, so offsets up to len(h)-n never wrap
 		clear(buf)
 		for i, v := range s {
 			buf[i] = complex(v, 0)
@@ -136,8 +126,7 @@ func Match(needle, haystack, speeds []float64) Found {
 			if v <= 1e-9 {
 				continue // a flat stretch: nothing to correlate with
 			}
-			// the needle has mean 0 and deviation 1, so its dot product with
-			// the stretch is n times their covariance
+			// the needle has mean 0 and deviation 1, so its dot product with the stretch is n times their covariance
 			r := real(buf[k]) / (float64(n) * math.Sqrt(v))
 			if r > best.Score {
 				best = Found{Score: min(r, 1), At: k, Speed: speed}
@@ -148,8 +137,7 @@ func Match(needle, haystack, speeds []float64) Found {
 	return best
 }
 
-// stretch resamples x as if played at speed: 1.02 takes every 1.02nd sample,
-// by linear interpolation, and so is 2% shorter.
+// stretch resamples x as if played at speed: 1.02 takes every 1.02nd sample, by linear interpolation, and so is 2% shorter.
 func stretch(x []float64, speed float64) []float64 {
 	if speed <= 0 {
 		return nil
@@ -167,8 +155,7 @@ func stretch(x []float64, speed float64) []float64 {
 	return out
 }
 
-// normalise scales x to mean 0 and standard deviation 1, or nil when it is
-// flat: silence matches nothing.
+// normalise scales x to mean 0 and standard deviation 1, or nil when it is flat: silence matches nothing.
 func normalise(x []float64) []float64 {
 	if len(x) == 0 {
 		return nil

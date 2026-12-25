@@ -11,8 +11,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// A ranged read is what lets the audits look at a few kilobytes of a file
-// rather than all of it: the server has to honour the Range the client passes
+// A ranged read is what lets the audits look at a few kilobytes of a file rather than all of it: the server has to honour the Range the client passes
 // through, say which bytes it sent, and send those bytes and no others.
 func TestItemFileRange(t *testing.T) {
 	ctx := skipUnlessLive(t)
@@ -39,8 +38,7 @@ func TestItemFileRange(t *testing.T) {
 		return status, contentRange, body
 	}
 
-	// the size is the file's own, read whole: the record's is as of the last
-	// scan, and an embed since then has rewritten the file
+	// the size is the file's own, read whole: the record's is as of the last scan, and an embed since then has rewritten the file
 	status, _, want := read("")
 	if status != http.StatusOK {
 		t.Errorf("no range = HTTP %d, want 200 and the whole file", status)

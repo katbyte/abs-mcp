@@ -1,7 +1,6 @@
 //go:build acceptance
 
-// The curation tools added for the series and cover passes: what they conclude
-// about a real library, and what they change in it.
+// The curation tools added for the series and cover passes: what they conclude about a real library, and what they change in it.
 package tools_test
 
 import (
@@ -12,8 +11,7 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// The non-fiction genre is History on all three books, which is under the
-// audit's idea of a real genre, and two of them also carry a "history" tag
+// The non-fiction genre is History on all three books, which is under the audit's idea of a real genre, and two of them also carry a "history" tag
 // that says the same thing again. Both are findings; nothing else is.
 func TestAuditGenres(t *testing.T) {
 	out := suite.Call(t, "audit_genres", map[string]any{"library": "Non-Fiction"})
@@ -47,8 +45,7 @@ func TestAuditGenres(t *testing.T) {
 	}
 }
 
-// series_merge moves the books of one spelling into the other, keeping their
-// numbers, and the emptied series is gone afterwards.
+// series_merge moves the books of one spelling into the other, keeping their numbers, and the emptied series is gone afterwards.
 func TestSeriesMerge(t *testing.T) {
 	const book = "Foundation"
 	t.Cleanup(func() { restoreBook(t, book) })
@@ -86,8 +83,7 @@ func TestSeriesMerge(t *testing.T) {
 	}
 }
 
-// item_match_batch scores a window of books against the store and writes
-// nothing. The fixtures are one-second files, so nothing can be exact, but
+// item_match_batch scores a window of books against the store and writes nothing. The fixtures are one-second files, so nothing can be exact, but
 // every Foundation book has a real catalogue entry to be judged against.
 func TestItemMatchBatch(t *testing.T) {
 	requireProviders(t)
@@ -147,12 +143,9 @@ func TestItemMatchBatch(t *testing.T) {
 	}
 }
 
-// item_cover_upgrade fetches the store's picture itself, straight from the
-// image host, which the proxy in front of the server cannot replay; what it
-// makes of the pictures is under the unit tests. Here: a book with nothing to
-// look up is said so, and nothing is fetched. Fiction is on google, which
-// cannot look an asin up: with no store named the call is refused before any
-// book, saying which library and how to name one.
+// item_cover_upgrade fetches the store's picture itself, straight from the image host, which the proxy in front of the server cannot replay; what it
+// makes of the pictures is under the unit tests. Here: a book with nothing to look up is said so, and nothing is fetched. Fiction is on google, which
+// cannot look an asin up: with no store named the call is refused before any book, saying which library and how to name one.
 func TestItemCoverUpgradeNeedsAnASIN(t *testing.T) {
 	if msg := suite.CallErr(t, "item_cover_upgrade", map[string]any{"confirm": true, "library": "Fiction"}); msg == "" {
 		t.Error("a call naming no items should be refused")

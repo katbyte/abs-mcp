@@ -11,10 +11,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A book whose store is already recorded is not written to again: a match
-// found the provider tag in the middle of the collector's tags and sent the
-// whole list back with the tag moved to the end, a write that changed nothing
-// but the order, on every re-match of a book tagged after it was matched.
+// A book whose store is already recorded is not written to again: a match found the provider tag in the middle of the collector's tags and sent the
+// whole list back with the tag moved to the end, a write that changed nothing but the order, on every re-match of a book tagged after it was matched.
 func TestAStoreAlreadyRecordedIsNotWrittenAgain(t *testing.T) {
 	t.Parallel()
 
@@ -40,8 +38,7 @@ func TestAStoreAlreadyRecordedIsNotWrittenAgain(t *testing.T) {
 	}
 }
 
-// A store whose search fails says nothing about whether it has the book: the
-// book is not counted as missing from the stores, not tagged with the next
+// A store whose search fails says nothing about whether it has the book: the book is not counted as missing from the stores, not tagged with the next
 // store, and the row says what failed.
 func TestAStoreSearchThatFailsIsNotANotFound(t *testing.T) {
 	t.Parallel()
@@ -70,8 +67,7 @@ func TestAStoreSearchThatFailsIsNotANotFound(t *testing.T) {
 		t.Errorf("%d searches, want the failed store's only", len(got))
 	}
 
-	// and the provider list the names are checked against failing is an
-	// error, not a check skipped
+	// and the provider list the names are checked against failing is an error, not a check skipped
 	f = newFakeABS(t)
 	audibleLibrary(f)
 	f.fails("GET /api/search/providers")
@@ -79,10 +75,8 @@ func TestAStoreSearchThatFailsIsNotANotFound(t *testing.T) {
 	wantErr(t, "the provider list failing", err, "server's providers", "500")
 }
 
-// A library left on google (a new library's provider) with no providers
-// named or configured had every asin looked up there, and every matched book
-// came back not_found. The tools that look an asin up refuse it before any
-// work, naming the library and the fix; audit_all deep leaves audit_matched
+// A library left on google (a new library's provider) with no providers named or configured had every asin looked up there, and every matched book
+// came back not_found. The tools that look an asin up refuse it before any work, naming the library and the fix; audit_all deep leaves audit_matched
 // out and says why.
 func TestLookupRefusesALibraryOnGoogle(t *testing.T) {
 	t.Parallel()
@@ -220,9 +214,8 @@ func tagWrites(t *testing.T, f *fakeABS, id string) [][]string {
 	return out
 }
 
-// A book with no tags gets the provider's from the match itself; the provider
-// tag is added to those, not to the empty list the book had before. A smart
-// match wrote the tag from the list as it was, and took the match's away.
+// A book with no tags gets the provider's from the match itself; the provider tag is added to those, not to the empty list the book had before. A
+// smart match wrote the tag from the list as it was, and took the match's away.
 func TestAMatchKeepsTheTagsItFilled(t *testing.T) {
 	t.Parallel()
 
@@ -253,8 +246,7 @@ func TestAMatchKeepsTheTagsItFilled(t *testing.T) {
 	}
 }
 
-// A match that found nothing changed nothing: no store is recorded, which
-// would have item_match_tag pass the book over, nothing kept is written back,
+// A match that found nothing changed nothing: no store is recorded, which would have item_match_tag pass the book over, nothing kept is written back,
 // and the warning does not send the caller to override_details.
 func TestAMatchThatFoundNothingRecordsNothing(t *testing.T) {
 	t.Parallel()
@@ -288,8 +280,7 @@ func TestAMatchThatFoundNothingRecordsNothing(t *testing.T) {
 	}
 }
 
-// Two servers in one process each keep their own provider tag and default
-// stores: registering the second one changed the first one's, and a server
+// Two servers in one process each keep their own provider tag and default stores: registering the second one changed the first one's, and a server
 // asking for the default tag kept whatever the one before had set.
 func TestServersKeepTheirOwnProviderSettings(t *testing.T) {
 	t.Parallel()
@@ -332,8 +323,7 @@ func TestServersKeepTheirOwnProviderSettings(t *testing.T) {
 	}
 }
 
-// A store the server does not have is refused, naming the ones it does: the
-// server answers an unknown name from Google, and every book came back not
+// A store the server does not have is refused, naming the ones it does: the server answers an unknown name from Google, and every book came back not
 // found with the region blamed. An asin lookup takes only an Audible store.
 func TestProvidersAreCheckedAgainstTheServer(t *testing.T) {
 	t.Parallel()
@@ -377,8 +367,7 @@ func TestProvidersAreCheckedAgainstTheServer(t *testing.T) {
 	}
 }
 
-// The provider tag's prefix is --provider-tag's to set, so text that names
-// the tag says zz-provider: is only the default.
+// The provider tag's prefix is --provider-tag's to set, so text that names the tag says zz-provider: is only the default.
 func TestProviderTagTextSaysItIsTheDefault(t *testing.T) {
 	t.Parallel()
 
@@ -422,9 +411,8 @@ func TestProviderTagTextSaysItIsTheDefault(t *testing.T) {
 	}
 }
 
-// The single-book match tools check a named provider too: the server answers
-// a name it does not know by searching Google, so a misspelt store came back
-// as Google's guesses with nothing to say so.
+// The single-book match tools check a named provider too: the server answers a name it does not know by searching Google, so a misspelt store came
+// back as Google's guesses with nothing to say so.
 func TestSingleBookMatchesCheckTheProviderNamed(t *testing.T) {
 	t.Parallel()
 
@@ -456,8 +444,7 @@ func TestSingleBookMatchesCheckTheProviderNamed(t *testing.T) {
 	}
 }
 
-// storesHolding serves the provider search so that only the stores named have
-// candidates for a title and a record for an asin.
+// storesHolding serves the provider search so that only the stores named have candidates for a title and a record for an asin.
 func storesHolding(f *fakeABS, holding ...string) {
 	f.json("GET /api/search/providers", `{"providers":{"books":[{"value":"google"},{"value":"audible"},{"value":"audible.ca"}],"podcasts":[]}}`)
 	f.mux.HandleFunc("GET /api/search/books", func(w http.ResponseWriter, r *http.Request) {
@@ -481,8 +468,7 @@ func asked(t *testing.T, f *fakeABS) []string {
 	return out
 }
 
-// The single-book tools take the stores in order, as the batch tools do: the
-// first with any candidates answers, and the answer says which it was.
+// The single-book tools take the stores in order, as the batch tools do: the first with any candidates answers, and the answer says which it was.
 func TestItemMatchAsksEachProviderInOrder(t *testing.T) {
 	t.Parallel()
 
@@ -520,8 +506,7 @@ func TestItemMatchAsksEachProviderInOrder(t *testing.T) {
 	}
 }
 
-// With no store named the server's --providers are asked in order, the
-// store the book's tag records first.
+// With no store named the server's --providers are asked in order, the store the book's tag records first.
 func TestItemMatchDefaultsToTheConfiguredProviders(t *testing.T) {
 	t.Parallel()
 
@@ -539,8 +524,7 @@ func TestItemMatchDefaultsToTheConfiguredProviders(t *testing.T) {
 	}
 }
 
-// An asin is applied from the first store that holds it, and without confirm
-// nothing is applied: the answer says which book, from which store.
+// An asin is applied from the first store that holds it, and without confirm nothing is applied: the answer says which book, from which store.
 func TestItemMatchApplyFindsTheStoreAndWaitsForConfirm(t *testing.T) {
 	t.Parallel()
 
@@ -590,8 +574,7 @@ func TestItemMatchApplyFindsTheStoreAndWaitsForConfirm(t *testing.T) {
 	}
 }
 
-// A batch row that names no store is applied from the first of the call's
-// that holds its asin; without confirm no row is applied and each says which
+// A batch row that names no store is applied from the first of the call's that holds its asin; without confirm no row is applied and each says which
 // store it would be.
 func TestItemMatchApplyBatchFindsTheStoreAndWaitsForConfirm(t *testing.T) {
 	t.Parallel()

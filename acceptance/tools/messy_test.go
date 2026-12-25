@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// The Messy library: every defect the curation audits exist to find, seeded
-// on purpose (the layout in .scripts/abs-testenv.sh, the metadata in
-// messyBooks). Each test here is one audit against it, asserting the finding
-// it was seeded for and that the clean books beside it are left alone.
+// The Messy library: every defect the curation audits exist to find, seeded on purpose (the layout in .scripts/abs-testenv.sh, the metadata in
+// messyBooks). Each test here is one audit against it, asserting the finding it was seeded for and that the clean books beside it are left alone.
 package tools_test
 
 import (
@@ -25,8 +23,7 @@ func withMessy(extra map[string]any) map[string]any {
 	return args
 }
 
-// The scan saw everything the layout put there: the folder books, the
-// three-file book, and the book that is one m4b file.
+// The scan saw everything the layout put there: the folder books, the three-file book, and the book that is one m4b file.
 func TestMessyItems(t *testing.T) {
 	if total := acctest.Num(t, suite.Call(t, "library_items", withMessy(map[string]any{"limit": 1}))["total"], "total"); total != len(messyBooks) {
 		t.Errorf("total = %d, want %d", total, len(messyBooks))
@@ -49,9 +46,8 @@ func TestMessyItems(t *testing.T) {
 	}
 }
 
-// audit_series: a gap whose missing book is on the shelf unlinked, one
-// series spelled two ways, numbers padded both ways, titles that are the
-// series name, and the article names when asked.
+// audit_series: a gap whose missing book is on the shelf unlinked, one series spelled two ways, numbers padded both ways, titles that are the series
+// name, and the article names when asked.
 func TestMessySeries(t *testing.T) {
 	out := suite.Call(t, "audit_series", withMessy(map[string]any{"articles": true}))
 
@@ -115,9 +111,8 @@ func TestMessySeries(t *testing.T) {
 				folders[title] = acctest.Str(row["suggest"])
 			}
 		}
-		// the Wheel of Time folders spell the series two ways, two and two:
-		// the two without its article are the ones renamed, to the spelling
-		// that sorts first
+		// the Wheel of Time folders spell the series two ways, two and two: the two without its article are the ones renamed, to the spelling that
+		// sorts first
 		wantFolders := map[string]string{
 			"The Dragon Reborn": "Robert Jordan/The Wheel of Time - 03 - The Dragon Reborn",
 			"The Shadow Rising": "Robert Jordan/The Wheel of Time - 04 - The Shadow Rising",
@@ -172,8 +167,7 @@ func TestMessySeries(t *testing.T) {
 	})
 }
 
-// audit_narrators sees the narrator spelled two ways on the Wheel of Time
-// books (narrators are its field; audit_spelling covers the others).
+// audit_narrators sees the narrator spelled two ways on the Wheel of Time books (narrators are its field; audit_spelling covers the others).
 func TestMessySpelling(t *testing.T) {
 	out := suite.Call(t, "audit_narrators", messy)
 
@@ -247,8 +241,7 @@ func TestMessyDescriptions(t *testing.T) {
 	}
 }
 
-// audit_genres: a placeholder, a placeholder glued to a value, a compound
-// value, a tag repeating the genre, and a marker tag.
+// audit_genres: a placeholder, a placeholder glued to a value, a compound value, a tag repeating the genre, and a marker tag.
 func TestMessyGenres(t *testing.T) {
 	out := suite.Call(t, "audit_genres", messy)
 
@@ -273,8 +266,7 @@ func TestMessyGenres(t *testing.T) {
 	}
 }
 
-// audit_path: the folder that names another book, and with files, the book
-// whose tracks are named after another.
+// audit_path: the folder that names another book, and with files, the book whose tracks are named after another.
 func TestMessyPath(t *testing.T) {
 	titles := func(out map[string]any) []string {
 		return valuesIn(t, out["findings"], "findings", "title")
@@ -332,8 +324,7 @@ func TestMessyCovers(t *testing.T) {
 	}
 }
 
-// audit_matched: the one matched book is a one-second file against a real
-// recording, so the store disagrees with it on duration.
+// audit_matched: the one matched book is a one-second file against a real recording, so the store disagrees with it on duration.
 func TestMessyMatched(t *testing.T) {
 	requireProviders(t)
 
@@ -350,9 +341,8 @@ func TestMessyMatched(t *testing.T) {
 	}
 }
 
-// audit_whitespace: the double space seeded in The Egg's subtitle, and the
-// note in its folder with a space before the extension, each with the
-// spaces made visible and the name put right; nothing else in Messy.
+// audit_whitespace: the double space seeded in The Egg's subtitle, and the note in its folder with a space before the extension, each with the spaces
+// made visible and the name put right; nothing else in Messy.
 func TestMessyWhitespace(t *testing.T) {
 	out := suite.Call(t, "audit_whitespace", messy)
 

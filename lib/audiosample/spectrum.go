@@ -4,12 +4,9 @@ import (
 	"math"
 )
 
-// The envelope says where two stretches line up and how alike their rhythm
-// is; it says nothing of the voice. Two readers with the same pacing can
-// correlate in loudness alone. The spectrum at the aligned spot settles it:
-// a recording re-encoded, resampled or played a little faster keeps the same
-// energy in the same frequency bands frame by frame, and another voice saying
-// the same words does not, whatever its rhythm.
+// The envelope says where two stretches line up and how alike their rhythm is; it says nothing of the voice. Two readers with the same pacing can
+// correlate in loudness alone. The spectrum at the aligned spot settles it: a recording re-encoded, resampled or played a little faster keeps the
+// same energy in the same frequency bands frame by frame, and another voice saying the same words does not, whatever its rhythm.
 
 const (
 	spectrumLowHz  = 100.0 // below this is hum and rumble, not voice
@@ -20,10 +17,9 @@ const (
 	spectrumFloor  = 1e-3  // keeps a silent band finite
 )
 
-// Spectrogram is the log energy of pcm in each of bands frequency bands, a
-// row per frame: frames of frame samples every hop samples, Hann windowed,
-// the bands spaced evenly in pitch from spectrumLowHz up to spectrumShare of
-// the rate. Loudness is not taken out here; SpectralScore does that per band.
+// Spectrogram is the log energy of pcm in each of bands frequency bands, a row per frame: frames of frame samples every hop samples, Hann windowed,
+// the bands spaced evenly in pitch from spectrumLowHz up to spectrumShare of the rate. Loudness is not taken out here; SpectralScore does that per
+// band.
 func Spectrogram(pcm []int16, rate, frame, hop, bands int) [][]float64 {
 	if frame <= 0 || hop <= 0 || bands <= 0 || len(pcm) < frame {
 		return nil
@@ -36,8 +32,7 @@ func Spectrogram(pcm []int16, rate, frame, hop, bands int) [][]float64 {
 	for i := range hann {
 		hann[i] = 0.5 - 0.5*math.Cos(2*math.Pi*float64(i)/float64(frame-1))
 	}
-	// bin b is b*rate/size Hz; the band edges in bins, spaced evenly in log
-	// frequency
+	// bin b is b*rate/size Hz; the band edges in bins, spaced evenly in log frequency
 	edges := make([]int, bands+1)
 	lo, hi := math.Log(spectrumLowHz), math.Log(spectrumShare*float64(rate))
 	for b := range edges {
@@ -71,12 +66,9 @@ func Spectrogram(pcm []int16, rate, frame, hop, bands int) [][]float64 {
 	return out
 }
 
-// SpectralScore says how alike two spectrograms of the same length are: in
-// each band the energy over time is scaled to mean 0 and deviation 1, which
-// takes out loudness and the encoder's or the microphone's colouring, and the
-// score is the mean of the bands' correlations. 1 is the same shape in every
-// band, 0 no relation. A band flat in either is left out; when all are, the
-// score is 0.
+// SpectralScore says how alike two spectrograms of the same length are: in each band the energy over time is scaled to mean 0 and deviation 1, which
+// takes out loudness and the encoder's or the microphone's colouring, and the score is the mean of the bands' correlations. 1 is the same shape in
+// every band, 0 no relation. A band flat in either is left out; when all are, the score is 0.
 func SpectralScore(a, b [][]float64) float64 {
 	n := min(len(a), len(b))
 	if n < 2 || len(a[0]) == 0 {
@@ -108,14 +100,10 @@ func SpectralScore(a, b [][]float64) float64 {
 	return sum / float64(counted)
 }
 
-// SpectralMatch is the spectral score of needle against the stretch of
-// haystack that Match found for it, both PCM at rate: found.At is in
-// envelope windows of window samples, and found.Speed is the speed the
-// needle was played at to fit. The needle is taken a chunk at a time, each
-// chunk lined up on its own within a window either side of where the
-// envelope put it, as the envelope's window is coarser than a frame and a
-// speed found to a quarter of a percent drifts half a frame over a chunk.
-// The score is the mean over the chunks.
+// SpectralMatch is the spectral score of needle against the stretch of haystack that Match found for it, both PCM at rate: found.At is in envelope
+// windows of window samples, and found.Speed is the speed the needle was played at to fit. The needle is taken a chunk at a time, each chunk lined up
+// on its own within a window either side of where the envelope put it, as the envelope's window is coarser than a frame and a speed found to a
+// quarter of a percent drifts half a frame over a chunk. The score is the mean over the chunks.
 func SpectralMatch(needle, haystack []int16, rate int, found Found, window int) float64 {
 	if rate <= 0 || window <= 0 || len(needle) == 0 || len(haystack) == 0 {
 		return 0
@@ -155,8 +143,7 @@ func SpectralMatch(needle, haystack []int16, rate int, found Found, window int) 
 	return sum / float64(chunks)
 }
 
-// stretchPCM plays pcm at speed by linear interpolation: 1.02 is 2% shorter.
-// A crude resampler, but the bands are a fifth of an octave wide and the
+// stretchPCM plays pcm at speed by linear interpolation: 1.02 is 2% shorter. A crude resampler, but the bands are a fifth of an octave wide and the
 // speeds within a few percent, so what it aliases is far above them.
 func stretchPCM(pcm []int16, speed float64) []int16 {
 	if speed <= 0 || speed == 1 {

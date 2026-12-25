@@ -16,13 +16,10 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// audit_whitespace: spaces where a name should not have them. A double space,
-// a space at either end or before the extension, a space before a colon and
-// a tab or a non-breaking space all look like one ordinary space on screen,
-// and none of them is found by a search for the name as it reads. The zbooks
-// sort (2026-09-24) found 36 folders with a double space, 929 audio files,
-// 114 names ending in a space, most of them just before the extension, and
-// one title.
+// audit_whitespace: spaces where a name should not have them. A double space, a space at either end or before the extension, a space before a colon
+// and a tab or a non-breaking space all look like one ordinary space on screen, and none of them is found by a search for the name as it reads. The
+// zbooks sort (2026-09-24) found 36 folders with a double space, 929 audio files, 114 names ending in a space, most of them just before the
+// extension, and one title.
 //
 // A double space in a folder or file name is often not a typo but the mark
 // of a character a renamer dropped: a colon ("The Mandalorian and Grogu  A
@@ -56,12 +53,9 @@ const (
 	takenShow = 3
 )
 
-// The spaces out of place in a name are found, shown and put right by
-// go-kt's whitespace package, the one version of these checks every katbyte
-// tool uses: what is wrong with a name (whitespaceProblems), the name with
-// the offending spaces made visible (whitespaceVisible), and the name put
-// right (whitespaceFixed), "" when nothing is left of it but spaces or its
-// extension. A file's name is read as a stem and an extension.
+// The spaces out of place in a name are found, shown and put right by go-kt's whitespace package, the one version of these checks every katbyte tool
+// uses: what is wrong with a name (whitespaceProblems), the name with the offending spaces made visible (whitespaceVisible), and the name put right
+// (whitespaceFixed), "" when nothing is left of it but spaces or its extension. A file's name is read as a stem and an extension.
 
 // textKind is how a name is read: a file's as a stem and an extension.
 func textKind(file bool) whitespace.Text {
@@ -84,8 +78,7 @@ func whitespaceFixed(name string, file bool) string {
 	return whitespace.Fixed(name, textKind(file))
 }
 
-// diskFixed is whitespaceFixed for a folder or file name, "" too when what is
-// left starts with a dot: the server skips a name that does, and " .hack"
+// diskFixed is whitespaceFixed for a folder or file name, "" too when what is left starts with a dot: the server skips a name that does, and " .hack"
 // put right to ".hack" would hide the book. A title may start with one.
 func diskFixed(name string, file bool) string {
 	if fixed := whitespaceFixed(name, file); !strings.HasPrefix(fixed, ".") {
@@ -110,9 +103,8 @@ type whitespaceRow struct {
 	Path     string   `json:"path,omitempty"`
 	Fix      string   `json:"fix"`
 
-	// for the taken check at the end, not answered: the folder the name is
-	// in and its own entry there, each keyed by the library folder, and the
-	// name itself
+	// for the taken check at the end, not answered: the folder the name is in and its own entry there, each keyed by the library folder, and the name
+	// itself
 	parent, entry, name string
 }
 
@@ -143,9 +135,7 @@ type whitespaceOut struct {
 	Findings []whitespaceRow  `json:"findings"       jsonschema:"by where (title, subtitle, author, narrator, series, folder, file), then by problem"`
 }
 
-// whitespaceSweep gathers the names from a listing and the libraries' own
-// author, series and narrator lists and, once fetched, the books' file
-// names.
+// whitespaceSweep gathers the names from a listing and the libraries' own author, series and narrator lists and, once fetched, the books' file names.
 type whitespaceSweep struct {
 	scanned, read int
 	rows          []whitespaceRow
@@ -156,28 +146,23 @@ type whitespaceSweep struct {
 	seenLib       map[abs.LibraryID]bool
 	narrators     map[string]int  // a narrator already reported -> its first row, across libraries
 	bookDirs      map[string]bool // folders inside books already checked
-	// the series the listing names on each book, by library: a library
-	// that hides one-book series leaves them out of its series list, and
-	// the books are how they are found
+	// the series the listing names on each book, by library: a library that hides one-book series leaves them out of its series list, and the books
+	// are how they are found
 	bookSeries map[abs.LibraryID][]bookSeries
-	// single-file books by the folder they sit in, and the name each is put
-	// right to: two put right to one name would overwrite each other
+	// single-file books by the folder they sit in, and the name each is put right to: two put right to one name would overwrite each other
 	fileBecomes map[string]map[string]int
-	// namesOnly reads the listing and the name lists alone: file names need
-	// every book fetched whole, which audit_all does only with deep
+	// namesOnly reads the listing and the name lists alone: file names need every book fetched whole, which audit_all does only with deep
 	namesOnly bool
 }
 
-// seriesTextSpaced reports whether an item's series, as the listing gives
-// them, show any space out of place.
+// seriesTextSpaced reports whether an item's series, as the listing gives them, show any space out of place.
 func seriesTextSpaced(it *abs.LibraryItemMinified) bool {
 	m := it.Media.Metadata
 	text := m.SeriesName
 	if m.Series != nil {
 		text = m.Series.Name
 	}
-	// a space before the comma that joins two names is one at the end of a
-	// name; an odd one there is a problem of the text's already
+	// a space before the comma that joins two names is one at the end of a name; an odd one there is a problem of the text's already
 	return len(whitespace.Problems(text, whitespace.Name)) > 0 || strings.Contains(text, " ,")
 }
 
@@ -198,8 +183,7 @@ func (w *whitespaceSweep) entryIn(parent, name string) {
 	w.entries[parent][name] = true
 }
 
-// check reports each problem with one name. A shared name, key set, is
-// reported once however many items carry it.
+// check reports each problem with one name. A shared name, key set, is reported once however many items carry it.
 func (w *whitespaceSweep) check(row whitespaceRow, name, key string) {
 	for _, problem := range whitespaceProblems(name, false) {
 		if key != "" {
@@ -228,9 +212,8 @@ func (w *whitespaceSweep) check(row whitespaceRow, name, key string) {
 	}
 }
 
-// add reads one item from a listing: its title and subtitle, a podcast's
-// author and its folders; a book is held to read its files, and its library
-// to read its names.
+// add reads one item from a listing: its title and subtitle, a podcast's author and its folders; a book is held to read its files, and its library to
+// read its names.
 func (w *whitespaceSweep) add(it *abs.LibraryItemMinified) {
 	w.scanned++
 	m := it.Media.Metadata
@@ -253,10 +236,8 @@ func (w *whitespaceSweep) add(it *abs.LibraryItemMinified) {
 			w.seenLib[it.LibraryId] = true
 			w.libs = append(w.libs, it.LibraryId)
 		}
-		// only a book whose series, as the listing joins them, show a space
-		// out of place can be in a hidden series with one: a double space,
-		// a space at an end or before a comma or colon, an odd space all
-		// show in the joined text, and the rest need no fetch
+		// only a book whose series, as the listing joins them, show a space out of place can be in a hidden series with one: a double space, a space
+		// at an end or before a comma or colon, an odd space all show in the joined text, and the rest need no fetch
 		if refs := seriesRefsOf(it); len(refs) > 0 && seriesTextSpaced(it) {
 			names := make([]string, 0, len(refs))
 			for _, ref := range refs {
@@ -302,13 +283,10 @@ func (w *whitespaceSweep) add(it *abs.LibraryItemMinified) {
 	}
 }
 
-// resolve reads the names of the libraries seen since the last call from
-// their own lists, then fetches the held books whole, a batch at a time,
-// and reads their file names: one row per book per problem.
+// resolve reads the names of the libraries seen since the last call from their own lists, then fetches the held books whole, a batch at a time, and
+// reads their file names: one row per book per problem.
 func (w *whitespaceSweep) resolve(ctx context.Context, gen *abs.Client) error {
-	// the books first: fetched whole for their files, they carry their
-	// series as the record has them, which the names then need no second
-	// fetch for
+	// the books first: fetched whole for their files, they carry their series as the record has them, which the names then need no second fetch for
 	fetched := map[abs.LibraryItemID][]abs.SeriesMinimal{}
 	pending := w.pending
 	w.pending = nil
@@ -333,10 +311,8 @@ func (w *whitespaceSweep) resolve(ctx context.Context, gen *abs.Client) error {
 	return nil
 }
 
-// names reads a book library's authors, series and narrators from its own
-// lists: the listing joins a book's names with ", ", and cannot tell the
-// comma a name holds ("Chronicles of Amber, The", "Jane Doe, Ph.D.") from the
-// one between two names. An author or series is its record, reported with
+// names reads a book library's authors, series and narrators from its own lists: the listing joins a book's names with ", ", and cannot tell the
+// comma a name holds ("Chronicles of Amber, The", "Jane Doe, Ph.D.") from the one between two names. An author or series is its record, reported with
 // its id; a narrator is only a name, and is reported once across libraries.
 func (w *whitespaceSweep) names(ctx context.Context, gen *abs.Client, libraryID abs.LibraryID, fetched map[abs.LibraryItemID][]abs.SeriesMinimal) error {
 	authors, err := allAuthors(ctx, gen, libraryID, abs.LibraryGetAuthorsOptions{})
@@ -359,12 +335,9 @@ func (w *whitespaceSweep) names(ctx context.Context, gen *abs.Client, libraryID 
 		}
 		w.check(whitespaceRow{Where: "series", Value: s.Name, Record: string(s.Id), Items: len(s.Books), Fix: whitespaceFixes["series"]}, s.Name, "")
 	}
-	// a series the list left out - every one-book series, in a library that
-	// hides them - is read from its books: a book the listing gives more
-	// series than listed series hold it is read whole, for the series as
-	// the record has it. By the book, not the name: the listing trims its
-	// names, so a hidden "Mistborn " beside a listed "Mistborn" reads as it,
-	// and its joined names cannot be trusted with a comma
+	// a series the list left out - every one-book series, in a library that hides them - is read from its books: a book the listing gives more series
+	// than listed series hold it is read whole, for the series as the record has it. By the book, not the name: the listing trims its names, so a
+	// hidden "Mistborn " beside a listed "Mistborn" reads as it, and its joined names cannot be trusted with a comma
 	var unlisted []abs.LibraryItemID
 	for _, b := range w.bookSeries[libraryID] {
 		if len(b.names) > inListed[b.id] {
@@ -406,8 +379,7 @@ func (w *whitespaceSweep) names(ctx context.Context, gen *abs.Client, libraryID 
 		if len(whitespaceProblems(n.Name, false)) == 0 {
 			continue
 		}
-		// the same name in another library is the same fix: metadata_rename
-		// without a library renames it in every one
+		// the same name in another library is the same fix: metadata_rename without a library renames it in every one
 		if at, ok := w.narrators[n.Name]; ok {
 			for i := at; i < len(w.rows) && w.rows[i].Where == "narrator" && w.rows[i].Value == n.Name; i++ {
 				w.rows[i].Items += n.NumBooks
@@ -423,10 +395,8 @@ func (w *whitespaceSweep) names(ctx context.Context, gen *abs.Client, libraryID 
 	return nil
 }
 
-// files reads one whole book's file names, the audio and the rest, each by
-// its path in the book's folder: a folder inside the book, a disc's, is
-// checked as a folder, and a file's suggestion is taken when another file
-// or folder beside it already has that name or another file there would be
+// files reads one whole book's file names, the audio and the rest, each by its path in the book's folder: a folder inside the book, a disc's, is
+// checked as a folder, and a file's suggestion is taken when another file or folder beside it already has that name or another file there would be
 // put right to it too.
 func (w *whitespaceSweep) files(it *abs.LibraryItemExpanded) {
 	var rels []string
@@ -461,8 +431,7 @@ func (w *whitespaceSweep) files(it *abs.LibraryItemExpanded) {
 		}
 		inDir[dir][name] = true
 	}
-	// what already sits beside a name, the book's own folder or, for a
-	// single-file book, the library folder it is in
+	// what already sits beside a name, the book's own folder or, for a single-file book, the library folder it is in
 	beside := func(dir, name string) bool {
 		if isFile && dir == "." {
 			return w.entries[folder+"|"+base][name]
@@ -492,8 +461,7 @@ func (w *whitespaceSweep) files(it *abs.LibraryItemExpanded) {
 		}
 		put(dir, path.Base(rel))
 	}
-	// the suggestions each folder in the book would take, for two names
-	// put right to the same one
+	// the suggestions each folder in the book would take, for two names put right to the same one
 	becomes := map[string]map[string][]string{} // dir -> suggestion -> the names
 	for _, rel := range rels {
 		dir, name := path.Dir(rel), path.Base(rel)
@@ -567,8 +535,7 @@ func (w *whitespaceSweep) files(it *abs.LibraryItemExpanded) {
 	}
 }
 
-// library sweeps one library's listing, then reads its names and its books'
-// files.
+// library sweeps one library's listing, then reads its names and its books' files.
 func (w *whitespaceSweep) library(ctx context.Context, gen *abs.Client, lib *abs.Library) error {
 	if err := eachItem(ctx, gen, lib.Id, abs.LibraryGetLibraryItemsOptions{}, func(it *abs.LibraryItemMinified) bool {
 		w.add(it)
@@ -579,9 +546,8 @@ func (w *whitespaceSweep) library(ctx context.Context, gen *abs.Client, lib *abs
 	return w.resolve(ctx, gen)
 }
 
-// takenFolders marks each folder row whose suggestion is taken: another
-// folder or a file of that name already beside it, or another folder beside
-// it put right to the same name.
+// takenFolders marks each folder row whose suggestion is taken: another folder or a file of that name already beside it, or another folder beside it
+// put right to the same name.
 func (w *whitespaceSweep) takenFolders(rows []whitespaceRow) {
 	becomes := map[string]map[string]bool{} // parent + suggestion -> the entries put right to it
 	for _, row := range rows {

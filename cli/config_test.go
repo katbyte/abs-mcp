@@ -18,8 +18,7 @@ const (
 	testTool    = "item_get"
 	testSet     = "curation"
 	denyDeletes = "*_delete"
-	// coreSet is the set a binary told nothing serves, listTool a read tool in
-	// it, scanTool a write tool outside it, and deleteTool a tool behind the
+	// coreSet is the set a binary told nothing serves, listTool a read tool in it, scanTool a write tool outside it, and deleteTool a tool behind the
 	// delete gate
 	coreSet    = "core"
 	listTool   = "library_list"
@@ -28,8 +27,7 @@ const (
 	tagOff     = "off"
 )
 
-// load drives the real flag wiring against a temporary home and working
-// directory.
+// load drives the real flag wiring against a temporary home and working directory.
 func load(t *testing.T, home, wd string) *FlagData {
 	t.Helper()
 
@@ -56,10 +54,8 @@ func write(t *testing.T, dir, body string) {
 // on is how a boolean is switched on from the environment.
 const on = "true"
 
-// A .abs-mcp in the working directory is documented as per-project settings,
-// which it only is if it is found before the one in $HOME. viper reads the
-// first file it finds, and $HOME used to be on the search path first, so a
-// project config was silently ignored for anyone who had a global one.
+// A .abs-mcp in the working directory is documented as per-project settings, which it only is if it is found before the one in $HOME. viper reads the
+// first file it finds, and $HOME used to be on the search path first, so a project config was silently ignored for anyone who had a global one.
 //
 //nolint:paralleltest // viper is global state; these mutate it
 func TestConfigFilePrecedence(t *testing.T) {
@@ -100,8 +96,7 @@ func TestConfigFilePrecedence(t *testing.T) {
 	})
 }
 
-// The environment beats a config file, so a container can override what is
-// baked into an image.
+// The environment beats a config file, so a container can override what is baked into an image.
 func TestEnvironmentOverridesConfigFile(t *testing.T) {
 	home := t.TempDir()
 	write(t, home, "SERVER=http://from-home\nTOKEN=from-home\n")
@@ -118,8 +113,7 @@ func TestEnvironmentOverridesConfigFile(t *testing.T) {
 	}
 }
 
-// Every documented ABS_* variable has to actually reach its field; a typo in
-// the binding map is invisible until someone sets the variable and nothing
+// Every documented ABS_* variable has to actually reach its field; a typo in the binding map is invisible until someone sets the variable and nothing
 // happens.
 //
 //nolint:paralleltest // viper is global state; these mutate it
@@ -152,8 +146,7 @@ func TestEnvironmentBindings(t *testing.T) {
 	}
 }
 
-// NewClient is where a missing server or token is caught, before anything
-// tries to talk to Audiobookshelf.
+// NewClient is where a missing server or token is caught, before anything tries to talk to Audiobookshelf.
 func TestNewClientValidation(t *testing.T) {
 	t.Parallel()
 
@@ -171,10 +164,8 @@ func TestNewClientValidation(t *testing.T) {
 	}
 }
 
-// A config file spells a setting the way the environment does, with or
-// without the prefix. viper matched only the flag's own spelling, so every
-// two-word setting in a file - READ_ONLY, DENY_TOOLS - was ignored without a
-// word, and a file asking for read-only registered every write tool.
+// A config file spells a setting the way the environment does, with or without the prefix. viper matched only the flag's own spelling, so every
+// two-word setting in a file - READ_ONLY, DENY_TOOLS - was ignored without a word, and a file asking for read-only registered every write tool.
 func TestConfigFileTwoWordSettings(t *testing.T) {
 	home := t.TempDir()
 	write(t, home, "SERVER=http://from-home\nREAD_ONLY=true\nABS_ENABLE_DELETE=true\nDENY_TOOLS=*_delete\nPROVIDER_TAG=off\nALLOW_NO_AUTH=true\n")

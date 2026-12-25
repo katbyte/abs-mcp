@@ -12,10 +12,8 @@ import (
 	"testing"
 )
 
-// A remove drops a value from every item that carries it, server-wide for a
-// tag or genre, with nothing to put back: removing zz-provider:audible.ca
-// would have erased the store record everywhere in one call. Without confirm
-// it says how many items carry the value and which, and sends no change.
+// A remove drops a value from every item that carries it, server-wide for a tag or genre, with nothing to put back: removing zz-provider:audible.ca
+// would have erased the store record everywhere in one call. Without confirm it says how many items carry the value and which, and sends no change.
 func TestMetadataRenameRemoveNeedsConfirm(t *testing.T) {
 	t.Parallel()
 
@@ -64,8 +62,7 @@ func TestMetadataRenameRemoveNeedsConfirm(t *testing.T) {
 	if preview, ok := out["would_remove"].(map[string]any); !ok || num(t, preview["found"]) != 1 {
 		t.Errorf("narrator preview = %v", out)
 	}
-	// a podcast library has no narrators and answers an unknown filter with
-	// everything: it is not asked
+	// a podcast library has no narrators and answers an unknown filter with everything: it is not asked
 	for _, r := range f.requests("/api/libraries/" + podLib + "/items") {
 		if strings.Contains(parseQuery(t, r.Query).Get("filter"), "narrators") {
 			t.Errorf("the podcast library was asked for narrators: %s", r.Query)
@@ -99,8 +96,7 @@ func TestMetadataRenameRemoveNeedsConfirm(t *testing.T) {
 	}
 }
 
-// A sweep writes in batches, and one that failed part way threw away how many
-// had already changed: the caller read the whole change as not made.
+// A sweep writes in batches, and one that failed part way threw away how many had already changed: the caller read the whole change as not made.
 func TestMetadataRenameSaysHowFarItGotBeforeAFailure(t *testing.T) {
 	t.Parallel()
 
@@ -140,8 +136,7 @@ func TestMetadataRenameSaysHowFarItGotBeforeAFailure(t *testing.T) {
 		args map[string]any
 		want string
 	}{
-		// publishers and genre splits both go in batches of 100, and say
-		// which batch failed and how many items went before it
+		// publishers and genre splits both go in batches of 100, and say which batch failed and how many items went before it
 		{map[string]any{"field": "publishers", "from": "Bantom", "to": "Bantam", "library": "A"}, "items 101 to 150 of 150 failed and may have landed in part; 100 items before it were updated"},
 		{map[string]any{"field": "genres", "from": "SF & Fantasy", "into": []any{"Science Fiction", "Fantasy"}}, "items 101 to 150 of 150 failed and may have landed in part; 100 items before it were updated"},
 		// the first library renamed, the second failed
@@ -157,9 +152,8 @@ func TestMetadataRenameSaysHowFarItGotBeforeAFailure(t *testing.T) {
 	}
 }
 
-// For authors items_updated preferred the count on the server's reply, which
-// after a merge is the surviving author's books, both authors' together; the
-// books that changed are the ones the renamed author had.
+// For authors items_updated preferred the count on the server's reply, which after a merge is the surviving author's books, both authors' together;
+// the books that changed are the ones the renamed author had.
 func TestMetadataRenameAuthorCountsTheBooksThatChanged(t *testing.T) {
 	t.Parallel()
 
@@ -213,8 +207,7 @@ func TestAuditSpellingLeavesMarkerTagsOut(t *testing.T) {
 	}
 }
 
-// en-US was reported as an unknown language, and no unknown language was
-// counted as a finding anywhere.
+// en-US was reported as an unknown language, and no unknown language was counted as a finding anywhere.
 func TestAuditSpellingCountsUnrecognisedLanguages(t *testing.T) {
 	t.Parallel()
 
@@ -253,10 +246,8 @@ func TestAuditSpellingCountsUnrecognisedLanguages(t *testing.T) {
 	}
 }
 
-// metadata_rename routes each field to the endpoint that can change it:
-// tags and genres server-wide, narrators per library, authors through the
-// record, languages and publishers by sweep. Each branch has to build the
-// request that endpoint reads.
+// metadata_rename routes each field to the endpoint that can change it: tags and genres server-wide, narrators per library, authors through the
+// record, languages and publishers by sweep. Each branch has to build the request that endpoint reads.
 func TestMetadataRenameRoutesByField(t *testing.T) {
 	t.Parallel()
 
@@ -330,8 +321,7 @@ func TestMetadataRenameRoutesByField(t *testing.T) {
 		t.Errorf("a rename scoped to B touched A: %v", sent)
 	}
 
-	// authors: resolved by name, renamed on the record, merge reported, and
-	// the count is the renamed author's 2 books, not the merged total
+	// authors: resolved by name, renamed on the record, merge reported, and the count is the renamed author's 2 books, not the merged total
 	out, err = call("metadata_rename", map[string]any{"field": "authors", "from": "jrr tolkien", "to": "J.R.R. Tolkien"})
 	if err != nil {
 		t.Fatal(err)
@@ -395,9 +385,8 @@ func TestVocabField(t *testing.T) {
 	}
 }
 
-// A compound genre is split in one call with split, and only the books that
-// carry it change: a part that is a genre on other books stays theirs. Doing
-// it in two calls (into, then to_field) moved the part off every book.
+// A compound genre is split in one call with split, and only the books that carry it change: a part that is a genre on other books stays theirs.
+// Doing it in two calls (into, then to_field) moved the part off every book.
 func TestMetadataRenameSplitChangesOnlyTheCompound(t *testing.T) {
 	t.Parallel()
 
@@ -447,10 +436,8 @@ func TestMetadataRenameSplitChangesOnlyTheCompound(t *testing.T) {
 	}
 }
 
-// A narrator named with a space at an end is the spaced one in every library
-// that has it, and the libraries with only the tidy name are left alone; the
-// rename audit_whitespace suggests, with no library, renames the spaced name
-// and does not fail on the library that already has the tidy one.
+// A narrator named with a space at an end is the spaced one in every library that has it, and the libraries with only the tidy name are left alone;
+// the rename audit_whitespace suggests, with no library, renames the spaced name and does not fail on the library that already has the tidy one.
 func TestNarratorRenameTakesTheClosestSpellingEverywhere(t *testing.T) {
 	t.Parallel()
 
@@ -483,8 +470,7 @@ func TestNarratorRenameTakesTheClosestSpellingEverywhere(t *testing.T) {
 	}
 }
 
-// Both spellings in A, the tidy one in B: asking for the spaced one renames
-// it alone, never the tidy name of either library.
+// Both spellings in A, the tidy one in B: asking for the spaced one renames it alone, never the tidy name of either library.
 func TestNarratorRenameLeavesTheTidyNameAlone(t *testing.T) {
 	t.Parallel()
 
@@ -508,10 +494,8 @@ func TestNarratorRenameLeavesTheTidyNameAlone(t *testing.T) {
 	}
 }
 
-// A rename whose from and to are the same, spaces and all, asks for nothing:
-// it must not rename the spaced record onto its tidy twin and merge them.
-// A rename run again, the name in two libraries already the one asked for,
-// is done, not ambiguous.
+// A rename whose from and to are the same, spaces and all, asks for nothing: it must not rename the spaced record onto its tidy twin and merge them.
+// A rename run again, the name in two libraries already the one asked for, is done, not ambiguous.
 func TestRenameThatAsksForNothingWritesNothing(t *testing.T) {
 	t.Parallel()
 
@@ -546,8 +530,7 @@ func TestRenameThatAsksForNothingWritesNothing(t *testing.T) {
 	}
 }
 
-// Several spellings of a narrator in another library, none of them the one
-// asked for exactly, do not fail a rename of the one that is.
+// Several spellings of a narrator in another library, none of them the one asked for exactly, do not fail a rename of the one that is.
 func TestNarratorSpellingsElsewhereDoNotBlockTheExactOne(t *testing.T) {
 	t.Parallel()
 
@@ -572,8 +555,7 @@ func TestNarratorSpellingsElsewhereDoNotBlockTheExactOne(t *testing.T) {
 	}
 }
 
-// An author or narrator written "Last, First" is the same person as "First
-// Last"; a suffix after the comma is not a first name.
+// An author or narrator written "Last, First" is the same person as "First Last"; a suffix after the comma is not a first name.
 func TestVocabKeyTurnsLastFirstRound(t *testing.T) {
 	t.Parallel()
 
@@ -593,8 +575,7 @@ func TestVocabKeyTurnsLastFirstRound(t *testing.T) {
 	}
 }
 
-// A rename sweep touches only items spelled exactly as asked: "english" must
-// leave "English" alone, and a large sweep goes to the server in pages.
+// A rename sweep touches only items spelled exactly as asked: "english" must leave "English" alone, and a large sweep goes to the server in pages.
 func TestMetadataRenameSweepIsExactAndPaged(t *testing.T) {
 	t.Parallel()
 
@@ -641,9 +622,8 @@ func TestMetadataRenameSweepIsExactAndPaged(t *testing.T) {
 	}
 }
 
-// vocabKey decides what counts as "the same value spelled differently", which
-// is the whole basis of audit_spelling. Languages are special: en, eng and
-// English are the same language but share no normalized spelling.
+// vocabKey decides what counts as "the same value spelled differently", which is the whole basis of audit_spelling. Languages are special: en, eng
+// and English are the same language but share no normalized spelling.
 func TestVocabKey(t *testing.T) {
 	t.Parallel()
 
@@ -696,8 +676,7 @@ func TestVocabKeyEmpty(t *testing.T) {
 	}
 }
 
-// A language renamed in a book library and a podcast library at once: the
-// book goes in the batch and the show by the route item_edit uses, which the
+// A language renamed in a book library and a podcast library at once: the book goes in the batch and the show by the route item_edit uses, which the
 // server took on a library where its batch route answered 502 for podcasts.
 func TestMetadataRenameSendsPodcastsOneAtATime(t *testing.T) {
 	t.Parallel()

@@ -11,10 +11,8 @@ import (
 	"time"
 )
 
-// The verdict on the zbooks sort's own scores and the calibration corpus's:
-// the same recordings, including the anniversary copy whose extra material
-// sinks the last point and the copy under noise, and the other narrators,
-// including the one pair with a single point over 0.7 and the two closest
+// The verdict on the zbooks sort's own scores and the calibration corpus's: the same recordings, including the anniversary copy whose extra material
+// sinks the last point and the copy under noise, and the other narrators, including the one pair with a single point over 0.7 and the two closest
 // readers of Alice; and between them, unsure.
 func TestCompareVerdictReadsTheCalibration(t *testing.T) {
 	t.Parallel()
@@ -52,8 +50,7 @@ func TestCompareVerdictReadsTheCalibration(t *testing.T) {
 	}
 }
 
-// reading is a stand-in for a narrator's recording: noise whose loudness
-// follows a random run of syllables, gaps and pauses from a fixed seed. One
+// reading is a stand-in for a narrator's recording: noise whose loudness follows a random run of syllables, gaps and pauses from a fixed seed. One
 // seed is one recording; another seed is another reader.
 func reading(seed uint64, seconds, rate int) []int16 {
 	r := rand.New(rand.NewPCG(seed, seed))    //nolint:gosec // a fixed seed: the same made-up reading every run
@@ -80,8 +77,7 @@ func reading(seed uint64, seconds, rate int) []int16 {
 // wavRate is the made-up readings' sample rate in these tests.
 const wavRate = 8000
 
-// wav wraps mono 16-bit samples at wavRate as a wav file, which ffmpeg seeks
-// by byte.
+// wav wraps mono 16-bit samples at wavRate as a wav file, which ffmpeg seeks by byte.
 func wav(pcm []int16) []byte {
 	const rate = wavRate
 	var b bytes.Buffer
@@ -100,8 +96,7 @@ func wav(pcm []int16) []byte {
 	return b.Bytes()
 }
 
-// audioBook serves an item whose tracks are the given files, and the files
-// themselves on the file route, ranges and all.
+// audioBook serves an item whose tracks are the given files, and the files themselves on the file route, ranges and all.
 func audioBook(f *fakeABS, id, title string, files ...[]byte) {
 	tracks := make([]string, 0, len(files))
 	start := 0.0
@@ -117,8 +112,7 @@ func audioBook(f *fakeABS, id, title string, files ...[]byte) {
 	f.json("GET /api/items/"+id, item(id, title, `"authorName":"Zed"`, `"duration":`+fmt.Sprint(start)+`,"tracks":[`+strings.Join(tracks, ",")+`]`))
 }
 
-// Two items holding one recording, one of them split in two files, are the
-// same; a recording of another reader is different; both answers say what
+// Two items holding one recording, one of them split in two files, are the same; a recording of another reader is different; both answers say what
 // they read to decide.
 func TestCompareAudioTellsARecordingFromAnother(t *testing.T) {
 	t.Parallel()
@@ -158,8 +152,7 @@ func TestCompareAudioTellsARecordingFromAnother(t *testing.T) {
 	}
 }
 
-// What cannot be compared is refused before anything is read: one item
-// twice, a book too short to take stretches from.
+// What cannot be compared is refused before anything is read: one item twice, a book too short to take stretches from.
 func TestCompareAudioRefusesWhatItCannotCompare(t *testing.T) {
 	t.Parallel()
 
@@ -183,8 +176,7 @@ func TestCompareAudioRefusesWhatItCannotCompare(t *testing.T) {
 	}
 }
 
-// Without ffmpeg the tool says what it needs and where, rather than failing
-// inside a decode.
+// Without ffmpeg the tool says what it needs and where, rather than failing inside a decode.
 func TestCompareAudioNamesFFmpegWhenMissing(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 

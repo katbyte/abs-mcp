@@ -7,8 +7,8 @@ import (
 	"github.com/tdewolff/parse/v2/js"
 )
 
-// dynamicFields are fields the server sets on a record from outside its class, where the scan cannot follow: a library item's media is
-// whichever of its book or podcast it has, set in a hook when it is read.
+// dynamicFields are fields the server sets on a record from outside its class, where the scan cannot follow: a library item's media is whichever of
+// its book or podcast it has, set in a hook when it is read.
 var dynamicFields = map[string]map[string][]string{
 	"LibraryItem": {"media": {"Book", "Podcast"}},
 }
@@ -174,8 +174,8 @@ func (e *evaluator) field(cl *jsClass, fs []classField, t *jsType, name string) 
 	return v
 }
 
-// constructed is an instance of a class as the server makes it, with the arguments of the first new C(...) found: new ApiRouter(this) in
-// Server, so the router's fields can be followed to the server's managers. A class made nowhere is a bare instance.
+// constructed is an instance of a class as the server makes it, with the arguments of the first new C(...) found: new ApiRouter(this) in Server, so
+// the router's fields can be followed to the server's managers. A class made nowhere is a bare instance.
 func (e *evaluator) constructed(c *jsClass) *jsType {
 	for _, fn := range sortedKeys(e.prog.files) {
 		f := e.prog.files[fn]
@@ -268,8 +268,8 @@ func (e *evaluator) requestMember(t *jsType, name string) *jsType {
 	return unknown
 }
 
-// builtinMethod is the type of a call of one of the language's own methods, on a list, text, a date, a function, the response, or a
-// name the server does not declare such as Object or JSON. ok is false when the call is none of those.
+// builtinMethod is the type of a call of one of the language's own methods, on a list, text, a date, a function, the response, or a name the server
+// does not declare such as Object or JSON. ok is false when the call is none of those.
 func (e *evaluator) builtinMethod(recv *jsType, name string, args []*jsType, x *js.CallExpr, s *scope) (*jsType, bool) {
 	if dot, ok := x.X.(*js.DotExpr); ok {
 		if g := identName(dot.X); g != "" && isGlobal(g, s) {

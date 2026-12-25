@@ -11,8 +11,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// askingSession is a session of every tool the options load, to a client that answers each question it is asked with reply, or one that cannot
-// be asked when reply is empty. questions is what it has been asked so far.
+// askingSession is a session of every tool the options load, to a client that answers each question it is asked with reply, or one that cannot be
+// asked when reply is empty. questions is what it has been asked so far.
 func askingSession(t *testing.T, f *fakeABS, opts Options, reply string) (cs *mcp.ClientSession, questions func() []string) {
 	t.Helper()
 
@@ -73,8 +73,8 @@ func refusal(t *testing.T, cs *mcp.ClientSession, name string, args map[string]a
 	return strings.Join(said, ": ")
 }
 
-// With Ask, each call of a tool that changes runs only once the person at the client says yes to it, and the question shows what it was called
-// with, a password hidden. A tool that only reads is not asked about.
+// With Ask, each call of a tool that changes runs only once the person at the client says yes to it, and the question shows what it was called with,
+// a password hidden. A tool that only reads is not asked about.
 func TestAsk(t *testing.T) {
 	t.Parallel()
 

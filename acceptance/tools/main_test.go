@@ -1,12 +1,9 @@
 //go:build acceptance
 
-// Package tools_test covers every tool against a real Audiobookshelf running
-// in Docker - the API wrappers and the audits alike - so response shapes,
-// filter encoding and permissions are checked against the thing abs-mcp
-// actually talks to rather than a stub.
+// Package tools_test covers every tool against a real Audiobookshelf running in Docker - the API wrappers and the audits alike - so response shapes,
+// filter encoding and permissions are checked against the thing abs-mcp actually talks to rather than a stub.
 //
-// Fixtures are built through the tools themselves (library_create,
-// library_scan, item_edit), so the setup is part of the coverage.
+// Fixtures are built through the tools themselves (library_create, library_scan, item_edit), so the setup is part of the coverage.
 //
 //	make testacc                       # start a container, run these, tear it down
 //

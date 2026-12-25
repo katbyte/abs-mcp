@@ -8,8 +8,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// The comparator on the cases that motivated it: the Adams editions that
-// match the book and not the recording, a subtitle on one side only, a
+// The comparator on the cases that motivated it: the Adams editions that match the book and not the recording, a subtitle on one side only, a
 // narrator marked in the folder, and a candidate that is another book.
 func TestScoreMatch(t *testing.T) {
 	t.Parallel()
@@ -43,8 +42,7 @@ func TestScoreMatch(t *testing.T) {
 		}
 	}
 
-	// who reads it, each place the library says on its own: the cases held
-	// back from the 2026-09-13 pass because the scorer could not see them
+	// who reads it, each place the library says on its own: the cases held back from the 2026-09-13 pass because the scorer could not see them
 	inSeries := func(it *abs.LibraryItemMinified, series string) *abs.LibraryItemMinified {
 		it.Media.Metadata.SeriesName = series
 		return it
@@ -59,8 +57,7 @@ func TestScoreMatch(t *testing.T) {
 		hit  *abs.SearchFindBooksAnswer
 		want string
 	}{
-		// a second copy matched to the first copy's reading: the field
-		// carries the wrong name, the folder still says otherwise
+		// a second copy matched to the first copy's reading: the field carries the wrong name, the folder still says otherwise
 		{"field agrees, folder surname differs", book("Citizen of the Galaxy", "Robert A. Heinlein", "Lloyd James", "Robert A. Heinlein/Citizen of the Galaxy (Tipton)", 9*3600), hit("Citizen of the Galaxy", "Robert A. Heinlein", "Lloyd James", 9*60), confEdition},
 		{"folder surname within the store's name", book("Citizen of the Galaxy", "Robert A. Heinlein", "", "Robert A. Heinlein/Citizen of the Galaxy (James)", 9*3600), hit("Citizen of the Galaxy", "Robert A. Heinlein", "Lloyd James", 9*60), confExact},
 		{"folder surname, no field, other reader", book("Double Star", "Robert A. Heinlein", "", "Robert A. Heinlein/Double Star (James)", 7*3600), hit("Double Star", "Robert A. Heinlein", "Paul Michael Garcia", 7*60), confEdition},
@@ -80,8 +77,7 @@ func TestScoreMatch(t *testing.T) {
 		// initials either side
 		{"initials in the reader", book("The Bat", "Jo Nesbø", "J. Lee", "", 9*3600+39*60), hit("The Bat", "Jo Nesbo", "John Lee", 9*60+39), confExact},
 		{"Last, First in the field", book("Stardust", "Neil Gaiman", "Gaiman, Neil", "", 6*3600), hit("Stardust", "Neil Gaiman", "Neil Gaiman", 6*60), confExact},
-		// what an independent review found: an initial is a name, not a
-		// wildcard, and a surname alone is a reader only in a folder
+		// what an independent review found: an initial is a name, not a wildcard, and a surname alone is a reader only in a folder
 		{"a wrong initial in the field", book("The Bat", "Jo Nesbø", "J. Lee", "", 9*3600+39*60), hit("The Bat", "Jo Nesbo", "Christopher Lee", 9*60+39), confEdition},
 		{"a wrong initial in the folder", book("The Bat", "Jo Nesbø", "", "Jo Nesbø/The Bat [J. Lee]", 9*3600+39*60), hit("The Bat", "Jo Nesbo", "Christopher Lee", 9*60+39), confEdition},
 		{"a surname alone in the field", book("Stardust", "Neil Gaiman", "Fry", "", 6*3600), hit("Stardust", "Neil Gaiman", "Stephen Fry", 6*60), confEdition},

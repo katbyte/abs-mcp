@@ -6,10 +6,8 @@ import (
 	"testing"
 )
 
-// The hashes have to read one picture as one picture at any size and
-// through a JPEG, and two pictures as two. The pictures are drawn from a
-// formula over unit coordinates, so the same picture at 800 and 300 pixels
-// is the same picture and not a resampling of it.
+// The hashes have to read one picture as one picture at any size and through a JPEG, and two pictures as two. The pictures are drawn from a formula
+// over unit coordinates, so the same picture at 800 and 300 pixels is the same picture and not a resampling of it.
 func TestCoverHashSamePictureAcrossSizes(t *testing.T) {
 	t.Parallel()
 

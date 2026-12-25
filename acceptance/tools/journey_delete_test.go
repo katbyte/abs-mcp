@@ -1,11 +1,8 @@
 //go:build acceptance
 
-// Journey 12: a book deleted, and everything that pointed at it. The book is
-// in collections and playlists, has progress and a bookmark, a series, an
-// author and a narrator, and someone else has listened to it; after
-// item_delete every tool that names books is asked about it, and none may
-// still count it, list it or fail over it. History is the exception: what was
-// listened to stays listened to.
+// Journey 12: a book deleted, and everything that pointed at it. The book is in collections and playlists, has progress and a bookmark, a series, an
+// author and a narrator, and someone else has listened to it; after item_delete every tool that names books is asked about it, and none may still
+// count it, list it or fail over it. History is the exception: what was listened to stays listened to.
 package tools_test
 
 import (
@@ -105,8 +102,7 @@ func TestJourneyADeletedBookLeavesNothingBehind(t *testing.T) {
 	listener.call(t, "user_bookmark_edit", map[string]any{"item": one, "add_bookmarks": []any{map[string]any{"time_s": 0.25, "title": "Zzyzx Listener Mark"}}})
 	named := map[string]any{"user": listener.Name}
 
-	// the server keeps a bookmark on a deleted book and will not remove it
-	// afterwards, so the deleting account's own go first
+	// the server keeps a bookmark on a deleted book and will not remove it afterwards, so the deleting account's own go first
 	if n := acctest.Num(t, suite.Call(t, "item_delete", map[string]any{"confirm": true, "item": one})["bookmarks_removed"], "bookmarks_removed"); n != 1 {
 		t.Errorf("bookmarks_removed = %d, want the admin's one", n)
 	}
@@ -184,8 +180,7 @@ func TestJourneyADeletedBookLeavesNothingBehind(t *testing.T) {
 				t.Errorf("the admin's bookmark outlived the delete: %v", b)
 			}
 		}
-		// another account's is out of reach: it reads as on a deleted book,
-		// from both sides, and a removal says why it cannot be done
+		// another account's is out of reach: it reads as on a deleted book, from both sides, and a removal says why it cannot be done
 		for who, marks := range map[string]map[string]any{"self": listener.call(t, "user_bookmarks", nil), "admin": suite.Call(t, "user_bookmarks", named)} {
 			got := acctest.Rows(t, marks["bookmarks"], "bookmarks")
 			if len(got) != 1 || got[0]["item_id"] != one || !acctest.BoolOf(got[0]["item_deleted"]) {

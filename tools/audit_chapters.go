@@ -12,37 +12,28 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// audit_chapters is everything wrong with a book's chapter list, in four
-// parts. The server builds a multi-file book's chapters one per file and keeps
-// whatever list was last set, so moving files changes the audio under the
-// chapters without changing them: a file taken out leaves chapters starting
-// after the audio ends (past_end), and a track added leaves audio after the
-// last chapter ends (short). A list out of order, and one chapter over a long
-// book (single), are the other two.
+// audit_chapters is everything wrong with a book's chapter list, in four parts. The server builds a multi-file book's chapters one per file and keeps
+// whatever list was last set, so moving files changes the audio under the chapters without changing them: a file taken out leaves chapters starting
+// after the audio ends (past_end), and a track added leaves audio after the last chapter ends (short). A list out of order, and one chapter over a
+// long book (single), are the other two.
 //
-// The item listing carries a chapter count and not the chapters, whatever it
-// is asked for (the server answers every listing minified), so each book with
-// chapters is fetched whole, a batch at a time.
+// The item listing carries a chapter count and not the chapters, whatever it is asked for (the server answers every listing minified), so each book
+// with chapters is fetched whole, a batch at a time.
 
 const (
-	// chapterEndSlack is how far past the audio the last chapter may run: a
-	// store's list is measured on its own copy of the recording, which runs a
+	// chapterEndSlack is how far past the audio the last chapter may run: a store's list is measured on its own copy of the recording, which runs a
 	// second or two either side of a file made from it.
 	chapterEndSlack = 5.0
-	// the chapters must stop short of the audio by more than a minute and
-	// more than 1% of the book to be short: a duration read from a VBR mp3
-	// without a header is an estimate that can be a percent out, and a
-	// store's list may leave off an outro of tens of seconds. A track added
-	// is minutes, and a larger share.
+	// the chapters must stop short of the audio by more than a minute and more than 1% of the book to be short: a duration read from a VBR mp3
+	// without a header is an estimate that can be a percent out, and a store's list may leave off an outro of tens of seconds. A track added is
+	// minutes, and a larger share.
 	chapterGapMin   = 60.0
 	chapterGapShare = 0.01
-	// chapterOverlapSlack is how far a chapter may run past the next one's
-	// start before it overlaps: less is two timestamps rounded differently.
+	// chapterOverlapSlack is how far a chapter may run past the next one's start before it overlaps: less is two timestamps rounded differently.
 	chapterOverlapSlack = 1.0
 )
 
-// chapterProblemOrder is the order of the sections, worst first: a chapter
-// nobody can reach, a list the player cannot seek by, audio no chapter
+// chapterProblemOrder is the order of the sections, worst first: a chapter nobody can reach, a list the player cannot seek by, audio no chapter
 // covers, and a book with nothing to seek to.
 var chapterProblemOrder = []string{"past_end", "out_of_order", "short", "single"}
 
@@ -77,17 +68,14 @@ type chaptersOut struct {
 	Findings []chapterRow  `json:"findings"       jsonschema:"by problem, worst first: past_end, out_of_order, short, single"`
 }
 
-// chapterSweep gathers the books with chapters from a listing and judges
-// their chapter lists once fetched.
+// chapterSweep gathers the books with chapters from a listing and judges their chapter lists once fetched.
 type chapterSweep struct {
 	scanned, read int
 	pending       []abs.LibraryItemID // books with chapters, still to fetch
 	rows          []chapterRow
-	// singleOnly judges from the listing alone, which carries each book's
-	// chapter count and length but not its chapters: one chapter over a
-	// long book can be told from that, the rest cannot. audit_all sweeps
-	// this way unless deep, as reading every chaptered book whole, fifty to
-	// a request with all its files, is the cost deep is for
+	// singleOnly judges from the listing alone, which carries each book's chapter count and length but not its chapters: one chapter over a long book
+	// can be told from that, the rest cannot. audit_all sweeps this way unless deep, as reading every chaptered book whole, fifty to a request with
+	// all its files, is the cost deep is for
 	singleOnly bool
 }
 
@@ -141,8 +129,7 @@ func (c *chapterSweep) library(ctx context.Context, gen *abs.Client, lib *abs.Li
 	return c.resolve(ctx, gen)
 }
 
-// report is what was found, by problem and then by title, keeping at most
-// limit rows.
+// report is what was found, by problem and then by title, keeping at most limit rows.
 func (c *chapterSweep) report(limit int) chaptersOut {
 	out := chaptersOut{Scanned: c.scanned, Read: c.read, Found: len(c.rows), Findings: []chapterRow{}}
 	rows := slices.Clone(c.rows)
@@ -174,8 +161,7 @@ func secs(v float64) string {
 	return strconv.FormatFloat(math.Round(v*1000)/1000, 'f', -1, 64) + "s"
 }
 
-// chapterProblems is everything wrong with a whole book's chapter list,
-// one row per problem.
+// chapterProblems is everything wrong with a whole book's chapter list, one row per problem.
 func chapterProblems(it *abs.LibraryItemExpanded) []chapterRow {
 	chapters, end := it.Media.Chapters, it.Media.Duration
 	if it.IsPodcast() || len(chapters) == 0 || end <= 0 {
@@ -186,8 +172,7 @@ func chapterProblems(it *abs.LibraryItemExpanded) []chapterRow {
 		out = append(out, chapterRow{ID: string(it.Id), Title: it.Title(), Path: it.RelPath, Problem: problem, Detail: detail, Fix: chapterFixes[problem]})
 	}
 
-	// the chapter that ends last, which is the last one unless the list is
-	// out of order
+	// the chapter that ends last, which is the last one unless the list is out of order
 	last := chapters[0]
 	for _, ch := range chapters[1:] {
 		if ch.End >= last.End {
@@ -232,8 +217,7 @@ func chapterProblems(it *abs.LibraryItemExpanded) []chapterRow {
 			last.Title, secs(last.End), secs(gap), 100*gap/end, secs(end)))
 	}
 
-	// one chapter over a whole book is the same problem as none: there is
-	// nothing to seek to, and audit_missing counts any chapter as some
+	// one chapter over a whole book is the same problem as none: there is nothing to seek to, and audit_missing counts any chapter as some
 	if len(chapters) == 1 && end >= chapterlessMinHours*3600 {
 		row("single", fmt.Sprintf("one chapter, %q, over the whole %s", chapters[0].Title, fmtDuration(end)))
 	}
@@ -241,11 +225,9 @@ func chapterProblems(it *abs.LibraryItemExpanded) []chapterRow {
 	return out
 }
 
-// fitChapters is a book's own chapters fitted to its audio: the ones that
-// start at or past the end dropped, and the last ended at the end, which also
-// covers audio a track added left after it. A list out of order is refused
-// rather than fitted: fitting keeps the order it finds, and the order is what
-// is wrong.
+// fitChapters is a book's own chapters fitted to its audio: the ones that start at or past the end dropped, and the last ended at the end, which also
+// covers audio a track added left after it. A list out of order is refused rather than fitted: fitting keeps the order it finds, and the order is
+// what is wrong.
 func fitChapters(it *abs.LibraryItemExpanded) (kept []abs.Chapter, dropped int, err error) {
 	end := it.Media.Duration
 	switch {

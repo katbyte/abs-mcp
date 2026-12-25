@@ -7,8 +7,8 @@ import (
 	"time"
 )
 
-// Every field of the short form is copied from the whole item, so a field a new generation adds to both forms fails here until it is copied;
-// the list's own additions are the only ones left empty.
+// Every field of the short form is copied from the whole item, so a field a new generation adds to both forms fails here until it is copied; the
+// list's own additions are the only ones left empty.
 func TestMinified(t *testing.T) {
 	t.Parallel()
 
@@ -33,8 +33,8 @@ func TestMinifiedWithoutMedia(t *testing.T) {
 	}
 }
 
-// An item's title, cover and size read the same whether the server sent its media or not, and its author and series read as one line from
-// whichever fields the form has.
+// An item's title, cover and size read the same whether the server sent its media or not, and its author and series read as one line from whichever
+// fields the form has.
 func TestItemReadings(t *testing.T) {
 	t.Parallel()
 

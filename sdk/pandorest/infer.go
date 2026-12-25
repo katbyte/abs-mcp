@@ -93,8 +93,8 @@ func (t *jsType) field(name string) *jsType {
 	return nil
 }
 
-// withValues is the record as a map keyed by data whose keys hold ft, written as {} and filled a key at a time; a record with fields of its own
-// is left as it is, as the key is then a field the scan cannot name.
+// withValues is the record as a map keyed by data whose keys hold ft, written as {} and filled a key at a time; a record with fields of its own is
+// left as it is, as the key is then a field the scan cannot name.
 func (t *jsType) withValues(ft *jsType) *jsType {
 	if t.kind != objectKind || len(t.props) > 0 || t.open {
 		return t
@@ -106,8 +106,8 @@ func (t *jsType) withValues(ft *jsType) *jsType {
 	return &out
 }
 
-// keyedField is what a field written as field[key] = value holds then: a list holds the value as an item, and a record written as {} is a map
-// of it. nil for anything else, a field the scan cannot follow.
+// keyedField is what a field written as field[key] = value holds then: a list holds the value as an item, and a record written as {} is a map of it.
+// nil for anything else, a field the scan cannot follow.
 func keyedField(field, value *jsType) *jsType {
 	switch {
 	case field == nil:
@@ -165,8 +165,8 @@ func (t *jsType) notNull() *jsType {
 	return &out
 }
 
-// widen is a value merged with one the scan could not tell: a whole number written out, as the 0 of x || 0, then says only that it is a
-// number, since what it stands in for may have a fraction, and text written out, as the 'book' of x || 'book', may be any text.
+// widen is a value merged with one the scan could not tell: a whole number written out, as the 0 of x || 0, then says only that it is a number, since
+// what it stands in for may have a fraction, and text written out, as the 'book' of x || 'book', may be any text.
 func widen(t *jsType) *jsType {
 	switch {
 	case t.kind == stringKind && t.literals != nil:
@@ -280,8 +280,8 @@ func mergeKinds(a, b *jsType) *jsType {
 }
 
 // fuller is the name two records merged keep: their own when they are one record, and when they are two ways one class writes itself, such as
-// LibraryItemMinified and LibraryItemExpanded, the name of the one holding every field of the other, as a value that may be either is the
-// fuller one with fields that are not always sent. "" otherwise.
+// LibraryItemMinified and LibraryItemExpanded, the name of the one holding every field of the other, as a value that may be either is the fuller one
+// with fields that are not always sent. "" otherwise.
 func fuller(a, b *jsType) string {
 	if a.name == b.name {
 		return a.name
@@ -354,8 +354,8 @@ type binding struct {
 	done   bool
 }
 
-// fieldSet is one name.field = value or name.field += value, or with no field one name.push(value); keyed, one name.field[key] = value, or
-// with no field name[key] = value.
+// fieldSet is one name.field = value or name.field += value, or with no field one name.push(value); keyed, one name.field[key] = value, or with no
+// field name[key] = value.
 type fieldSet struct {
 	field  string
 	value  js.IExpr
@@ -381,8 +381,8 @@ func (fs fieldSet) scope(name string, home *scope) *scope {
 	return in
 }
 
-// fieldSets are what x does to a name's fields or items, and the name: name.field = value, name.field += value, name.push(value), and a key
-// that is data, name.field[key] = value or name[key] = value.
+// fieldSets are what x does to a name's fields or items, and the name: name.field = value, name.field += value, name.push(value), and a key that is
+// data, name.field[key] = value or name[key] = value.
 func fieldSets(x js.IExpr) (string, []fieldSet) {
 	if set, ok := x.(*js.BinaryExpr); ok && (set.Op == js.EqToken || compound(set.Op)) {
 		if at, ok := set.X.(*js.IndexExpr); ok {
@@ -431,8 +431,8 @@ func fieldSets(x js.IExpr) (string, []fieldSet) {
 	return "", nil
 }
 
-// keyedSet is name[key] = value or name.field[key] = value, where the key is data such as an id or a day; a key written out, such as
-// name['title'], is a field like any other, and a list's index is not a key.
+// keyedSet is name[key] = value or name.field[key] = value, where the key is data such as an id or a day; a key written out, such as name['title'],
+// is a field like any other, and a list's index is not a key.
 func keyedSet(at *js.IndexExpr, set *js.BinaryExpr) (string, []fieldSet) {
 	if lit, ok := at.Y.(*js.LiteralExpr); ok && lit.TokenType == js.StringToken {
 		return "", nil
@@ -458,8 +458,8 @@ func keyedSet(at *js.IndexExpr, set *js.BinaryExpr) (string, []fieldSet) {
 	return "", nil
 }
 
-// outerSets records what a function written as an argument does to names outside it, such as list.forEach(s => { stats.today += s.time }), so
-// they gain it as they would from a loop. Its values are worked out in its own scope, its first parameter an item of the list it is called on.
+// outerSets records what a function written as an argument does to names outside it, such as list.forEach(s => { stats.today += s.time }), so they
+// gain it as they would from a loop. Its values are worked out in its own scope, its first parameter an item of the list it is called on.
 func outerSets(e *evaluator, call *js.CallExpr, arg js.IExpr, home *scope, parent func() *scope) {
 	var params js.Params
 	var body []js.IStmt
@@ -579,8 +579,8 @@ func (s *scope) bindType(name string, t *jsType) {
 	s.vars[name] = &binding{typ: t, done: true}
 }
 
-// evaluator works out types, following calls into the functions they reach. Returns are kept by function and the kinds of its arguments,
-// and a function reached again while it is being worked out is unknown there, so recursion ends.
+// evaluator works out types, following calls into the functions they reach. Returns are kept by function and the kinds of its arguments, and a
+// function reached again while it is being worked out is unknown there, so recursion ends.
 type evaluator struct {
 	prog   *program
 	models *models
@@ -793,8 +793,8 @@ func fileScope(f *jsFile) *scope {
 	return &scope{file: f, vars: map[string]*binding{}, sets: map[string][]fieldSet{}}
 }
 
-// require is what a require gives: the file's exports, or the member taken from them. Packages from outside the server are unknown, but
-// for sequelize's DataTypes and Model, which the models are written against.
+// require is what a require gives: the file's exports, or the member taken from them. Packages from outside the server are unknown, but for
+// sequelize's DataTypes and Model, which the models are written against.
 func (e *evaluator) require(r required) *jsType {
 	if r.file == "" {
 		if r.pkg == "sequelize" && r.member != "" {
@@ -894,8 +894,8 @@ func (e *evaluator) object(x *js.ObjectExpr, s *scope) *jsType {
 		added = append(added, name)
 	}
 
-	// { ...session.toJSON(), user }: one record spread with fields of its own added is that record, the fields some of its answers carry. One
-	// that writes over a field the record has is another way of writing it, as toOldJSONExpanded writes { ...this.toOldJSONMinified(), media }.
+	// { ...session.toJSON(), user }: one record spread with fields of its own added is that record, the fields some of its answers carry. One that
+	// writes over a field the record has is another way of writing it, as toOldJSONExpanded writes { ...this.toOldJSONMinified(), media }.
 	if len(spread) == 1 && recordName(spread[0].name) && !slices.ContainsFunc(added, func(n string) bool { return spread[0].field(n) != nil }) {
 		out.name, out.spreadOf, out.writer = spread[0].name, spread[0].name, spread[0].writer
 	}
@@ -1080,8 +1080,8 @@ func (e *evaluator) call(x *js.CallExpr, s *scope) *jsType {
 	return unknown
 }
 
-// callbacks runs the functions handed to a call the scan cannot follow, such as promise.then(() => res.sendStatus(200)), so what they
-// write into the answer is still seen.
+// callbacks runs the functions handed to a call the scan cannot follow, such as promise.then(() => res.sendStatus(200)), so what they write into the
+// answer is still seen.
 func (e *evaluator) callbacks(args []*jsType) {
 	for _, a := range args {
 		if a.kind == funcKind && a.fn.builtin == nil {
@@ -1096,8 +1096,8 @@ func (e *evaluator) invoke(fn *jsFunc, args []*jsType) *jsType {
 		return fn.builtin(e, fn.this, args)
 	}
 
-	// a call that is given the request or the response writes the answer, so it is followed every time and its result is not kept; so is a
-	// callback made where one of them is in reach, such as a promise's inside a helper that is given the response
+	// a call that is given the request or the response writes the answer, so it is followed every time and its result is not kept; so is a callback
+	// made where one of them is in reach, such as a promise's inside a helper that is given the response
 	keep := !fn.scope.holdsExchange()
 	sig := make([]string, 0, len(args))
 	for _, a := range args {
@@ -1481,8 +1481,8 @@ func appendProp(list []prop, name string, t *jsType) []prop {
 	return append(list, prop{name, t})
 }
 
-// run works through a function body: every return gives the result, and a statement that uses the request or the response is worked
-// out for what it writes into the answer.
+// run works through a function body: every return gives the result, and a statement that uses the request or the response is worked out for what it
+// writes into the answer.
 func (e *evaluator) run(body []js.IStmt, s *scope) *jsType {
 	var out *jsType
 	walkStmts(body, func(st js.IStmt) {

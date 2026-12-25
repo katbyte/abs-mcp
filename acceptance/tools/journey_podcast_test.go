@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// Journey 10: a podcast's whole life, over a feed the suite serves itself
-// through the provider proxy, so episodes can be published, and their audio
-// taken away, while the journey runs. Every download is waited for and read
-// back: podcast_episode_download returning is only the queue accepting it.
+// Journey 10: a podcast's whole life, over a feed the suite serves itself through the provider proxy, so episodes can be published, and their audio
+// taken away, while the journey runs. Every download is waited for and read back: podcast_episode_download returning is only the queue accepting it.
 package tools_test
 
 import (
@@ -92,8 +90,7 @@ func episodeTitles(t *testing.T, podcast string) []string {
 	return titlesIn(t, suite.Call(t, "podcast_episodes", map[string]any{"item": podcast})["episodes"], "episodes")
 }
 
-// waitEpisodes waits for a podcast to hold want episodes and the downloads
-// to have stopped.
+// waitEpisodes waits for a podcast to hold want episodes and the downloads to have stopped.
 func waitEpisodes(t *testing.T, podcast string, want int) []string {
 	t.Helper()
 
@@ -323,8 +320,7 @@ func TestJourneyPodcastLife(t *testing.T) {
 	})
 
 	t.Run("an episode whose audio is gone", func(t *testing.T) {
-		// after Four, which went out two seconds ahead: the feed is listed by
-		// publication, so this is what index 0 is
+		// after Four, which went out two seconds ahead: the feed is listed by publication, so this is what index 0 is
 		feed.publish(feedItem{guid: "zzyzx-ep-5", title: "Zzyzx Episode Five", published: time.Now().Add(3 * time.Second), gone: true})
 		suite.Call(t, "podcast_episode_download", map[string]any{"item": id, "indexes": []any{0}})
 		if got := waitEpisodes(t, id, 4); slices.Contains(got, "Zzyzx Episode Five") {

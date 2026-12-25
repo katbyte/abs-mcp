@@ -146,8 +146,8 @@ func TestAnswerFillMerge(t *testing.T) {
 	}
 }
 
-// A map's keys are data whatever they look like: an answer keyed by day names fills what every key holds rather than adding a field a day, and a
-// map the source writes as {} is filled from an answer keyed by days.
+// A map's keys are data whatever they look like: an answer keyed by day names fills what every key holds rather than adding a field a day, and a map
+// the source writes as {} is filled from an answer keyed by days.
 func TestAnswerFillIntoAMap(t *testing.T) {
 	t.Parallel()
 

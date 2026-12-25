@@ -1,13 +1,10 @@
 //go:build acceptance
 
-// The tools that reach a metadata provider. Audiobookshelf, not abs-mcp, makes
-// these calls, so they are intercepted at its edge by go-kt's record/replay
-// proxy (test/replayproxy): by default they replay from testdata/cassettes
-// and touch no network, and `make record` refreshes them
+// The tools that reach a metadata provider. Audiobookshelf, not abs-mcp, makes these calls, so they are intercepted at its edge by go-kt's
+// record/replay proxy (test/replayproxy): by default they replay from testdata/cassettes and touch no network, and `make record` refreshes them
 // against the real Audible, Audnexus and iTunes.
 //
-// The multi-step flows are ordered subtests rather than separate tests,
-// because the second step needs an asin or a feed url the first one returns -
+// The multi-step flows are ordered subtests rather than separate tests, because the second step needs an asin or a feed url the first one returns -
 // which is also how a real curation session runs.
 package tools_test
 
@@ -23,8 +20,7 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// requireProviders skips when the proxy is not up, so these fail for a real
-// reason rather than a confusing connection error.
+// requireProviders skips when the proxy is not up, so these fail for a real reason rather than a confusing connection error.
 func requireProviders(t *testing.T) {
 	t.Helper()
 
@@ -36,8 +32,7 @@ func requireProviders(t *testing.T) {
 	}
 }
 
-// restoreBook puts a seeded book's metadata back after a test has matched over
-// it, so the rest of the suite still sees the fixture it expects.
+// restoreBook puts a seeded book's metadata back after a test has matched over it, so the rest of the suite still sees the fixture it expects.
 func restoreBook(t *testing.T, title string) {
 	t.Helper()
 
@@ -45,9 +40,8 @@ func restoreBook(t *testing.T, title string) {
 		if b.Title != title {
 			continue
 		}
-		// a match leaves an asin and fills empty fields, and the fixture had
-		// none of those: an asin left behind makes the book matched for every
-		// test after this one
+		// a match leaves an asin and fills empty fields, and the fixture had none of those: an asin left behind makes the book matched for every test
+		// after this one
 		args := map[string]any{
 			"item": title, "title": b.Title, "authors": []any{b.Author},
 			"narrators": []any{b.Narrator}, "publisher": b.Publisher,
@@ -60,8 +54,7 @@ func restoreBook(t *testing.T, title string) {
 		}
 		suite.Call(t, "item_edit", args)
 
-		// a match fetches the store's cover too: fiction's fixtures have
-		// none, and non-fiction's is the cover.jpg in the book's folder
+		// a match fetches the store's cover too: fiction's fixtures have none, and non-fiction's is the cover.jpg in the book's folder
 		got := suite.Call(t, "item_get", map[string]any{"item": title})
 		switch fiction := i < libraries[0].Items; {
 		case fiction && got["no_cover"] == nil:
@@ -77,8 +70,7 @@ func restoreBook(t *testing.T, title string) {
 	t.Fatalf("no fixture named %q to restore", title)
 }
 
-// item_match asks a provider for candidates and changes nothing;
-// item_match_apply then pulls one in.
+// item_match asks a provider for candidates and changes nothing; item_match_apply then pulls one in.
 func TestItemMatchAndApply(t *testing.T) {
 	requireProviders(t)
 
@@ -144,8 +136,7 @@ func TestItemMatchAndApply(t *testing.T) {
 		}
 	})
 
-	// the batch form takes the same asin as an explicit pair, and records the
-	// store it came from on the book
+	// the batch form takes the same asin as an explicit pair, and records the store it came from on the book
 	t.Run("item_match_apply_batch", func(t *testing.T) {
 		if asin == "" {
 			t.Skip("item_match produced no asin")
@@ -182,8 +173,7 @@ func TestItemMatchAndApply(t *testing.T) {
 			t.Errorf("tags = %v, want the store recorded as zz-provider:audible", tags)
 		}
 
-		// item_match_tag backfills that tag: a book that already carries it
-		// is counted and left alone, and overwrite looks the asin up again
+		// item_match_tag backfills that tag: a book that already carries it is counted and left alone, and overwrite looks the asin up again
 		t.Run("item_match_tag", func(t *testing.T) {
 			out := suite.Call(t, "item_match_tag", map[string]any{"library": "Fiction", "providers": []any{"audible"}})
 			if already := acctest.Num(t, out["already_tagged"], "already_tagged"); already != 1 {
@@ -252,10 +242,8 @@ func TestItemCoverSearchAndSet(t *testing.T) {
 	})
 }
 
-// the from_asin path pulls Audible's chapter list, as opposed to the explicit
-// list covered in item_test.go. The fixture is a one-second file, so the
-// store's chapters for the real Foundation - hours of them - are another
-// recording's: they are refused, and the book keeps the chapters it had.
+// the from_asin path pulls Audible's chapter list, as opposed to the explicit list covered in item_test.go. The fixture is a one-second file, so the
+// store's chapters for the real Foundation - hours of them - are another recording's: they are refused, and the book keeps the chapters it had.
 // journey_chapters_test.go sets a store's list that fits.
 func TestItemChaptersSetFromASIN(t *testing.T) {
 	requireProviders(t)
@@ -284,8 +272,7 @@ func TestItemChaptersSetFromASIN(t *testing.T) {
 	}
 }
 
-// author_match looks the name up and author_match_apply takes the asin it
-// found: two calls, with the candidate in between for a decision.
+// author_match looks the name up and author_match_apply takes the asin it found: two calls, with the candidate in between for a decision.
 func TestAuthorMatchAndApply(t *testing.T) {
 	requireProviders(t)
 
@@ -335,8 +322,8 @@ func TestAuthorMatchAndApply(t *testing.T) {
 	}
 }
 
-// The provider's name lookup is tolerant, so it can return someone else. The
-// candidate says so through name_matches, and applying it is still a choice.
+// The provider's name lookup is tolerant, so it can return someone else. The candidate says so through name_matches, and applying it is still a
+// choice.
 func TestAuthorMatchFlagsADifferentName(t *testing.T) {
 	requireProviders(t)
 
@@ -382,8 +369,7 @@ func TestAuthorMatchFlagsADifferentName(t *testing.T) {
 func TestAuthorEditImage(t *testing.T) {
 	requireProviders(t)
 
-	// a cover url is a real image the proxy already has to serve; reusing one
-	// keeps this test from depending on a second provider
+	// a cover url is a real image the proxy already has to serve; reusing one keeps this test from depending on a second provider
 	covers := acctest.Strs(t, suite.Call(t, "item_cover_search", map[string]any{
 		"item": "Leviathan Wakes", "providers": []any{"audible"},
 		"title": "Leviathan Wakes", "author": "James S. A. Corey",
@@ -430,12 +416,10 @@ func TestAuthorEditImageValidation(t *testing.T) {
 	}
 }
 
-// the whole podcast flow: find one on iTunes, subscribe, read its feed, change
-// its download settings, and queue an episode.
+// the whole podcast flow: find one on iTunes, subscribe, read its feed, change its download settings, and queue an episode.
 //
-// Every step after the subscribe addresses the podcast by the id podcast_add
-// returned, not by title: the folder name we pass does not become the title,
-// which comes from the feed. The show is a made-up one the proxy serves.
+// Every step after the subscribe addresses the podcast by the id podcast_add returned, not by title: the folder name we pass does not become the
+// title, which comes from the feed. The show is a made-up one the proxy serves.
 func TestPodcastProviderFlow(t *testing.T) {
 	requireProviders(t)
 
@@ -481,8 +465,8 @@ func TestPodcastProviderFlow(t *testing.T) {
 		}
 	})
 
-	// registered after podcast_add's subtest so it runs once the flow is done,
-	// keeping the Podcasts library at the two shows the rest of the suite counts on
+	// registered after podcast_add's subtest so it runs once the flow is done, keeping the Podcasts library at the two shows the rest of the suite
+	// counts on
 	t.Cleanup(func() {
 		if podcastID != "" {
 			suite.Call(t, "item_delete", map[string]any{"confirm": true, "item": podcastID, "delete_files": true})
@@ -525,8 +509,7 @@ func TestPodcastProviderFlow(t *testing.T) {
 		if podcastID == "" {
 			t.Skip("nothing subscribed")
 		}
-		// the download runs in the background; the tool returns once queued,
-		// which is what is asserted here
+		// the download runs in the background; the tool returns once queued, which is what is asserted here
 		out := suite.Call(t, "podcast_episode_download", map[string]any{
 			"item": podcastID, "indexes": []any{0},
 		})
@@ -548,10 +531,8 @@ func TestPodcastProviderFlow(t *testing.T) {
 	})
 }
 
-// The stores are asked in the order given, and the first with anything
-// answers. The Canadian store is served here with nothing to sell, so the US
-// store's answer is what comes back, and says it is the US store's; asked the
-// other way round, the Canadian store is not asked at all.
+// The stores are asked in the order given, and the first with anything answers. The Canadian store is served here with nothing to sell, so the US
+// store's answer is what comes back, and says it is the US store's; asked the other way round, the Canadian store is not asked at all.
 func TestProvidersAreAskedInOrder(t *testing.T) {
 	requireProviders(t)
 

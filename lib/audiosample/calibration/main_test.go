@@ -22,8 +22,8 @@ var (
 	broken = recording{ID: 3, Work: "alice", Kind: "broken", Reader: "C reader"}
 )
 
-// books are LibriVox's answers by id: numbers written as text and as numbers, a section with no number, a link with a trailing slash, and books
-// that are not there, have no mp3s, or name a file outside their folder.
+// books are LibriVox's answers by id: numbers written as text and as numbers, a section with no number, a link with a trailing slash, and books that
+// are not there, have no mp3s, or name a file outside their folder.
 var books = map[string]string{
 	"1": `{"books": [{"title": "Alice", "url_iarchive": "https://www.archive.org/details/alice_one/", "totaltimesecs": 100, "sections": [
 		{"section_number": "1", "title": "One", "playtime": "60", "readers": [{"display_name": "A"}]},

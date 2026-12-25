@@ -8,15 +8,11 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// A match applied the default way fills only the empty fields, so what the
-// book carried before survives: a title from a file tag, a narrator that is
-// really a publisher, a series spelled the collector's way. Nothing later
-// says which of those the provider would have written differently. This is
-// that comparison, field by field, so the collector can choose what to
-// override rather than override everything or nothing.
+// A match applied the default way fills only the empty fields, so what the book carried before survives: a title from a file tag, a narrator that is
+// really a publisher, a series spelled the collector's way. Nothing later says which of those the provider would have written differently. This is
+// that comparison, field by field, so the collector can choose what to override rather than override everything or nothing.
 
-// descriptionStub is the length under which a description is a note rather
-// than a description.
+// descriptionStub is the length under which a description is a note rather than a description.
 const descriptionStub = 120
 
 // fieldDiff is one field the library and the provider disagree on.
@@ -26,12 +22,9 @@ type fieldDiff struct {
 	Provider string `json:"provider" jsonschema:"what the provider's record has"`
 }
 
-// fieldDiffs compares the fields a match would write: title, subtitle,
-// authors, narrators, series, genres, publisher, year, language, and whether
-// there is a description at all. Names are compared spelling and order
-// aside; a field the provider leaves blank is not a difference, since a
-// match would not blank it either. series is the book's series as lines,
-// "Discworld #3", from its whole record when the caller has one.
+// fieldDiffs compares the fields a match would write: title, subtitle, authors, narrators, series, genres, publisher, year, language, and whether
+// there is a description at all. Names are compared spelling and order aside; a field the provider leaves blank is not a difference, since a match
+// would not blank it either. series is the book's series as lines, "Discworld #3", from its whole record when the caller has one.
 func fieldDiffs(m *abs.LibraryItemMinifiedMediaMetadata, series []string, hit *abs.SearchFindBooksAnswer) []fieldDiff {
 	var out []fieldDiff
 	text := func(field, local, provider string) {
@@ -71,8 +64,7 @@ func fieldDiffs(m *abs.LibraryItemMinifiedMediaMetadata, series []string, hit *a
 	text("publisher", m.Publisher, hit.Publisher)
 	text("year", m.PublishedYear, string(hit.PublishedYear))
 	text("language", m.Language, hit.Language)
-	// a description is compared by presence, not text: providers differ on
-	// markup. A stub under 120 characters ("Read by Lee Ewing") counts as
+	// a description is compared by presence, not text: providers differ on markup. A stub under 120 characters ("Read by Lee Ewing") counts as
 	// missing when the provider has a real one
 	if local, provider := strings.TrimSpace(m.Description), strings.TrimSpace(hit.Description); len(local) < descriptionStub && len(provider) > len(local) {
 		out = append(out, fieldDiff{"description", local, fmt.Sprintf("%d characters", len(hit.Description))})
@@ -80,8 +72,7 @@ func fieldDiffs(m *abs.LibraryItemMinifiedMediaMetadata, series []string, hit *a
 	return out
 }
 
-// sameNames reports whether two lists hold the same names, spelling, case
-// and order aside.
+// sameNames reports whether two lists hold the same names, spelling, case and order aside.
 func sameNames(as, bs []string) bool {
 	if len(as) != len(bs) {
 		return false

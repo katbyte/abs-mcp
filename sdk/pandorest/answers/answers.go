@@ -1,9 +1,9 @@
 // Package answers keeps what a real Audiobookshelf server answers, one file for each operation of the API document, so the document's types can be
-// checked against, and filled from, what the server says rather than what its source suggests. The live suites record them when ABS_TEST_ANSWERS
-// is set, and the spec command reads them.
+// checked against, and filled from, what the server says rather than what its source suggests. The live suites record them when ABS_TEST_ANSWERS is
+// set, and the spec command reads them.
 //
-// A file keeps the first answer whole, and of each later one only the parts that hold a place or kind of value not seen before, so a run against
-// the same server writes nothing. Secrets are blanked before anything is written.
+// A file keeps the first answer whole, and of each later one only the parts that hold a place or kind of value not seen before, so a run against the
+// same server writes nothing. Secrets are blanked before anything is written.
 package answers
 
 import (
@@ -142,8 +142,8 @@ func places(v any, at string, out map[string]bool) {
 	}
 }
 
-// keepNew is v with only the parts that hold a place or kind of value seen does not, and whether there are any: all of v when seen is empty.
-// A record keeps the fields named in kinds with any part of it, as they say which of a union's records it is.
+// keepNew is v with only the parts that hold a place or kind of value seen does not, and whether there are any: all of v when seen is empty. A record
+// keeps the fields named in kinds with any part of it, as they say which of a union's records it is.
 func keepNew(v any, at string, seen map[string]bool, kinds []string) (any, bool) {
 	isNew := !seen[at+"="+Kind(v)]
 
@@ -181,8 +181,8 @@ func keepNew(v any, at string, seen map[string]bool, kinds []string) (any, bool)
 	return v, isNew
 }
 
-// trim keeps, of a list's items and a keyed map's entries, the first whole, and of each one after it the parts that hold a place or kind of value
-// the ones kept do not, with the fields named in kinds.
+// trim keeps, of a list's items and a keyed map's entries, the first whole, and of each one after it the parts that hold a place or kind of value the
+// ones kept do not, with the fields named in kinds.
 func trim(v any, kinds []string) any {
 	switch v := v.(type) {
 	case []any:
@@ -265,8 +265,8 @@ type Recorder struct {
 	err    error
 }
 
-// Open is a recorder for the server at address, which reads the API document of the server's version and the answers already kept for it from
-// the api-defs folder under root.
+// Open is a recorder for the server at address, which reads the API document of the server's version and the answers already kept for it from the
+// api-defs folder under root.
 func Open(ctx context.Context, address, root string) (*Recorder, error) {
 	u, err := url.Parse(address)
 	if err != nil {
@@ -407,8 +407,8 @@ func (r *Recorder) Missed() []string {
 	return slices.Clone(r.missed)
 }
 
-// Report writes the requests no operation of the document matched, which are routes it lacks, and is the first answer that could not be kept,
-// which fails the run. A nil recorder reports nothing.
+// Report writes the requests no operation of the document matched, which are routes it lacks, and is the first answer that could not be kept, which
+// fails the run. A nil recorder reports nothing.
 func (r *Recorder) Report(w io.Writer) error {
 	if r == nil {
 		return nil

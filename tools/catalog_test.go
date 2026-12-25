@@ -15,8 +15,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// serveNamed answers a paged author or series listing of n records named
-// "Name 000" on, paged by the limit and page asked for.
+// serveNamed answers a paged author or series listing of n records named "Name 000" on, paged by the limit and page asked for.
 func serveNamed(f *fakeABS, path string, n int) {
 	f.mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
 		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
@@ -32,8 +31,7 @@ func serveNamed(f *fakeABS, path string, n int) {
 	})
 }
 
-// author_list and series_list rounded an offset down to a page, did not say
-// the offset they used, sent a negative one as a negative page, capped no
+// author_list and series_list rounded an offset down to a page, did not say the offset they used, sent a negative one as a negative page, capped no
 // limit and passed an unknown sort through to come back in no order.
 func TestAuthorAndSeriesListPageFromTheOffsetAsked(t *testing.T) {
 	t.Parallel()
@@ -99,10 +97,8 @@ func TestAuthorAndSeriesListPageFromTheOffsetAsked(t *testing.T) {
 	}
 }
 
-// seriesBooks read one page of 500: series_get cut a longer series short
-// without saying so, and series_merge moved 500 books and reported success.
-// Every page is read now, the batch reads and writes go in hundreds, a batch
-// that fails says how many moved before it, and whether the emptied series
+// seriesBooks read one page of 500: series_get cut a longer series short without saying so, and series_merge moved 500 books and reported success.
+// Every page is read now, the batch reads and writes go in hundreds, a batch that fails says how many moved before it, and whether the emptied series
 // is gone is read back rather than promised.
 func TestSeriesMergeMovesEveryBookInBatches(t *testing.T) {
 	t.Parallel()
@@ -207,8 +203,7 @@ func TestSeriesMergeMovesEveryBookInBatches(t *testing.T) {
 	}
 }
 
-// The server can keep a series whose books have all gone. series_merge said
-// the emptied series goes away; it now says what it found.
+// The server can keep a series whose books have all gone. series_merge said the emptied series goes away; it now says what it found.
 func TestSeriesMergeSaysTheEmptiedSeriesIsStillThere(t *testing.T) {
 	t.Parallel()
 
@@ -225,10 +220,8 @@ func TestSeriesMergeSaysTheEmptiedSeriesIsStillThere(t *testing.T) {
 	}
 }
 
-// A rename that merged into another author deleted this one, and then the
-// photo was cleared on the record that was gone: the call failed after the
-// merge had happened. The photo goes first now, and the surviving author's
-// is left alone.
+// A rename that merged into another author deleted this one, and then the photo was cleared on the record that was gone: the call failed after the
+// merge had happened. The photo goes first now, and the surviving author's is left alone.
 func TestAuthorEditMergeAndClearImage(t *testing.T) {
 	t.Parallel()
 
@@ -313,10 +306,8 @@ func TestSeriesEditRefusesABlankName(t *testing.T) {
 	}
 }
 
-// series_list's sequence column is how a gap stands out, and the server's
-// series listing carries each book minified: no series list, only the joined
-// "The Expanse #1" string. Read from the series list alone, every row came
-// back with no numbers at all.
+// series_list's sequence column is how a gap stands out, and the server's series listing carries each book minified: no series list, only the joined
+// "The Expanse #1" string. Read from the series list alone, every row came back with no numbers at all.
 func TestSeriesListReadsTheNumbersFromTheMinifiedBooks(t *testing.T) {
 	t.Parallel()
 
@@ -361,8 +352,7 @@ func TestAnAuthorEditThatCannotBeReadBackSaysItWasMade(t *testing.T) {
 	wantErr(t, "an edit whose read-back failed", err, "was made", "reading it back", "500")
 }
 
-// A merge the server carried out for fewer books than it was sent says so,
-// rather than listing every book as moved.
+// A merge the server carried out for fewer books than it was sent says so, rather than listing every book as moved.
 func TestASeriesMergeThatMovedTooFewSaysSo(t *testing.T) {
 	t.Parallel()
 
@@ -375,8 +365,7 @@ func TestASeriesMergeThatMovedTooFewSaysSo(t *testing.T) {
 	wantErr(t, "a merge the server moved one of two books for", err, "moved 1 of the 2 books")
 }
 
-// A series whose book the full read leaves out is not listed from the
-// one-series copy the listing gave, which a merge would write back.
+// A series whose book the full read leaves out is not listed from the one-series copy the listing gave, which a merge would write back.
 func TestASeriesBookLeftOutOfTheFullReadIsAnError(t *testing.T) {
 	t.Parallel()
 
@@ -392,8 +381,7 @@ func TestASeriesBookLeftOutOfTheFullReadIsAnError(t *testing.T) {
 	wantErr(t, "a series book left out of the full read", err, "Oathbringer", "not in the server's reply")
 }
 
-// An author on the second page of the listing is still an author: a name
-// lookup pages until the server has no more.
+// An author on the second page of the listing is still an author: a name lookup pages until the server has no more.
 func TestResolveAuthorPagesPastTheFirst(t *testing.T) {
 	t.Parallel()
 
@@ -425,8 +413,8 @@ func TestResolveAuthorPagesPastTheFirst(t *testing.T) {
 	}
 }
 
-// clear is how a wrong author_match is undone: an empty description and asin
-// have to reach the server as empty strings, and the photo has its own route.
+// clear is how a wrong author_match is undone: an empty description and asin have to reach the server as empty strings, and the photo has its own
+// route.
 func TestAuthorEditClear(t *testing.T) {
 	t.Parallel()
 
@@ -473,8 +461,7 @@ func TestAuthorEditClear(t *testing.T) {
 	}
 }
 
-// an author with no photo can still have their image cleared: the server
-// answers 400 to a DELETE with nothing to remove, so that route is not called.
+// an author with no photo can still have their image cleared: the server answers 400 to a DELETE with nothing to remove, so that route is not called.
 func TestAuthorEditClearImageWithoutOne(t *testing.T) {
 	t.Parallel()
 
@@ -496,9 +483,8 @@ func TestAuthorEditClearImageWithoutOne(t *testing.T) {
 	}
 }
 
-// author_match only looks: the provider's name lookup is tolerant, so it can
-// hand back someone else, and what it found is returned for a decision, never
-// applied. author_match_apply is the write, by asin.
+// author_match only looks: the provider's name lookup is tolerant, so it can hand back someone else, and what it found is returned for a decision,
+// never applied. author_match_apply is the write, by asin.
 func TestAuthorMatchLooksAndApplyWrites(t *testing.T) {
 	t.Parallel()
 
@@ -593,8 +579,7 @@ func TestSameName(t *testing.T) {
 	}
 }
 
-// The author routes answer a write with the record alone, so the row is read
-// back: a count built from the reply says the author has no books.
+// The author routes answer a write with the record alone, so the row is read back: a count built from the reply says the author has no books.
 func TestAuthorEditCountsBooksAfterTheWrite(t *testing.T) {
 	t.Parallel()
 
@@ -614,8 +599,7 @@ func TestAuthorEditCountsBooksAfterTheWrite(t *testing.T) {
 	}
 }
 
-// A series whose books are all gone can stay listed, with none, and the
-// server answers 404 to opening it: by name it is not a series to open.
+// A series whose books are all gone can stay listed, with none, and the server answers 404 to opening it: by name it is not a series to open.
 func TestSeriesWithNoBooksLeftIsNotOpened(t *testing.T) {
 	t.Parallel()
 
@@ -632,11 +616,9 @@ func TestSeriesWithNoBooksLeftIsNotOpened(t *testing.T) {
 	}
 }
 
-// A name stored with a space at an end is what audit_whitespace reports, and
-// the tools its fix names must find it as written: not refuse it, and not
-// take its tidy twin for it. A name given tidy still finds the spaced one
-// when that is the only one, several matches say which records they are,
-// and a rename that would change nothing says so rather than succeed.
+// A name stored with a space at an end is what audit_whitespace reports, and the tools its fix names must find it as written: not refuse it, and not
+// take its tidy twin for it. A name given tidy still finds the spaced one when that is the only one, several matches say which records they are, and
+// a rename that would change nothing says so rather than succeed.
 func TestNamesStoredWithSpacesAreFoundAsWritten(t *testing.T) {
 	t.Parallel()
 
@@ -667,16 +649,14 @@ func TestNamesStoredWithSpacesAreFoundAsWritten(t *testing.T) {
 	f.json("PATCH /api/authors/{id}", `{"author":{"id":"`+spaced+`","name":"Brandon Sanderson"},"merged":true}`)
 	call := toolCaller(t, f)
 
-	// authors: as written, and a tidy name case aside, never a stored name
-	// trimmed to answer it
+	// authors: as written, and a tidy name case aside, never a stored name trimmed to answer it
 	for given, want := range map[string]string{"Brandon Sanderson ": spaced, "Brandon Sanderson": tidy, "brandon sanderson": tidy, "Ursula Le Guin ": lonely} {
 		out, err := call("author_get", map[string]any{"author": given})
 		if err != nil || str(t, out["id"]) != want {
 			t.Errorf("author_get %q = %v, %v; want %s", given, out["id"], err, want)
 		}
 	}
-	// the only Ursula Le Guin is spelled with a space: the tidy name does not
-	// reach it, as a delete by it must not, and the answer names it
+	// the only Ursula Le Guin is spelled with a space: the tidy name does not reach it, as a delete by it must not, and the answer names it
 	_, err := call("author_get", map[string]any{"author": "Ursula Le Guin"})
 	if err == nil || !strings.Contains(err.Error(), "no author named") || !strings.Contains(err.Error(), lonely) {
 		t.Errorf("the tidy name of a spaced author = %v, want not found, naming %s", err, lonely)
@@ -686,14 +666,12 @@ func TestNamesStoredWithSpacesAreFoundAsWritten(t *testing.T) {
 		t.Errorf("a spaced name no record has = %v, want not found", err)
 	}
 
-	// series_edit: the spaced series is the one renamed, so the merge it
-	// points at goes from it into the tidy one, not the other way
+	// series_edit: the spaced series is the one renamed, so the merge it points at goes from it into the tidy one, not the other way
 	_, err = call("series_edit", map[string]any{"series": "Mistborn ", "name": "Mistborn"})
 	if err == nil || !strings.Contains(err.Error(), "series_merge from="+mistSp+" into="+mistTidy) {
 		t.Errorf("renaming the spaced series onto the tidy name = %v, want a merge from %s into %s", err, mistSp, mistTidy)
 	}
-	// a rename to the name it has writes nothing and says so: an
-	// idempotent call, such as a cleanup renaming a series back, still works
+	// a rename to the name it has writes nothing and says so: an idempotent call, such as a cleanup renaming a series back, still works
 	out, err := call("series_edit", map[string]any{"series": mistTidy, "name": "Mistborn"})
 	if err != nil || !isTrue(out["unchanged"]) {
 		t.Errorf("renaming a series to its own name = %v, %v; want unchanged", out, err)
@@ -752,10 +730,8 @@ func TestNamesStoredWithSpacesAreFoundAsWritten(t *testing.T) {
 	}
 }
 
-// A name that only an empty series has exactly is not taken for the series a
-// trim or a fold would reach: after "Mistborn " is merged into "Mistborn",
-// a rename of "Mistborn " must not land on the tidy series, nor a lookup of
-// "Mistborn" on the spaced one when the tidy one is emptied. The lookup is
+// A name that only an empty series has exactly is not taken for the series a trim or a fold would reach: after "Mistborn " is merged into "Mistborn",
+// a rename of "Mistborn " must not land on the tidy series, nor a lookup of "Mistborn" on the spaced one when the tidy one is emptied. The lookup is
 // refused, naming both, and either id resolves.
 func TestSeriesLookupRefusesAnEmptyExactName(t *testing.T) {
 	t.Parallel()
@@ -777,9 +753,8 @@ func TestSeriesLookupRefusesAnEmptyExactName(t *testing.T) {
 	}
 }
 
-// A delete by the tidy name does not reach the only record, which is spelled
-// with a space: the tool answers that none is named so, naming the one that
-// differs, and deletes nothing.
+// A delete by the tidy name does not reach the only record, which is spelled with a space: the tool answers that none is named so, naming the one
+// that differs, and deletes nothing.
 func TestAuthorDeleteByTheTidyNameDeletesNothing(t *testing.T) {
 	t.Parallel()
 
@@ -798,8 +773,7 @@ func TestAuthorDeleteByTheTidyNameDeletesNothing(t *testing.T) {
 	}
 }
 
-// A library that hides one-book series lists none of them, so a lookup by
-// name says so, and to pass the id.
+// A library that hides one-book series lists none of them, so a lookup by name says so, and to pass the id.
 func TestSeriesLookupSaysTheLibraryHidesOneBookSeries(t *testing.T) {
 	t.Parallel()
 
@@ -831,8 +805,7 @@ func TestSeriesEditToItsOwnSpacedName(t *testing.T) {
 	}
 }
 
-// A tidy name that two records answer, one exactly and one case aside, is
-// refused, naming both, as before: neither is picked for a write.
+// A tidy name that two records answer, one exactly and one case aside, is refused, naming both, as before: neither is picked for a write.
 func TestExactCaseDoesNotWinOverACaseVariant(t *testing.T) {
 	t.Parallel()
 
@@ -851,8 +824,7 @@ func TestExactCaseDoesNotWinOverACaseVariant(t *testing.T) {
 	}
 }
 
-// A description set beside the name a series already has, spaces and all,
-// leaves the name as it is.
+// A description set beside the name a series already has, spaces and all, leaves the name as it is.
 func TestSeriesEditDescriptionKeepsASpacedName(t *testing.T) {
 	t.Parallel()
 
@@ -876,16 +848,14 @@ const (
 	seriesB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" // The Stormlight Archive
 )
 
-// seriesRoutes is a canned library where the item listing filtered by series
-// collapses each book's series to the one matched, as the server does, and
+// seriesRoutes is a canned library where the item listing filtered by series collapses each book's series to the one matched, as the server does, and
 // the batch fetch has the whole list.
 func seriesRoutes(f *fakeABS) {
 	oneLibrary(f)
 	f.json("GET /api/series/"+seriesA, `{"id":"`+seriesA+`","name":"Stormlight Archive","libraryId":"`+libID+`"}`)
 	f.json("GET /api/series/"+seriesB, `{"id":"`+seriesB+`","name":"The Stormlight Archive","libraryId":"`+libID+`"}`)
 	f.json("GET /api/libraries/"+libID+"/series", `{"results":[{"id":"`+seriesA+`","name":"Stormlight Archive","libraryId":"`+libID+`"},{"id":"`+seriesB+`","name":"The Stormlight Archive","libraryId":"`+libID+`"}],"total":2}`)
-	// the server's filter data is cached and keeps names from before a
-	// rename; nothing may resolve a series through it
+	// the server's filter data is cached and keeps names from before a rename; nothing may resolve a series through it
 	f.json("GET /api/libraries/"+libID+"/filterdata", `{"series":[{"id":"`+seriesA+`","name":"Stale Name"},{"id":"`+seriesB+`","name":"Older Name"}]}`)
 	collapsed := func(id, title, seriesID, name, seq string) string {
 		return `{"id":"` + id + `","libraryId":"` + libID + `","mediaType":"book","relPath":"A/` + title + `","media":{"metadata":{"title":"` + title + `","series":{"id":"` + seriesID + `","name":"` + name + `","sequence":"` + seq + `"}}}}`
@@ -999,8 +969,7 @@ func TestSeriesMergeKeepsNumbersAndOtherSeries(t *testing.T) {
 	}
 }
 
-// A rename onto a name that already exists would leave two series with one
-// name, not one series; the tool says which one and points at series_merge.
+// A rename onto a name that already exists would leave two series with one name, not one series; the tool says which one and points at series_merge.
 func TestSeriesEditRefusesAnExistingName(t *testing.T) {
 	t.Parallel()
 
@@ -1073,8 +1042,7 @@ func TestMergeSeriesRefs(t *testing.T) {
 		}
 	}
 
-	// two records whose names differ only by a space: each entry goes by its
-	// id, so the book keeps the tidy series once, with its own number
+	// two records whose names differ only by a space: each entry goes by its id, so the book keeps the tidy series once, with its own number
 	spaced, tidy := &abs.Series{Id: "sp", Name: "Mistborn "}, &abs.Series{Id: "ti", Name: "Mistborn"}
 	have := []abs.SeriesMinimal{{Id: "sp", Name: "Mistborn ", Sequence: "1"}, {Id: "ti", Name: "Mistborn", Sequence: "3"}}
 	if got, want := mergeSeriesRefs(have, spaced, tidy), []abs.SeriesMinimal{{Id: "ti", Name: "Mistborn", Sequence: "3"}}; !slices.Equal(got, want) {
@@ -1092,8 +1060,7 @@ func TestMergeSeriesRefs(t *testing.T) {
 	}
 }
 
-// A series renamed a moment ago is still listed under its old name in the
-// server's filter data for up to half an hour. Lookups by name read the live
+// A series renamed a moment ago is still listed under its old name in the server's filter data for up to half an hour. Lookups by name read the live
 // series route, so the new name is found and the old one is not.
 func TestSeriesResolvesByTheNameItHasNow(t *testing.T) {
 	t.Parallel()
@@ -1136,8 +1103,7 @@ func TestSeriesListInSeconds(t *testing.T) {
 	wantAbsent(t, "series_list", out, "series.0.duration")
 }
 
-// author_edit image_url sets the photo, after any rename, on the record the
-// rename leaves; beside clear image it is refused.
+// author_edit image_url sets the photo, after any rename, on the record the rename leaves; beside clear image it is refused.
 func TestAuthorEditSetsThePhoto(t *testing.T) {
 	t.Parallel()
 

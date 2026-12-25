@@ -11,12 +11,9 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// audit_matched: is the asin on each matched book the recording on disk? A
-// match applied by title alone carries the right description and the wrong
-// narrator, and nothing later says so. This fetches the provider's record for
-// every asin and runs the same comparator as item_match_batch, so the two
-// agree on what "same recording" means. One provider request per matched
-// book, so it works a window at a time, and audit_all runs it only with deep.
+// audit_matched: is the asin on each matched book the recording on disk? A match applied by title alone carries the right description and the wrong
+// narrator, and nothing later says so. This fetches the provider's record for every asin and runs the same comparator as item_match_batch, so the two
+// agree on what "same recording" means. One provider request per matched book, so it works a window at a time, and audit_all runs it only with deep.
 
 type matchedFinding struct {
 	ID       string          `json:"id"`
@@ -50,8 +47,7 @@ type matchedOut struct {
 // hasASIN is a matched book as the audits that look an asin up see it.
 func hasASIN(asin, _ string) bool { return strings.TrimSpace(asin) != "" }
 
-// hasASINOrISBN is a matched book as the provider tag sees it: an isbn names
-// a store's record too.
+// hasASINOrISBN is a matched book as the provider tag sees it: an isbn names a store's record too.
 func hasASINOrISBN(asin, isbn string) bool {
 	return hasASIN(asin, isbn) || strings.TrimSpace(isbn) != ""
 }
@@ -63,19 +59,14 @@ type bookWindow struct {
 	Offset  int                          // matched books to pass over first
 	Limit   int                          // matched books to hand on; 0 is every one
 
-	// seen counts the matched books walked so far, carried on from one
-	// library into the next when a call walks several
+	// seen counts the matched books walked so far, carried on from one library into the next when a call walks several
 	seen *int
 }
 
-// matchedWindow walks a library's books in the order they were added (the
-// ones the filter selects, when there is one) and hands fn a window of the
-// matched ones: the first Offset are passed over and the next Limit handed
-// on. Only matched books are counted, so a window is Limit books to look up
-// however many unmatched ones lie between them. No fix changes the order
-// added: by title, a book retitled between two calls moved across the
-// offset and another was skipped. more says a matched book lies past the
-// window.
+// matchedWindow walks a library's books in the order they were added (the ones the filter selects, when there is one) and hands fn a window of the
+// matched ones: the first Offset are passed over and the next Limit handed on. Only matched books are counted, so a window is Limit books to look up
+// however many unmatched ones lie between them. No fix changes the order added: by title, a book retitled between two calls moved across the offset
+// and another was skipped. more says a matched book lies past the window.
 func matchedWindow(ctx context.Context, gen *abs.Client, libraryID abs.LibraryID, w bookWindow, fn func(*abs.LibraryItemMinified) error) (more bool, err error) {
 	seen := w.seen
 	if seen == nil {
@@ -102,8 +93,8 @@ func matchedWindow(ctx context.Context, gen *abs.Client, libraryID abs.LibraryID
 	return more, lerr
 }
 
-// searchBooks asks a provider for the books matching a title and author, or an asin or isbn given as the title. With an item, the server
-// scores each hit against it and puts the Audible ones nearest its length first.
+// searchBooks asks a provider for the books matching a title and author, or an asin or isbn given as the title. With an item, the server scores each
+// hit against it and puts the Audible ones nearest its length first.
 func searchBooks(ctx context.Context, gen *abs.Client, provider, title, author string, item abs.LibraryItemID) ([]abs.SearchFindBooksAnswer, error) {
 	got, err := gen.SearchFindBooks(ctx, abs.SearchFindBooksOptions{Provider: provider, Title: title, Author: author, Id: string(item)})
 	if err != nil {
@@ -113,11 +104,9 @@ func searchBooks(ctx context.Context, gen *abs.Client, provider, title, author s
 	return got.Answer, nil
 }
 
-// checkMatched compares one matched book with the provider's record for its
-// asin, trying each provider in turn until one has it, and adds a finding when
-// they disagree. A book bought from another store is not in the library's
-// region: the same recording has a different asin in each, and a Canadian
-// library set to the US store had none of its Black Library asins found there.
+// checkMatched compares one matched book with the provider's record for its asin, trying each provider in turn until one has it, and adds a finding
+// when they disagree. A book bought from another store is not in the library's region: the same recording has a different asin in each, and a
+// Canadian library set to the US store had none of its Black Library asins found there.
 func checkMatched(ctx context.Context, gen *abs.Client, it *abs.LibraryItemMinified, providers []string, tolerance float64, fields bool, out *matchedOut) error {
 	asin := strings.TrimSpace(it.Media.Metadata.Asin)
 	out.Scanned++
@@ -176,8 +165,7 @@ func checkMatched(ctx context.Context, gen *abs.Client, it *abs.LibraryItemMinif
 	return nil
 }
 
-// matchedScope is what a sweep covers: which providers to ask, how strict the
-// duration comparison is, and which window of which books.
+// matchedScope is what a sweep covers: which providers to ask, how strict the duration comparison is, and which window of which books.
 type matchedScope struct {
 	Providers []string
 	Tolerance float64
@@ -186,13 +174,11 @@ type matchedScope struct {
 	Filter    string // a library_items filter; empty means every matched book
 	Fields    bool   // compare every field, not only the ones that identify the recording
 
-	// seen counts the matched books walked so far, across every library a
-	// call sweeps, so a window runs on from one library into the next
+	// seen counts the matched books walked so far, across every library a call sweeps, so a window runs on from one library into the next
 	seen *int
 }
 
-// sweepMatched checks the matched books a scope selects and says whether
-// more lie past the window.
+// sweepMatched checks the matched books a scope selects and says whether more lie past the window.
 func sweepMatched(ctx context.Context, gen *abs.Client, prov providerConfig, lib *abs.Library, scope matchedScope, out *matchedOut) (more bool, err error) {
 	if lib.IsPodcast() {
 		return false, nil
@@ -233,8 +219,7 @@ func registerMatchedAudit(r *registry) {
 			"not_found usually means the book came from another store's region, where the same recording has another asin: pass providers=[audible, audible.ca] or whichever store the books were bought from. Fix a wrong edition with item_match (another region via provider) then item_match_apply with override_details, or accept it; a narrator field holding a publisher is an item_edit. " +
 			"With fields, every field is compared with the provider's record and the differences are listed with both values: a match applied the default way fills only empty fields, so this is what says which of the kept values the provider would have written differently. Accept the provider's by re-applying that book with override_details, or keep yours.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in matchedIn) (*mcp.CallToolResult, matchedOut, error) {
-		// a wide enough tolerance calls every shorter edition the same
-		// recording, and duration_off could then never be reported
+		// a wide enough tolerance calls every shorter edition the same recording, and duration_off could then never be reported
 		if in.Tolerance < 0 || in.Tolerance > maxDurationTolerance {
 			return nil, matchedOut{}, fmt.Errorf("tolerance %g is outside 0 to %g: the editions it tells apart are ten to nineteen percent shorter, and past a tenth they count as the same recording", in.Tolerance, maxDurationTolerance)
 		}
@@ -245,8 +230,7 @@ func registerMatchedAudit(r *registry) {
 		if in.Filter != "" && in.Library == "" && len(libs) > 1 {
 			return nil, matchedOut{}, fmt.Errorf("a filter needs one library (have: %s)", libraryNames(libs))
 		}
-		// every library is refused before any is swept: a later one on a
-		// store that cannot look an asin up would have wasted the first's
+		// every library is refused before any is swept: a later one on a store that cannot look an asin up would have wasted the first's
 		for i := range libs {
 			if err := prov.lookupRefusal(in.Providers, &libs[i]); err != nil {
 				return nil, matchedOut{}, err
@@ -254,9 +238,8 @@ func registerMatchedAudit(r *registry) {
 		}
 		out := matchedOut{Findings: []matchedFinding{}}
 		limit, offset := min(mcpregistry.LimitOr(in.Limit, 50), 100), max(in.Offset, 0)
-		// with no library the matched books of every book library are one
-		// run, in library order, and a window is limit books of that run: the
-		// count of books walked carries on from one library to the next
+		// with no library the matched books of every book library are one run, in library order, and a window is limit books of that run: the count
+		// of books walked carries on from one library to the next
 		walked := new(int)
 		for i := range libs {
 			more, err := sweepMatched(ctx, gen, prov, &libs[i], matchedScope{Providers: in.Providers, Tolerance: in.Tolerance, Limit: limit, Offset: offset, Filter: strings.TrimSpace(in.Filter), Fields: in.Fields, seen: walked}, &out)

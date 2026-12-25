@@ -20,8 +20,7 @@ func bx(typ string, body ...[]byte) []byte {
 // full is a full box's version and flags.
 func full() []byte { return make([]byte, 4) }
 
-// audioEntry is an audio sample description of a type, in QuickTime version
-// v, with child boxes after its fields.
+// audioEntry is an audio sample description of a type, in QuickTime version v, with child boxes after its fields.
 func audioEntry(typ string, v uint16, children ...[]byte) []byte {
 	extra := map[uint16]int{1: 16, 2: 36}[v]
 	fields := make([]byte, 28+extra)
@@ -29,8 +28,7 @@ func audioEntry(typ string, v uint16, children ...[]byte) []byte {
 	return bx(typ, append([][]byte{fields}, children...)...)
 }
 
-// sinf is a protection box around an mp4a track: the original format and
-// a scheme.
+// sinf is a protection box around an mp4a track: the original format and a scheme.
 func sinf(scheme string) []byte {
 	parts := [][]byte{bx("frma", []byte("mp4a"))}
 	if scheme != "" {
@@ -39,8 +37,7 @@ func sinf(scheme string) []byte {
 	return bx("sinf", parts...)
 }
 
-// moov is a movie box with one track per sample description, each a sound
-// track but a "text" description's, which is a chapter track.
+// moov is a movie box with one track per sample description, each a sound track but a "text" description's, which is a chapter track.
 func moov(entries ...[]byte) []byte {
 	traks := make([][]byte, 0, len(entries))
 	for _, e := range entries {
@@ -129,8 +126,7 @@ func TestMP4Locks(t *testing.T) {
 	}
 }
 
-// A book with its header last, the chapter track behind the audio's
-// tables: the start and the header's first read say it all.
+// A book with its header last, the chapter track behind the audio's tables: the start and the header's first read say it all.
 func TestTwoReads(t *testing.T) {
 	t.Parallel()
 
@@ -146,8 +142,7 @@ func TestTwoReads(t *testing.T) {
 	}
 }
 
-// A 64-bit mdat size is read as one, so the moov behind a book over 4 GB
-// is still found.
+// A 64-bit mdat size is read as one, so the moov behind a book over 4 GB is still found.
 func TestMP4LargeSize(t *testing.T) {
 	t.Parallel()
 
@@ -161,8 +156,7 @@ func TestMP4LargeSize(t *testing.T) {
 	}
 }
 
-// A file whose last box runs past its end broke off, and says how long it
-// should be; what came before still says whether it is locked.
+// A file whose last box runs past its end broke off, and says how long it should be; what came before still says whether it is locked.
 func TestMP4CutShort(t *testing.T) {
 	t.Parallel()
 
@@ -204,15 +198,13 @@ func TestMP4Broken(t *testing.T) {
 	}
 }
 
-// A read that fails is the caller's error at every step of the walk, never
-// a file taken for playable: the server failing says nothing about the file.
+// A read that fails is the caller's error at every step of the walk, never a file taken for playable: the server failing says nothing about the file.
 func TestReadFailuresSurface(t *testing.T) {
 	t.Parallel()
 
 	boom := errors.New("the server went away")
-	// the header last, and a codec box a read long between the description
-	// and its sinf, so the walk, the description and the lock each need a
-	// read of their own
+	// the header last, and a codec box a read long between the description and its sinf, so the walk, the description and the lock each need a read
+	// of their own
 	data := bytes.Join([][]byte{ftyp, bx("mdat", make([]byte, 3<<20)), moov(audioEntry("enca", 0, bx("esds", make([]byte, block+100)), sinf("itun")))}, nil)
 	var offsets []int64
 	clean := &file{data: data, fail: func(off int64) error {
@@ -235,8 +227,7 @@ func TestReadFailuresSurface(t *testing.T) {
 	}
 }
 
-// A header scattered over more reads than a readable file needs stops
-// rather than reading the whole book.
+// A header scattered over more reads than a readable file needs stops rather than reading the whole book.
 func TestScatteredStops(t *testing.T) {
 	t.Parallel()
 
@@ -304,8 +295,7 @@ func TestContainers(t *testing.T) {
 	}
 }
 
-// The mp3 at the heart of the Network Effect case: an .m4b that is an mp3
-// through and through reads as one.
+// The mp3 at the heart of the Network Effect case: an .m4b that is an mp3 through and through reads as one.
 func TestMP3NamedM4B(t *testing.T) {
 	t.Parallel()
 
@@ -315,11 +305,8 @@ func TestMP3NamedM4B(t *testing.T) {
 	}
 }
 
-// Files at the edges of what the walk reads: bytes stuck on the end of a
-// whole file are not a cut, a fragmented file does not run out of reads, a
-// box too big to add up is broken, a tag in front of an MP4 is not passed
-// over, and a Windows Media header too short to hold its own fields is not
-// clean.
+// Files at the edges of what the walk reads: bytes stuck on the end of a whole file are not a cut, a fragmented file does not run out of reads, a box
+// too big to add up is broken, a tag in front of an MP4 is not passed over, and a Windows Media header too short to hold its own fields is not clean.
 func TestProbeReadsFilesAtTheEdges(t *testing.T) {
 	t.Parallel()
 
@@ -374,8 +361,7 @@ func TestProbeReadsFilesAtTheEdges(t *testing.T) {
 	}
 }
 
-// A fragmented file's fragments are not walked: whether its last one is cut
-// is not worth a read per fragment.
+// A fragmented file's fragments are not walked: whether its last one is cut is not worth a read per fragment.
 func TestFragmentedReads(t *testing.T) {
 	t.Parallel()
 

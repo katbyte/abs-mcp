@@ -11,16 +11,11 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// A match is fill-only or override, and neither is what a collector wants
-// for a library that is half curated and half file tags: fill-only keeps
-// "Mrs. S .mp3", override loses the series numbering. smart is the third
-// way. The match fills the empty fields as before; then each field the
-// provider would write differently is decided by a rule - written when the
-// library's value is plainly a file tag, a company in the narrator field, a
-// timestamp for a year; kept when it is curated or the difference is only
-// an honorific; and left for review, with both values, when no rule can
-// say. Every decision is reported, so what the rules could not call is what
-// the reader looks at.
+// A match is fill-only or override, and neither is what a collector wants for a library that is half curated and half file tags: fill-only keeps
+// "Mrs. S .mp3", override loses the series numbering. smart is the third way. The match fills the empty fields as before; then each field the
+// provider would write differently is decided by a rule - written when the library's value is plainly a file tag, a company in the narrator field, a
+// timestamp for a year; kept when it is curated or the difference is only an honorific; and left for review, with both values, when no rule can say.
+// Every decision is reported, so what the rules could not call is what the reader looks at.
 
 // fieldDecision is one field's fate under smart matching.
 type fieldDecision struct {
@@ -55,8 +50,7 @@ var (
 	placeholderGenre = regexp.MustCompile(`(?i)^(audio ?books?.*|sci-?fi|fiction|non-?fiction|books?|unknown|other|general)$`)
 )
 
-// cleanPerson strips honorifics and credits from a name, and reports
-// whether the entry was a credit rather than an author.
+// cleanPerson strips honorifics and credits from a name, and reports whether the entry was a credit rather than an author.
 func cleanPerson(name string) (clean string, credit bool) {
 	if creditSuffix.MatchString(name) {
 		return "", true
@@ -79,9 +73,8 @@ func cleanPeople(names []string) []string {
 	return out
 }
 
-// smartDecide decides every field the provider would write differently.
-// hit is the provider's record for the item's asin; it is the item before
-// the match.
+// smartDecide decides every field the provider would write differently. hit is the provider's record for the item's asin; it is the item before the
+// match.
 func smartDecide(it *abs.LibraryItemExpanded, hit *abs.SearchFindBooksAnswer) []fieldDecision {
 	m := it.Media.Metadata
 	short := it.Minified()
@@ -122,10 +115,8 @@ func smartDecide(it *abs.LibraryItemExpanded, hit *abs.SearchFindBooksAnswer) []
 			case sameNames(local, provider):
 				dec.Action, dec.Rule = actKept, "only credits or honorifics differ"
 			case len(provider) > 0 && !missing:
-				// Audible lists illustrators, translators and pen names as bare
-				// co-authors as often as real ones (Ben McSweeney on The
-				// Rithmatist, Paul Starr on Spice and Wolf, Jill Emerson on
-				// Shadows), so the extra name is shown, never written
+				// Audible lists illustrators, translators and pen names as bare co-authors as often as real ones (Ben McSweeney on The Rithmatist,
+				// Paul Starr on Spice and Wolf, Jill Emerson on Shadows), so the extra name is shown, never written
 				dec.Action, dec.Rule = actReview, "the provider adds a name; an illustrator, translator or pen name arrives this way as often as a co-author"
 				dec.Provider = strings.Join(provider, ", ")
 			default:
@@ -145,8 +136,7 @@ func smartDecide(it *abs.LibraryItemExpanded, hit *abs.SearchFindBooksAnswer) []
 				dec.Action, dec.Rule = actReview, "a different reader; the recording may be another edition"
 			}
 		case "series":
-			// the name is the collector's; the number is a fact, and a
-			// disagreement there is worth a look
+			// the name is the collector's; the number is a fact, and a disagreement there is worth a look
 			if a, b, ok := seriesNumberClash(m.Series, hit.Series); ok {
 				dec.Action, dec.Rule = actReview, fmt.Sprintf("same series, numbered %s here and %s by the provider", a, b)
 			} else {
@@ -182,8 +172,7 @@ func smartDecide(it *abs.LibraryItemExpanded, hit *abs.SearchFindBooksAnswer) []
 	return out
 }
 
-// smartUpdate is the update that writes the decisions marked written, with
-// the provider's values.
+// smartUpdate is the update that writes the decisions marked written, with the provider's values.
 func smartUpdate(decisions []fieldDecision, hit *abs.SearchFindBooksAnswer) (abs.MediaUpdate, bool) {
 	md := abs.MediaUpdateMetadata{}
 	changed := false
@@ -239,17 +228,15 @@ func providerRecord(ctx context.Context, gen *abs.Client, item abs.LibraryItemID
 	return nil, &noRecordError{provider: provider, query: query}
 }
 
-// noRecordError is a store answering that it has no record for an asin or
-// isbn, as against the search failing, which says nothing about the store.
+// noRecordError is a store answering that it has no record for an asin or isbn, as against the search failing, which says nothing about the store.
 type noRecordError struct{ provider, query string }
 
 func (e *noRecordError) Error() string {
 	return fmt.Sprintf("%s has no record for %s", e.provider, e.query)
 }
 
-// smartApply decides the fields, and unless preview is set applies the
-// fill-only match and then writes the decided fields. The match result is
-// nil in preview.
+// smartApply decides the fields, and unless preview is set applies the fill-only match and then writes the decided fields. The match result is nil in
+// preview.
 func smartApply(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpanded, provider, asin, isbn string, preview bool) ([]fieldDecision, *abs.LibraryItemMatchAnswer, error) {
 	hit, err := providerRecord(ctx, gen, it.Id, provider, asin, isbn)
 	if err != nil {
@@ -268,15 +255,14 @@ func smartApply(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpande
 		if err != nil {
 			return decisions, res, fmt.Errorf("matched, but writing the decided fields failed: %w", err)
 		}
-		// the book changed when either write changed it: a match with
-		// nothing empty to fill can still have fields decided in its favour
+		// the book changed when either write changed it: a match with nothing empty to fill can still have fields decided in its favour
 		res.Updated = res.Updated || written.Updated
 	}
 	return decisions, res, nil
 }
 
-// matchItem has the server match an item from a provider. Both override flags are always sent, false included, as a match asked from the
-// server's own page sends them.
+// matchItem has the server match an item from a provider. Both override flags are always sent, false included, as a match asked from the server's own
+// page sends them.
 func matchItem(ctx context.Context, gen *abs.Client, id abs.LibraryItemID, req abs.LibraryItemMatchRequest) (*abs.LibraryItemMatchAnswer, error) {
 	if req.OverrideCover == nil {
 		req.OverrideCover = new(false)
@@ -307,8 +293,7 @@ func smartCounts(decisions []fieldDecision) map[string]int {
 	return c
 }
 
-// seriesCore is a series name reduced to what identifies it: no leading
-// article, no trailing "series" or "saga", so "Foundation" meets "The
+// seriesCore is a series name reduced to what identifies it: no leading article, no trailing "series" or "saga", so "Foundation" meets "The
 // Foundation Series".
 func seriesCore(name string) string {
 	k := seriesKey(name)
@@ -318,8 +303,7 @@ func seriesCore(name string) string {
 	return k
 }
 
-// seriesNumberClash finds a series both sides name, spelling aside, at
-// different numbers, and returns the two numbers.
+// seriesNumberClash finds a series both sides name, spelling aside, at different numbers, and returns the two numbers.
 func seriesNumberClash(local []abs.SeriesMinimal, provider []abs.SearchFindBooksAnswerSeries) (mine, theirs string, clash bool) {
 	for _, l := range local {
 		for _, p := range provider {

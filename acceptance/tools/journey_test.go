@@ -1,11 +1,8 @@
 //go:build acceptance
 
-// Journeys: the tools chained the way a real session chains them, against
-// state the server changes underneath, across users, and repeated. The
-// per-tool tests prove each tool answers; these prove that what one tool
-// changed is what the next one sees, and that the server did what the tool
-// said it did - a 200 from Audiobookshelf is not proof, so every write here
-// is read back.
+// Journeys: the tools chained the way a real session chains them, against state the server changes underneath, across users, and repeated. The
+// per-tool tests prove each tool answers; these prove that what one tool changed is what the next one sees, and that the server did what the tool
+// said it did - a 200 from Audiobookshelf is not proof, so every write here is read back.
 package tools_test
 
 import (
@@ -33,8 +30,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// rawJSON calls the server directly with a token, for the reads a journey
-// uses to check the server's own state rather than a tool's account of it.
+// rawJSON calls the server directly with a token, for the reads a journey uses to check the server's own state rather than a tool's account of it.
 func rawJSON(method, path, token string, body any) (status int, out any, err error) {
 	var in io.Reader
 	if body != nil {
@@ -68,8 +64,7 @@ func rawJSON(method, path, token string, body any) (status int, out any, err err
 	return res.StatusCode, out, nil
 }
 
-// adminGet reads a server route as the suite's admin key, failing the test
-// on anything but a 200.
+// adminGet reads a server route as the suite's admin key, failing the test on anything but a 200.
 func adminGet(t *testing.T, path string) any {
 	t.Helper()
 
@@ -81,8 +76,7 @@ func adminGet(t *testing.T, path string) any {
 	return out
 }
 
-// adminClient is the SDK on the suite's admin key, for the setup a journey
-// needs that no tool offers: users, playback sessions, deleting a library.
+// adminClient is the SDK on the suite's admin key, for the setup a journey needs that no tool offers: users, playback sessions, deleting a library.
 func adminClient(t *testing.T) *abs.Client {
 	t.Helper()
 
@@ -123,8 +117,7 @@ func itemID(t *testing.T, library, title string) string {
 	return id
 }
 
-// eventually retries a cleanup step: a delete can fail while the server is
-// mid-scan. It reports, rather than silently leaving state for later tests.
+// eventually retries a cleanup step: a delete can fail while the server is mid-scan. It reports, rather than silently leaving state for later tests.
 func eventually(t *testing.T, what string, fn func() error) {
 	t.Helper()
 
@@ -138,8 +131,7 @@ func eventually(t *testing.T, what string, fn func() error) {
 	t.Errorf("%s never succeeded: %v", what, err)
 }
 
-// waitIdle polls server_tasks until nothing is running, having seen the
-// task start when started is true.
+// waitIdle polls server_tasks until nothing is running, having seen the task start when started is true.
 func waitIdle(t *testing.T) {
 	t.Helper()
 
@@ -158,10 +150,8 @@ func waitIdle(t *testing.T) {
 	t.Fatal("the server never went idle")
 }
 
-// userSession is an account of its own with an API key and an MCP session
-// wired to that key, so a journey can act as someone other than the admin.
-// Its calls are counted in a suite of its own, apart from the admin's: what
-// the coverage check wants is every tool answering the harness's session.
+// userSession is an account of its own with an API key and an MCP session wired to that key, so a journey can act as someone other than the admin.
+// Its calls are counted in a suite of its own, apart from the admin's: what the coverage check wants is every tool answering the harness's session.
 type userSession struct {
 	ID, Name, Token string
 	suite           *acctest.Suite
@@ -191,16 +181,14 @@ func (u *userSession) callErr(t *testing.T, name string, args map[string]any) st
 	return err.Error()
 }
 
-// newUser creates a non-admin account, activates it with a login, gives it an
-// API key and an MCP server of its own, and removes all of it afterwards.
+// newUser creates a non-admin account, activates it with a login, gives it an API key and an MCP server of its own, and removes all of it afterwards.
 func newUser(t *testing.T, username string, create abs.UserCreateRequest) *userSession {
 	t.Helper()
 
 	return newUserWith(t, username, create, tools.Options{})
 }
 
-// newUserWith is newUser with the account's MCP server registering the tools
-// opts allows, such as the delete tools.
+// newUserWith is newUser with the account's MCP server registering the tools opts allows, such as the delete tools.
 func newUserWith(t *testing.T, username string, create abs.UserCreateRequest, opts tools.Options) *userSession {
 	t.Helper()
 
@@ -223,8 +211,8 @@ func newUserWith(t *testing.T, username string, create abs.UserCreateRequest, op
 	return &userSession{ID: string(user), Name: username, Token: key, suite: connected}
 }
 
-// newAccount makes an account, one an earlier run that died left by that name taken away first, logs it in once so the server takes a key
-// for it, and gives it a key; both go when the test ends. It answers the account's id and key.
+// newAccount makes an account, one an earlier run that died left by that name taken away first, logs it in once so the server takes a key for it, and
+// gives it a key; both go when the test ends. It answers the account's id and key.
 func newAccount(t *testing.T, admin *abs.Client, username string, create abs.UserCreateRequest) (user abs.UserID, key string) {
 	t.Helper()
 
@@ -264,10 +252,9 @@ func newAccount(t *testing.T, admin *abs.Client, username string, create abs.Use
 
 // --- journey 5: lookups change nothing ------------------------------------
 
-// snapshot is the server's state as its own routes report it: every item in
-// full, every user with their progress and bookmarks, collections, playlists,
-// series, authors, filter data and the server-wide vocabulary. The volatile
-// bookkeeping every request moves (a user's lastSeen) is left out.
+// snapshot is the server's state as its own routes report it: every item in full, every user with their progress and bookmarks, collections,
+// playlists, series, authors, filter data and the server-wide vocabulary. The volatile bookkeeping every request moves (a user's lastSeen) is left
+// out.
 func snapshot(t *testing.T) map[string]any {
 	t.Helper()
 
@@ -362,20 +349,16 @@ func lenOf(v any) any {
 	return v
 }
 
-// readCall is one read-only tool call a journey makes, and whether an error
-// from it is expected (a podcast with no feed has no feed to read).
+// readCall is one read-only tool call a journey makes, and whether an error from it is expected (a podcast with no feed has no feed to read).
 type readCall struct {
 	tool   string
 	args   map[string]any
 	mayErr bool
 }
 
-// Every read-only tool, run over every kind of fixture - with the lookups
-// that ask a provider, the audits, the stats and the history - and the
-// server's state read before and after must be identical. This is what makes
-// --read-only trustworthy: a tool annotated read-only that writes would
-// change the snapshot. A new read-only tool fails the test until it is added
-// here.
+// Every read-only tool, run over every kind of fixture - with the lookups that ask a provider, the audits, the stats and the history - and the
+// server's state read before and after must be identical. This is what makes --read-only trustworthy: a tool annotated read-only that writes would
+// change the snapshot. A new read-only tool fails the test until it is added here.
 func TestJourneyLookupsChangeNothing(t *testing.T) {
 	requireProviders(t)
 
@@ -499,18 +482,15 @@ func TestJourneyLookupsChangeNothing(t *testing.T) {
 
 // --- journey 1: edits while a library scan runs ------------------------------
 
-// A scan that re-reads every book in a library, with a collection, a playlist
-// and item edits made while it runs. In Emby a scan saved playlists as it had
-// found them and lost the adds; here the final state is read back once the
-// server is idle, entry by entry.
+// A scan that re-reads every book in a library, with a collection, a playlist and item edits made while it runs. In Emby a scan saved playlists as it
+// had found them and lost the adds; here the final state is read back once the server is idle, entry by entry.
 func TestJourneyEditsDuringAScan(t *testing.T) {
 	data := dataDir()
 	if data == "" {
 		t.Skip("ABS_TEST_DATA is not set")
 	}
 
-	// every file looks changed, so the scan updates each book rather than
-	// skipping it as untouched
+	// every file looks changed, so the scan updates each book rather than skipping it as untouched
 	future := time.Now().Add(time.Minute)
 	if err := filepath.WalkDir(filepath.Join(data, "messy"), func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
@@ -572,8 +552,7 @@ func TestJourneyEditsDuringAScan(t *testing.T) {
 		colIDs = append(colIDs, acctest.Str(b["id"]))
 		colTitles = append(colTitles, acctest.Str(b["title"]))
 	}
-	// the created book first; a batch add lands in the server's own order,
-	// not the order it was asked in
+	// the created book first; a batch add lands in the server's own order, not the order it was asked in
 	if len(colIDs) != 3 || colIDs[0] != mort || !slices.Contains(colIDs, eric) || !slices.Contains(colIDs, reaper) {
 		t.Errorf("collection = %v, want Mort, then Eric and Reaper Man", colTitles)
 	}
@@ -607,9 +586,8 @@ func TestJourneyEditsDuringAScan(t *testing.T) {
 
 // --- journey 4: audit_all is each audit ----------------------------------------
 
-// audit_all's counts, for every library and for the whole server, match what
-// each audit reports when run alone, row by row; every audit it calls clean
-// finds nothing alone; and what it scanned is every item there is.
+// audit_all's counts, for every library and for the whole server, match what each audit reports when run alone, row by row; every audit it calls
+// clean finds nothing alone; and what it scanned is every item there is.
 func TestJourneyAuditAllIsEachAudit(t *testing.T) {
 	requireProviders(t)
 
@@ -679,9 +657,8 @@ func TestJourneyAuditAllIsEachAudit(t *testing.T) {
 
 // --- journey 8: writes done twice ----------------------------------------------
 
-// Every write that can be repeated is repeated, and the second call changes
-// nothing, or says exactly what it did: the server answers 200 to adding what
-// a collection holds and to removing what it does not, and changes nothing.
+// Every write that can be repeated is repeated, and the second call changes nothing, or says exactly what it did: the server answers 200 to adding
+// what a collection holds and to removing what it does not, and changes nothing.
 func TestJourneyWritesDoneTwice(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
@@ -819,8 +796,7 @@ func countOf(list []string, v string) int {
 
 // --- journey 9: resolve by id and by name, everywhere ------------------------
 
-// Every list tool's rows are got again by id and by name, and both come back
-// as the same record. A name two records share is refused with both ids,
+// Every list tool's rows are got again by id and by name, and both come back as the same record. A name two records share is refused with both ids,
 // and a create under a taken name is refused rather than making a second.
 func TestJourneyResolveByIDAndName(t *testing.T) {
 	if !suite.Ready {
@@ -881,16 +857,14 @@ func TestJourneyResolveByIDAndName(t *testing.T) {
 				}
 			}
 		}
-		// Isaac Asimov writes in two libraries: by name alone that is two
-		// records, named
+		// Isaac Asimov writes in two libraries: by name alone that is two records, named
 		if msg := suite.CallErr(t, "author_get", map[string]any{"author": "Isaac Asimov"}); !strings.Contains(msg, "pass an id") {
 			t.Errorf("an author in two libraries: %s", msg)
 		}
 	})
 
 	t.Run("a series renamed, found by the name it has now", func(t *testing.T) {
-		// the server's filter data keeps a series under its old name for half
-		// an hour after a rename; every lookup by name has to see the new one
+		// the server's filter data keeps a series under its old name for half an hour after a rename; every lookup by name has to see the new one
 		id := acctest.Str(suite.Call(t, "series_get", map[string]any{"library": "Fiction", "series": "Otherland"})["id"])
 		t.Cleanup(func() { suite.Call(t, "series_edit", map[string]any{"series": id, "name": "Otherland"}) })
 

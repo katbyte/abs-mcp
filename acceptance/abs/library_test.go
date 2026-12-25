@@ -17,8 +17,8 @@ import (
 
 // --- the library lifecycle ----------------------------------------------
 
-// TestLibraryLifecycle covers create, read, update and scan. Tests run in no promised order, so the fixture library is made by whichever asks
-// for it first, through library().
+// TestLibraryLifecycle covers create, read, update and scan. Tests run in no promised order, so the fixture library is made by whichever asks for it
+// first, through library().
 func TestLibraryLifecycle(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)
@@ -85,8 +85,7 @@ func library(t *testing.T) abs.LibraryID {
 	return fiction
 }
 
-// podcastLibrary creates and scans the podcast library once. The episode
-// endpoints have no book equivalent, so without it a chunk of the client is
+// podcastLibrary creates and scans the podcast library once. The episode endpoints have no book equivalent, so without it a chunk of the client is
 // unreachable.
 func podcastLibrary(t *testing.T) abs.LibraryID {
 	t.Helper()
@@ -120,8 +119,7 @@ func podcastLibrary(t *testing.T) abs.LibraryID {
 	return podcasts
 }
 
-// seedMetadata gives the scanned items narrators and series, which the scan
-// cannot infer from a bare folder name, so the catalogue endpoints have
+// seedMetadata gives the scanned items narrators and series, which the scan cannot infer from a bare folder name, so the catalogue endpoints have
 // something to return.
 func seedMetadata(t *testing.T) {
 	t.Helper()
@@ -139,8 +137,7 @@ func seedMetadata(t *testing.T) {
 	}
 }
 
-// scanned lists what a library actually holds, so a scan that comes up short
-// names the titles it did find rather than only the count.
+// scanned lists what a library actually holds, so a scan that comes up short names the titles it did find rather than only the count.
 func scanned(t *testing.T, lib abs.LibraryID) string {
 	t.Helper()
 

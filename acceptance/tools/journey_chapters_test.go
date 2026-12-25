@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// A long book chaptered: the one journey with a book long enough for the
-// chapter audits to have anything to say. A two-and-a-half-hour book is one
-// silent m4b made at runtime (half a megabyte, about two seconds of ffmpeg),
-// in a scratch library of its own beside a one-second book the audits must
+// A long book chaptered: the one journey with a book long enough for the chapter audits to have anything to say. A two-and-a-half-hour book is one
+// silent m4b made at runtime (half a megabyte, about two seconds of ffmpeg), in a scratch library of its own beside a one-second book the audits must
 // leave alone.
 package tools_test
 
@@ -35,15 +33,14 @@ func longBookChapters(t *testing.T, id string) []string {
 	return out
 }
 
-// endsAt reports whether a chapter ends within a second of the given one: the
-// end of the audio, as ffmpeg made it, is a fraction off the length asked for.
+// endsAt reports whether a chapter ends within a second of the given one: the end of the audio, as ffmpeg made it, is a fraction off the length asked
+// for.
 func endsAt(ch map[string]any, seconds int) bool {
 	end, ok := ch["end_s"].(float64)
 	return ok && end > float64(seconds-1) && end < float64(seconds+1)
 }
 
-// longBookStore plays Audnexus's chapter lookup for one asin through the
-// provider proxy, noting the region of every request, so a journey can see
+// longBookStore plays Audnexus's chapter lookup for one asin through the provider proxy, noting the region of every request, so a journey can see
 // which store a lookup asked and that a refused call asked nothing.
 type longBookStore struct {
 	asin     string
@@ -62,8 +59,7 @@ func (a *longBookStore) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	// the store names the region it answered from; the request's own value
-	// is not written back, only which of the two stores it was
+	// the store names the region it answered from; the request's own value is not written back, only which of the two stores it was
 	region := "us"
 	if r.URL.Query().Get("region") == "ca" {
 		region = "ca"
@@ -83,22 +79,14 @@ func (a *longBookStore) asked() []string {
 	return slices.Clone(a.regions)
 }
 
-// A session putting chapters on a long book that has none. audit_missing
-// chapters finds the book; one chapter over the whole of it is still
-// unnavigable, which audit_chapters finds as single; a real list clears both.
-// The lists a player could not seek by - a chapter at or past the end, one
-// out of order, a list given with an asin to fetch instead - are refused
-// before anything is sent, and the chapters read back unchanged. A lookup by
-// asin asks the store the book's provider tag names. Finally the chapters are
-// embedded into the m4b: an m4b takes no publisher tag, so the embed has to
-// read clean with a publisher set. Beside it a book of two files has a file
-// taken out and put back, which the server does not rebuild the chapters for:
-// audit_chapters finds chapters past the end, then audio after the last one,
-// and item_chapters_set fit clears each. It would catch either audit going
-// blind (neither had found anything live before this), a refused list
-// half-applied, a lookup that asks the US store for a Canadian book, an m4b
-// reported as due an embed forever, and a moved file whose chapters nothing
-// reports or clears.
+// A session putting chapters on a long book that has none. audit_missing chapters finds the book; one chapter over the whole of it is still
+// unnavigable, which audit_chapters finds as single; a real list clears both. The lists a player could not seek by - a chapter at or past the end,
+// one out of order, a list given with an asin to fetch instead - are refused before anything is sent, and the chapters read back unchanged. A lookup
+// by asin asks the store the book's provider tag names. Finally the chapters are embedded into the m4b: an m4b takes no publisher tag, so the embed
+// has to read clean with a publisher set. Beside it a book of two files has a file taken out and put back, which the server does not rebuild the
+// chapters for: audit_chapters finds chapters past the end, then audio after the last one, and item_chapters_set fit clears each. It would catch
+// either audit going blind (neither had found anything live before this), a refused list half-applied, a lookup that asks the US store for a Canadian
+// book, an m4b reported as due an embed forever, and a moved file whose chapters nothing reports or clears.
 func TestJourneyALongBookChaptered(t *testing.T) {
 	const author = "Zzyzx Chapter Author"
 	longPath, shortPath, twoPath := author+"/Zzyzx Unchaptered Book", author+"/Zzyzx Short Book", author+"/Zzyzx Two File Book"
@@ -251,8 +239,7 @@ func TestJourneyALongBookChaptered(t *testing.T) {
 		if _, listed := unembedded(t, s.name, id); !listed {
 			t.Fatal("audit_unembedded does not list a book that was never embedded")
 		}
-		// the server writes an m4b's publisher as its copyright, which a scan
-		// does not read back as the publisher; it must not count as stale
+		// the server writes an m4b's publisher as its copyright, which a scan does not read back as the publisher; it must not count as stale
 		embed(t, s.name, id, map[string]any{"item": id})
 		if got := longBookChapters(t, id); !slices.Equal(got, before) {
 			t.Errorf("chapters after the embed and its rescan = %v, want %v", got, before)

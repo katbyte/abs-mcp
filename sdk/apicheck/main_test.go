@@ -23,8 +23,8 @@ const routerJS = `
     this.router.put('/series/:id', SeriesController.update.bind(this))
 `
 
-// documentJSON is a cut of the API document: a parameter in braces, a route with and without its optional parameter, and a route the server
-// does not route through the API router.
+// documentJSON is a cut of the API document: a parameter in braces, a route with and without its optional parameter, and a route the server does not
+// route through the API router.
 const documentJSON = `{"paths": {
   "/api/libraries": {"get": {}, "post": {}},
   "/api/items/{id}": {"delete": {}},

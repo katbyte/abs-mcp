@@ -18,10 +18,8 @@ import (
 func registerServerTools(r *registry) {
 	gen := r.gen
 
-	// totals are a nested object rather than flat fields so their absence is a
-	// single unambiguous fact. Flat and omitempty could not tell "this key may
-	// not ask" from the perfectly ordinary answers of no podcasts and nobody
-	// listening.
+	// totals are a nested object rather than flat fields so their absence is a single unambiguous fact. Flat and omitempty could not tell "this key
+	// may not ask" from the perfectly ordinary answers of no podcasts and nobody listening.
 	type totalsOut struct {
 		Books        int   `json:"books"`
 		Podcasts     int   `json:"podcasts"`
@@ -66,8 +64,7 @@ func registerServerTools(r *registry) {
 
 		out := infoOut{
 			Version: status.ServerVersion,
-			// both change what a caller can expect: a server ahead of the
-			// client may answer with things it does not read
+			// both change what a caller can expect: a server ahead of the client may answer with things it does not read
 			AbsMCPVersion: version.Version,
 			URL:           gen.Client.BaseURL,
 			User:          me.Username,
@@ -87,8 +84,7 @@ func registerServerTools(r *registry) {
 		if providers.Providers != nil {
 			out.BookProviders, out.PodcastProviders = providerValues(providers.Providers.Books), providerValues(providers.Providers.Podcasts)
 		}
-		// the totals are admin-only, and this is the one tool that has to answer
-		// for any key: a key the server refuses them is told so, as it would
+		// the totals are admin-only, and this is the one tool that has to answer for any key: a key the server refuses them is told so, as it would
 		// read the silence as an empty server; any other failure is an error
 		st, err := client.Record(gen.StatsGetServerStats(ctx))
 		switch {
@@ -304,8 +300,7 @@ func registerServerTools(r *registry) {
 		if len(after) == 0 {
 			return nil, backupCreateOut{}, errors.New("the server accepted the backup but lists none afterwards")
 		}
-		// the one made is the newest; its id can be one listed before, when
-		// it replaced a backup made earlier in the same minute
+		// the one made is the newest; its id can be one listed before, when it replaced a backup made earlier in the same minute
 		newest := slices.MaxFunc(after, func(a, b abs.Backup) int { return a.CreatedAt.Compare(b.CreatedAt.Time) })
 		out := backupCreateOut{Created: backupRows([]abs.Backup{newest})[0], Backups: backupRows(after)}
 		kept := map[string]bool{}
@@ -367,8 +362,7 @@ func registerServerTools(r *registry) {
 	})
 }
 
-// logLevels are the server's levels a caller can ask for the log from; NOTE,
-// the server's own level for what it always says, and FATAL are above all.
+// logLevels are the server's levels a caller can ask for the log from; NOTE, the server's own level for what it always says, and FATAL are above all.
 var logLevels = map[string]int{"debug": 1, "info": 2, "warn": 3, "error": 4}
 
 const (

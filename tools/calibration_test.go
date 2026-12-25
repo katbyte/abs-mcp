@@ -1,24 +1,17 @@
 //go:build calibration
 
-// The by-ear check against real speech. go run ./lib/audiosample/calibration fetches
-// LibriVox's readings of Alice's Adventures in Wonderland - six complete solo
-// readings, two abridged, a full cast, a group reading, and one of the solo
-// readers on Treasure Island - into ABS_CALIBRATION_DIR. This makes copies
-// of two of the solo readings the ways a library collects them: re-encoded
-// at another bitrate and in other codecs, played faster, pitched down,
-// quieter, compressed, down a phone line, under noise, with the intro cut,
-// and split into twice the files. Then every copy is compared with its
-// original (the same recording) and every reading with every other (the
-// same words in another voice, the hardest case: among them the same reader
-// twice, years apart, and the same reader on another book), and the scores
-// of each kind are reported so the thresholds in compare_audio.go can be
-// read off them with a margin, and checked whenever the method changes.
+// The by-ear check against real speech. go run ./lib/audiosample/calibration fetches LibriVox's readings of Alice's Adventures in Wonderland - six
+// complete solo readings, two abridged, a full cast, a group reading, and one of the solo readers on Treasure Island - into ABS_CALIBRATION_DIR. This
+// makes copies of two of the solo readings the ways a library collects them: re-encoded at another bitrate and in other codecs, played faster,
+// pitched down, quieter, compressed, down a phone line, under noise, with the intro cut, and split into twice the files. Then every copy is compared
+// with its original (the same recording) and every reading with every other (the same words in another voice, the hardest case: among them the same
+// reader twice, years apart, and the same reader on another book), and the scores of each kind are reported so the thresholds in compare_audio.go can
+// be read off them with a margin, and checked whenever the method changes.
 //
 //	go run ./lib/audiosample/calibration
 //	ABS_CALIBRATION_DIR=~/.cache/abs-mcp/calibration go test -tags calibration -run Calibration -v -timeout 2h ./tools/
 //
-// ABS_CALIBRATION_POINTS, _STRETCH, _REACH and _SPEED try another
-// configuration; ABS_CALIBRATION_ONLY=same,different,abridged runs some kinds;
+// ABS_CALIBRATION_POINTS, _STRETCH, _REACH and _SPEED try another configuration; ABS_CALIBRATION_ONLY=same,different,abridged runs some kinds;
 // ABS_CALIBRATION_PARTIAL=1 leaves out a recording not all fetched yet.
 package tools
 
@@ -72,8 +65,7 @@ type calBook struct {
 	book               *audiosample.Book
 }
 
-// calVariant is one way a library holds a copy of a recording: a name, and
-// how ffmpeg makes it from the original's files, as one file or per chapter.
+// calVariant is one way a library holds a copy of a recording: a name, and how ffmpeg makes it from the original's files, as one file or per chapter.
 type calVariant struct {
 	name   string
 	single bool     // the whole book in one file
@@ -97,8 +89,7 @@ var calVariants = []calVariant{
 	{name: "split-halves", ext: "mp3", halves: true, args: []string{"-c:a", "libmp3lame", "-b:a", "48k"}},
 }
 
-// calHour is how much of a reading the copies are made from: the first
-// chapters adding up to at least this, so making them takes minutes.
+// calHour is how much of a reading the copies are made from: the first chapters adding up to at least this, so making them takes minutes.
 const calHour = 3600.0
 
 func TestCalibration(t *testing.T) {
@@ -140,8 +131,7 @@ func TestCalibration(t *testing.T) {
 	t.Logf("config: %+v", cfg)
 	ctx := t.Context()
 
-	// the readings as fetched, whole; one not all here yet is left out
-	// with ABS_CALIBRATION_PARTIAL set, and otherwise stops the run
+	// the readings as fetched, whole; one not all here yet is left out with ABS_CALIBRATION_PARTIAL set, and otherwise stops the run
 	readings := make([]*calBook, 0, len(m.Recordings))
 	byID := map[int]*calBook{}
 	m.Recordings = slices.DeleteFunc(m.Recordings, func(r calRecording) bool {
@@ -187,9 +177,7 @@ func TestCalibration(t *testing.T) {
 		for _, v := range variants {
 			pairs = append(pairs, pair{"same", base, v})
 		}
-		// two copies of one recording that are both not the original: the
-		// faster and the compressed, the slower and the noisy, the m4b and
-		// the split
+		// two copies of one recording that are both not the original: the faster and the compressed, the slower and the noisy, the m4b and the split
 		pairs = append(pairs, pair{"same", variants[3], variants[6]}, pair{"same", variants[4], variants[8]}, pair{"same", variants[1], variants[10]})
 		// another reading against a copy, not only against the original
 		for _, other := range []int{4240, 13477} {
@@ -208,8 +196,7 @@ func TestCalibration(t *testing.T) {
 			pairs = append(pairs, pair{kind, readings[i], readings[j]})
 		}
 	}
-	// the same reader twice: a chapter of the group reading against the same
-	// chapter of the reader's own later recording, alone, so every stretch
+	// the same reader twice: a chapter of the group reading against the same chapter of the reader's own later recording, alone, so every stretch
 	// lands in her voice saying the same words
 	for _, g := range m.Recordings {
 		if g.Kind != "group" {
@@ -375,8 +362,7 @@ func (r calRecording) reader() string {
 	return cmp.Or(r.Reader, "various")
 }
 
-// makeVariants makes every calVariant of the given chapters of r under
-// dir/variants, unless it is already there, and returns them as books in
+// makeVariants makes every calVariant of the given chapters of r under dir/variants, unless it is already there, and returns them as books in
 // calVariants order.
 func makeVariants(ctx context.Context, t *testing.T, dir string, r calRecording, paths []string) []*calBook {
 	t.Helper()

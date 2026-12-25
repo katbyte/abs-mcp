@@ -1,14 +1,10 @@
-// Package audiosample reads stretches of a book's audio from an
-// Audiobookshelf server: seconds or minutes from anywhere in the book, as
-// mono PCM at the rate asked for, across its files in play order. It is the
-// groundwork for anything that listens to a book rather than reading its
-// metadata - comparing two copies, transcribing a passage - and it holds the
-// loudness envelope and the matching that compare two stretches.
+// Package audiosample reads stretches of a book's audio from an Audiobookshelf server: seconds or minutes from anywhere in the book, as mono PCM at
+// the rate asked for, across its files in play order. It is the groundwork for anything that listens to a book rather than reading its metadata -
+// comparing two copies, transcribing a passage - and it holds the loudness envelope and the matching that compare two stretches.
 //
-// ffmpeg does the decoding and reads the server's file route itself, seeking
-// with byte ranges, so only the stretch asked for crosses the network. The API
-// key never goes on ffmpeg's command line, where ps would show it: ffmpeg is
-// pointed at a proxy on 127.0.0.1, inside this process, which adds the key.
+// ffmpeg does the decoding and reads the server's file route itself, seeking with byte ranges, so only the stretch asked for crosses the network. The
+// API key never goes on ffmpeg's command line, where ps would show it: ffmpeg is pointed at a proxy on 127.0.0.1, inside this process, which adds the
+// key.
 package audiosample
 
 import (
@@ -43,8 +39,7 @@ import (
 // ErrNoFFmpeg is returned by New when ffmpeg is not on the PATH.
 var ErrNoFFmpeg = errors.New("ffmpeg is not installed or not on the PATH: reading a book's audio needs it")
 
-// Track is one audio file of a book: where it starts in the whole book and
-// how long it runs, in seconds.
+// Track is one audio file of a book: where it starts in the whole book and how long it runs, in seconds.
 type Track struct {
 	FileID   string // the file's ino, which the server's file route takes
 	Start    float64
@@ -66,10 +61,8 @@ func (b *Book) Duration() float64 {
 	return last.Start + last.Duration
 }
 
-// BookOf reads an item's play order from its expanded record: the server's
-// own track list, which leaves excluded files out and carries each file's
-// start, or, when the item came without one, its included audio files in
-// index order, which is what the server builds the list from.
+// BookOf reads an item's play order from its expanded record: the server's own track list, which leaves excluded files out and carries each file's
+// start, or, when the item came without one, its included audio files in index order, which is what the server builds the list from.
 func BookOf(it *abs.LibraryItemExpanded) (*Book, error) {
 	if it.IsPodcast() {
 		return nil, fmt.Errorf("%q is a podcast: its audio is its episodes, not one book", it.Title())
@@ -105,10 +98,8 @@ func BookOf(it *abs.LibraryItemExpanded) (*Book, error) {
 	return b, nil
 }
 
-// Sampler decodes stretches of books through ffmpeg. It serves ffmpeg the
-// server's file route through a proxy on 127.0.0.1 while it is open, so it
-// must be closed. The proxy answers only under a random path, and only for
-// the items this sampler was asked to read.
+// Sampler decodes stretches of books through ffmpeg. It serves ffmpeg the server's file route through a proxy on 127.0.0.1 while it is open, so it
+// must be closed. The proxy answers only under a random path, and only for the items this sampler was asked to read.
 type Sampler struct {
 	gen    *abs.Client
 	ffmpeg string
@@ -126,8 +117,7 @@ type Sampler struct {
 	stopped error            // why the proxy stopped serving, when it did before Close
 }
 
-// New starts a sampler reading through gen. It fails with ErrNoFFmpeg when
-// ffmpeg is not installed.
+// New starts a sampler reading through gen. It fails with ErrNoFFmpeg when ffmpeg is not installed.
 func New(ctx context.Context, gen *abs.Client) (*Sampler, error) {
 	bin, err := exec.LookPath("ffmpeg")
 	if err != nil {
@@ -165,11 +155,9 @@ func New(ctx context.Context, gen *abs.Client) (*Sampler, error) {
 	return s, nil
 }
 
-// smallBuffers keeps the proxy's side of each connection to ffmpeg to a
-// small send buffer. ffmpeg reads the start of a file, then hangs up and asks
-// for the stretch it wants; whatever the proxy has pushed into the socket by
-// then was fetched from the server for nothing, and on loopback the kernel's
-// own sizing lets that run to megabytes.
+// smallBuffers keeps the proxy's side of each connection to ffmpeg to a small send buffer. ffmpeg reads the start of a file, then hangs up and asks
+// for the stretch it wants; whatever the proxy has pushed into the socket by then was fetched from the server for nothing, and on loopback the
+// kernel's own sizing lets that run to megabytes.
 type smallBuffers struct{ net.Listener }
 
 func (l smallBuffers) Accept() (net.Conn, error) {
@@ -180,10 +168,8 @@ func (l smallBuffers) Accept() (net.Conn, error) {
 	return c, err
 }
 
-// NewFiles is a sampler over files on this machine rather than a server's:
-// each Track's FileID is a path. It is what the calibration reads a corpus
-// through, and what reads a book before it is on a server. It fails with
-// ErrNoFFmpeg when ffmpeg is not installed.
+// NewFiles is a sampler over files on this machine rather than a server's: each Track's FileID is a path. It is what the calibration reads a corpus
+// through, and what reads a book before it is on a server. It fails with ErrNoFFmpeg when ffmpeg is not installed.
 func NewFiles() (*Sampler, error) {
 	bin, err := exec.LookPath("ffmpeg")
 	if err != nil {
@@ -192,8 +178,8 @@ func NewFiles() (*Sampler, error) {
 	return &Sampler{ffmpeg: bin, items: map[string]bool{}, failed: map[string]error{}, local: true}, nil
 }
 
-// BookFromFiles is a book made of audio files on this machine, in the order
-// given, for a sampler from NewFiles: each file's length comes from ffprobe.
+// BookFromFiles is a book made of audio files on this machine, in the order given, for a sampler from NewFiles: each file's length comes from
+// ffprobe.
 func BookFromFiles(ctx context.Context, id string, paths []string) (*Book, error) {
 	probe, err := exec.LookPath("ffprobe")
 	if err != nil {
@@ -234,12 +220,9 @@ func (s *Sampler) Close() error {
 // BytesRead is how many bytes of audio files the server has sent so far.
 func (s *Sampler) BytesRead() int64 { return s.read.Load() }
 
-// Read decodes length seconds of the book from start seconds in, as mono
-// 16-bit PCM at rate samples a second, crossing from file to file in play
-// order. ffmpeg seeks each file itself (-ss before -i), which over http is a
-// ranged request, so only the stretch and the file's header are fetched;
-// in an mp3 the seek lands where the file's table of contents or its bitrate
-// says, which can be a second or so off. A stretch running past the end of
+// Read decodes length seconds of the book from start seconds in, as mono 16-bit PCM at rate samples a second, crossing from file to file in play
+// order. ffmpeg seeks each file itself (-ss before -i), which over http is a ranged request, so only the stretch and the file's header are fetched;
+// in an mp3 the seek lands where the file's table of contents or its bitrate says, which can be a second or so off. A stretch running past the end of
 // the book comes back short.
 func (s *Sampler) Read(ctx context.Context, b *Book, start, length float64, rate int) ([]int16, error) {
 	out := make([]int16, 0, int(max(length, 0)*float64(max(rate, 0))))
@@ -253,10 +236,8 @@ func (s *Sampler) Read(ctx context.Context, b *Book, start, length float64, rate
 	return out, nil
 }
 
-// Stream is Read handing the samples to fn as ffmpeg decodes them, a chunk
-// at a time, rather than holding the whole stretch: an hour at 4 kHz is
-// 29 MB. fn must not keep the slice past the call. An error from fn stops
-// the read and is returned.
+// Stream is Read handing the samples to fn as ffmpeg decodes them, a chunk at a time, rather than holding the whole stretch: an hour at 4 kHz is 29
+// MB. fn must not keep the slice past the call. An error from fn stops the read and is returned.
 func (s *Sampler) Stream(ctx context.Context, b *Book, start, length float64, rate int, fn func(pcm []int16) error) error {
 	if rate <= 0 || length <= 0 {
 		return fmt.Errorf("a stretch needs a positive rate and length, not %d Hz for %gs", rate, length)
@@ -281,12 +262,10 @@ func (s *Sampler) Stream(ctx context.Context, b *Book, start, length float64, ra
 	return nil
 }
 
-// decodeShortBy is how many seconds a file's stretch may come back short of
-// what was asked before it is an error.
+// decodeShortBy is how many seconds a file's stretch may come back short of what was asked before it is an error.
 const decodeShortBy = 2
 
-// Health is how a stretch of one file decoded: how much audio came back, and
-// what ffmpeg complained of on the way.
+// Health is how a stretch of one file decoded: how much audio came back, and what ffmpeg complained of on the way.
 type Health struct {
 	Seconds    float64  // audio decoded
 	Complaints int      // lines ffmpeg wrote at its error level
@@ -294,14 +273,11 @@ type Health struct {
 	Failed     string   // why ffmpeg gave up on the file, when it did
 }
 
-// checkRate is the rate a check decodes at: enough to decode every frame,
-// little enough to cost nothing to hold.
+// checkRate is the rate a check decodes at: enough to decode every frame, little enough to cost nothing to hold.
 const checkRate = 8000
 
-// Check decodes length seconds of one file of an item from off seconds in
-// and says how it went. What is wrong with the file - ffmpeg failing on it,
-// complaining of it, or running out of it early - is in the Health; an
-// error is the server or the proxy failing, which says nothing of the file.
+// Check decodes length seconds of one file of an item from off seconds in and says how it went. What is wrong with the file - ffmpeg failing on it,
+// complaining of it, or running out of it early - is in the Health; an error is the server or the proxy failing, which says nothing of the file.
 func (s *Sampler) Check(ctx context.Context, itemID, fileID string, off, length float64) (Health, error) {
 	if length <= 0 {
 		return Health{}, fmt.Errorf("a check needs a positive length, not %gs", length)
@@ -320,29 +296,23 @@ func (s *Sampler) Check(ctx context.Context, itemID, fileID string, off, length 
 	return h, err
 }
 
-// decode runs ffmpeg over one file of the book, from off seconds in for n
-// seconds, handing the samples to fn. With h, it is a check: what ffmpeg
-// says of the file goes in h rather than coming back as an error, and only
-// the server, the proxy or the context failing is one.
+// decode runs ffmpeg over one file of the book, from off seconds in for n seconds, handing the samples to fn. With h, it is a check: what ffmpeg says
+// of the file goes in h rather than coming back as an error, and only the server, the proxy or the context failing is one.
 func (s *Sampler) decode(ctx context.Context, itemID, fileID string, off, n float64, rate int, fn func([]int16) error, h *Health) error {
-	// the decode's number rides along, so what the proxy meets fetching the
-	// file is this decode's to report
+	// the decode's number rides along, so what the proxy meets fetching the file is this decode's to report
 	read := strconv.FormatInt(s.reads.Add(1), 10)
 	src := s.base + "/" + itemID + "/" + fileID + "?read=" + read
 	if s.local {
 		src = fileID
 	}
-	// -nostdin: ffmpeg otherwise reads the caller's stdin for keystrokes,
-	// which in stdio mode is the MCP session itself. fastseek: without it
-	// ffmpeg reaches a point in an mp3 by reading the file up to it, the whole
-	// book over the network; with it, one ranged request to where the table
-	// of contents or the bitrate puts it, near enough for a stretch of speech
+	// -nostdin: ffmpeg otherwise reads the caller's stdin for keystrokes, which in stdio mode is the MCP session itself. fastseek: without it ffmpeg
+	// reaches a point in an mp3 by reading the file up to it, the whole book over the network; with it, one ranged request to where the table of
+	// contents or the bitrate puts it, near enough for a stretch of speech
 	args := []string{"-nostdin", "-hide_banner", "-loglevel", "error", "-fflags", "+fastseek"}
 	if off > 0 {
 		args = append(args, "-ss", strconv.FormatFloat(off, 'f', 3, 64))
 	}
-	// a quarter second more than wanted, cut off below: the resampler holds
-	// back its last few milliseconds, and each file's stretch would otherwise
+	// a quarter second more than wanted, cut off below: the resampler holds back its last few milliseconds, and each file's stretch would otherwise
 	// come up short and the ones after it start early
 	args = append(args, "-i", src, "-t", strconv.FormatFloat(n+0.25, 'f', 3, 64),
 		"-vn", "-ac", "1", "-ar", strconv.Itoa(rate), "-f", "s16le", "pipe:1")
@@ -422,8 +392,7 @@ func (s *Sampler) decode(ctx context.Context, itemID, fileID string, off, n floa
 	switch {
 	case waitErr != nil && ctx.Err() != nil:
 		return context.Cause(ctx)
-	// a file the server refused or broke off is the reason, whether ffmpeg
-	// failed on it or decoded what it got and came back short
+	// a file the server refused or broke off is the reason, whether ffmpeg failed on it or decoded what it got and came back short
 	case fetch != nil:
 		return fmt.Errorf("reading file %s of item %s: %w", fileID, itemID, fetch)
 	case waitErr != nil && stopped != nil:
@@ -432,10 +401,8 @@ func (s *Sampler) decode(ctx context.Context, itemID, fileID string, off, n floa
 		return fmt.Errorf("ffmpeg could not decode file %s of item %s: %w: %s", fileID, itemID, waitErr, msg[:min(len(msg), 300)])
 	case drainErr != nil:
 		return fmt.Errorf("reading what ffmpeg decoded from file %s of item %s: %w", fileID, itemID, drainErr)
-	// the stretch was cut to the file's length as the server gives it, so
-	// coming back short is the file ending early: a stretch of silence
-	// taken for audio would lower a comparison without a word. A second or
-	// two is a seek landing late, or an encoder's padding
+	// the stretch was cut to the file's length as the server gives it, so coming back short is the file ending early: a stretch of silence taken for
+	// audio would lower a comparison without a word. A second or two is a seek landing late, or an encoder's padding
 	case want-got > decodeShortBy*rate:
 		return fmt.Errorf("file %s of item %s ended %.1fs into a %.1fs stretch starting %.1fs in, short of the length the server gives it", fileID, itemID, float64(got)/float64(rate), n, off)
 	}
@@ -450,8 +417,7 @@ func (s *Sampler) forget(read string) {
 	s.mu.Unlock()
 }
 
-// fail records what went wrong fetching a file for a decode, the first
-// thing only.
+// fail records what went wrong fetching a file for a decode, the first thing only.
 func (s *Sampler) fail(read string, err error) {
 	if read == "" {
 		return // not one of ours: ffmpeg always sends the number
@@ -463,8 +429,7 @@ func (s *Sampler) fail(read string, err error) {
 	s.mu.Unlock()
 }
 
-// readErr is a response body that keeps the error a read of it ended with,
-// other than its end.
+// readErr is a response body that keeps the error a read of it ended with, other than its end.
 type readErr struct {
 	r   io.Reader
 	err error
@@ -478,8 +443,7 @@ func (e *readErr) Read(p []byte) (int, error) {
 	return n, err
 }
 
-// serve is the proxy: GET /<secret>/<item>/<file> is the server's file route
-// for that item and file, with the key added and the Range passed through.
+// serve is the proxy: GET /<secret>/<item>/<file> is the server's file route for that item and file, with the key added and the Range passed through.
 func (s *Sampler) serve(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/"), "/")
 	if len(parts) != 3 || subtle.ConstantTimeCompare([]byte(parts[0]), []byte(s.secret)) != 1 {
@@ -507,8 +471,7 @@ func (s *Sampler) serve(w http.ResponseWriter, r *http.Request) {
 		if code := httpc.StatusCode(err); code != 0 {
 			status = code
 		}
-		// a range past the end is ffmpeg probing, not the server refusing;
-		// and a request ffmpeg gave up on is not the server failing
+		// a range past the end is ffmpeg probing, not the server refusing; and a request ffmpeg gave up on is not the server failing
 		if status != http.StatusRequestedRangeNotSatisfiable && r.Context().Err() == nil {
 			s.fail(read, err)
 		}
@@ -525,10 +488,8 @@ func (s *Sampler) serve(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.WriteHeader(resp.StatusCode)
-	// ffmpeg hangs up once it has its stretch, which ends the copy with a
-	// write that fails or a read cancelled with the request: neither is the
-	// server's doing. A read failing while ffmpeg still waits is, and the
-	// audio it was reading comes back short
+	// ffmpeg hangs up once it has its stretch, which ends the copy with a write that fails or a read cancelled with the request: neither is the
+	// server's doing. A read failing while ffmpeg still waits is, and the audio it was reading comes back short
 	body := &readErr{r: reply}
 	n, _ := io.Copy(w, body) // a failed write is ffmpeg hanging up; a failed read is kept in body.err
 	s.read.Add(n)

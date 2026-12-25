@@ -7,8 +7,7 @@ import (
 	"testing"
 )
 
-// A page of unmatched books goes to the provider once each and comes back as
-// one scored row per book; nothing is written.
+// A page of unmatched books goes to the provider once each and comes back as one scored row per book; nothing is written.
 func TestItemMatchBatch(t *testing.T) {
 	t.Parallel()
 
@@ -61,8 +60,7 @@ func TestItemMatchBatch(t *testing.T) {
 	if _, next := out["next_offset"]; next || num(t, out["offset"]) != 0 {
 		t.Errorf("offset %v, next_offset %v on the only window", out["offset"], out["next_offset"])
 	}
-	// Killingly: the US store first (an edition), then the Canadian one (exact,
-	// stop); the other book: both stores, nothing fits at either
+	// Killingly: the US store first (an edition), then the Canadian one (exact, stop); the other book: both stores, nothing fits at either
 	if got := f.requests("/api/search/books"); len(got) != 4 {
 		t.Errorf("%d provider searches, want two per book", len(got))
 	}
@@ -108,8 +106,7 @@ func TestItemMatchBatch(t *testing.T) {
 	}
 }
 
-// item_match_batch takes an offset the way library_items does: one that is
-// not a whole window is honoured, and next_offset is where the next starts.
+// item_match_batch takes an offset the way library_items does: one that is not a whole window is honoured, and next_offset is where the next starts.
 func TestItemMatchBatchOffset(t *testing.T) {
 	t.Parallel()
 
@@ -138,8 +135,7 @@ func TestItemMatchBatchOffset(t *testing.T) {
 	}
 }
 
-// applied counts the books a batch changed, not the rows it sent: a preview
-// changes nothing, and neither does a match with nothing new or one that
+// applied counts the books a batch changed, not the rows it sent: a preview changes nothing, and neither does a match with nothing new or one that
 // found nothing.
 func TestItemMatchApplyBatchCountsWhatChanged(t *testing.T) {
 	t.Parallel()
@@ -183,8 +179,7 @@ func TestItemMatchApplyBatchCountsWhatChanged(t *testing.T) {
 	}
 }
 
-// Applying a window's rows takes those books out of missing:asin and the
-// listing closes up behind them, so next_offset would skip as many books as
+// Applying a window's rows takes those books out of missing:asin and the listing closes up behind them, so next_offset would skip as many books as
 // were applied: the answer says to ask for the same offset again.
 func TestItemMatchBatchSaysToAskForTheOffsetAgain(t *testing.T) {
 	t.Parallel()
@@ -212,8 +207,7 @@ func TestItemMatchBatchSaysToAskForTheOffsetAgain(t *testing.T) {
 	}
 }
 
-// A tolerance wide enough takes in the shorter editions it is there to tell
-// apart, so every row comes back exact.
+// A tolerance wide enough takes in the shorter editions it is there to tell apart, so every row comes back exact.
 func TestItemMatchBatchBoundsTheTolerance(t *testing.T) {
 	t.Parallel()
 
@@ -233,8 +227,7 @@ func TestItemMatchBatchBoundsTheTolerance(t *testing.T) {
 	}
 }
 
-// A row's hold on its book is let go however the row ends: one left behind
-// by a panic, which the server now survives, stalled every later edit of the
+// A row's hold on its book is let go however the row ends: one left behind by a panic, which the server now survives, stalled every later edit of the
 // book for good.
 func TestARowThatPanicsLetsGoOfItsBook(t *testing.T) {
 	t.Parallel()

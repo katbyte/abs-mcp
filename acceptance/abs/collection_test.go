@@ -93,8 +93,7 @@ func TestPlaylistMethods(t *testing.T) {
 	}
 }
 
-// A collection and a playlist are lists in an order, and each takes a new
-// one: what was added last can be put first.
+// A collection and a playlist are lists in an order, and each takes a new one: what was added last can be put first.
 func TestCollectionAndPlaylistOrder(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)

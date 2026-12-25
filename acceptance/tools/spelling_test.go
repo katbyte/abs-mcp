@@ -10,10 +10,9 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// metadata_rename merges a group audit_spelling found, whichever field it is
-// in. The fixtures are deliberately consistent, so each case here introduces
-// the divergence, merges it away, and puts the fixture back the way it found
-// it. Tags and narrators are renamed in server_test.go and catalog_test.go.
+// metadata_rename merges a group audit_spelling found, whichever field it is in. The fixtures are deliberately consistent, so each case here
+// introduces the divergence, merges it away, and puts the fixture back the way it found it. Tags and narrators are renamed in server_test.go and
+// catalog_test.go.
 
 func TestMetadataRenameLanguage(t *testing.T) {
 	const item = "Abaddon's Gate"
@@ -67,12 +66,10 @@ func TestMetadataRenamePublisher(t *testing.T) {
 	}
 }
 
-// A language two podcasts and a book carry, renamed in one sweep: the shows
-// change with the book. The server's batch update is written for books and
+// A language two podcasts and a book carry, renamed in one sweep: the shows change with the book. The server's batch update is written for books and
 // fails on a podcast, so the shows are sent on their own.
 func TestMetadataRenameLanguageOnPodcasts(t *testing.T) {
-	// a show subscribed from a feed beside the two laid out on disk: the
-	// server holds more about one it follows
+	// a show subscribed from a feed beside the two laid out on disk: the server holds more about one it follows
 	feed := showServe(t, "zzyzx-tongue.test", "Zzyzx Tongue Show",
 		feedItem{guid: "zzyzx-tongue-1", title: "Zzyzx Tongue One", published: time.Now().Add(-24 * time.Hour)})
 	showSubscribe(t, feed, "Zzyzx Tongue Show", 1)
@@ -169,8 +166,7 @@ func TestMetadataRemoveGenre(t *testing.T) {
 	}
 }
 
-// refusals: an unknown field, a missing from or to, both to and remove, a
-// scoped rename of a server-wide field, and a value nothing carries.
+// refusals: an unknown field, a missing from or to, both to and remove, a scoped rename of a server-wide field, and a value nothing carries.
 func TestMetadataRenameRefusals(t *testing.T) {
 	for _, args := range []map[string]any{
 		{"field": "nope", "from": "a", "to": "b"},

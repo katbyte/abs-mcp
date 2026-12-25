@@ -11,13 +11,10 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// The numbering section of audit_series: does each book's series number agree
-// with the number in its own folder, and is it in the series its folder says?
-// A collector's folders are the ground truth they typed by hand: "The
-// Hitchhiker's Guide to the Galaxy - 1 - The Hitchhiker's Guide to the Galaxy"
-// sat at #4 in the series, and "The Executioner and Her Way of Life, Vol. 02"
-// sat in no series at all, and the gaps audit, which only looks for numbers
-// that are absent, saw a gap at #2 and nothing else.
+// The numbering section of audit_series: does each book's series number agree with the number in its own folder, and is it in the series its folder
+// says? A collector's folders are the ground truth they typed by hand: "The Hitchhiker's Guide to the Galaxy - 1 - The Hitchhiker's Guide to the
+// Galaxy" sat at #4 in the series, and "The Executioner and Her Way of Life, Vol. 02" sat in no series at all, and the gaps audit, which only looks
+// for numbers that are absent, saw a gap at #2 and nothing else.
 
 type numberingFinding struct {
 	ID           string `json:"id"`
@@ -37,8 +34,7 @@ var (
 	folderLead   = regexp.MustCompile(`^(\d{1,3})\s+[-–.]\s+`) // "03 - Title" inside a series folder
 )
 
-// folderNumber reads the sequence a folder name carries, and the series name
-// when the folder spells it out before the number.
+// folderNumber reads the sequence a folder name carries, and the series name when the folder spells it out before the number.
 func folderNumber(relPath string) (series, number string) {
 	folder := relPath
 	if i := strings.LastIndex(folder, "/"); i >= 0 {
@@ -56,10 +52,8 @@ func folderNumber(relPath string) (series, number string) {
 	return "", ""
 }
 
-// parentFolder is the name of the folder an item sits in, which in a
-// series-organised library is the series: "Mistborn" for "Brandon
-// Sanderson/Mistborn/01 - The Final Empire". The whole parent path would be
-// "Brandon Sanderson/Mistborn", which names no series at all.
+// parentFolder is the name of the folder an item sits in, which in a series-organised library is the series: "Mistborn" for "Brandon
+// Sanderson/Mistborn/01 - The Final Empire". The whole parent path would be "Brandon Sanderson/Mistborn", which names no series at all.
 func parentFolder(relPath string) string {
 	if dir := path.Dir(strings.Trim(relPath, "/")); dir != "." {
 		return path.Base(dir)
@@ -77,8 +71,7 @@ func sameNumber(a, b string) bool {
 	return fa == fb
 }
 
-// seriesKey is how two series names are the same series: spelling aside and
-// the article set aside, as audit_series names does.
+// seriesKey is how two series names are the same series: spelling aside and the article set aside, as audit_series names does.
 func seriesKey(name string) string {
 	return vocabKey("series", name)
 }
@@ -107,8 +100,7 @@ func newNumberingCollector() *numberingCollector {
 	return &numberingCollector{names: map[string]string{}, seqs: map[string]map[float64]bool{}, widths: map[string]int{}}
 }
 
-// sequences is every number present under any of the series keys, sorted:
-// what a series holds once its spellings are read as one.
+// sequences is every number present under any of the series keys, sorted: what a series holds once its spellings are read as one.
 func (c *numberingCollector) sequences(keys ...string) []float64 {
 	seen := map[float64]bool{}
 	for _, k := range keys {
@@ -124,13 +116,10 @@ func (c *numberingCollector) sequences(keys ...string) []float64 {
 	return out
 }
 
-// padWidth is how many digits the series writes its whole numbers in: one
-// under ten, two from ten, three from a hundred, so "#2" sits beside "#9"
-// and "#02" beside "#12". That is the collector's convention, fixed rather
-// than read from how the series happens to be written: every series past
-// nine books is zero-padded. The highest number decides, not the count, so a
-// series with gaps pads the same as a complete one; a number far from the
-// rest (#2019 beside #1 to #12, see splitOutliers) does not decide it.
+// padWidth is how many digits the series writes its whole numbers in: one under ten, two from ten, three from a hundred, so "#2" sits beside "#9" and
+// "#02" beside "#12". That is the collector's convention, fixed rather than read from how the series happens to be written: every series past nine
+// books is zero-padded. The highest number decides, not the count, so a series with gaps pads the same as a complete one; a number far from the rest
+// (#2019 beside #1 to #12, see splitOutliers) does not decide it.
 func (c *numberingCollector) padWidth(seriesKey string) int {
 	if w, ok := c.widths[seriesKey]; ok {
 		return w
@@ -149,10 +138,8 @@ func (c *numberingCollector) padWidth(seriesKey string) int {
 	return w
 }
 
-// styleNumber writes a number the way the series writes its numbers: "2"
-// becomes "02" beside "12", and "02" becomes "2" beside "9". A fraction keeps
-// its fraction, "2.5" beside "12" is "02.5", and a number that is not a
-// number is left alone.
+// styleNumber writes a number the way the series writes its numbers: "2" becomes "02" beside "12", and "02" becomes "2" beside "9". A fraction keeps
+// its fraction, "2.5" beside "12" is "02.5", and a number that is not a number is left alone.
 func (c *numberingCollector) styleNumber(seriesKey, number string) string {
 	number = strings.TrimSpace(number)
 	f, ok := sequenceNumber(number)
@@ -169,11 +156,9 @@ func (c *numberingCollector) styleNumber(seriesKey, number string) string {
 	return whole
 }
 
-// seriesRefsOf is the item's series with numbers, from the structured refs
-// when the item is expanded and from the joined "Name #4, Other #2" string
-// the minified listing carries otherwise. The joined string cannot tell
-// "Love, Death & Robots #2" from two series; seriesAmbiguous says when to
-// fetch the item instead.
+// seriesRefsOf is the item's series with numbers, from the structured refs when the item is expanded and from the joined "Name #4, Other #2" string
+// the minified listing carries otherwise. The joined string cannot tell "Love, Death & Robots #2" from two series; seriesAmbiguous says when to fetch
+// the item instead.
 func seriesRefsOf(it *abs.LibraryItemMinified) []abs.SeriesMinimal {
 	m := it.Media.Metadata
 	if m.Series != nil {
@@ -194,11 +179,9 @@ func seriesRefsOf(it *abs.LibraryItemMinified) []abs.SeriesMinimal {
 	return refs
 }
 
-// seriesAmbiguous reports whether the listing's joined series string could
-// be read more than one way: a comma is both what joins two series and a
-// character a series name may hold. "Foundation #2, Robot #9" is two
-// numbered series; "Love, Death & Robots #2" has a part with no number,
-// which is either an unnumbered series or the front of a name.
+// seriesAmbiguous reports whether the listing's joined series string could be read more than one way: a comma is both what joins two series and a
+// character a series name may hold. "Foundation #2, Robot #9" is two numbered series; "Love, Death & Robots #2" has a part with no number, which is
+// either an unnumbered series or the front of a name.
 func seriesAmbiguous(it *abs.LibraryItemMinified) bool {
 	m := it.Media.Metadata
 	if m.Series != nil || !strings.Contains(m.SeriesName, ", ") {
@@ -212,8 +195,7 @@ func seriesAmbiguous(it *abs.LibraryItemMinified) bool {
 	return false
 }
 
-// add gathers one item from the sweep. One whose series string is
-// ambiguous is held back for resolve, which fetches it.
+// add gathers one item from the sweep. One whose series string is ambiguous is held back for resolve, which fetches it.
 func (c *numberingCollector) add(it *abs.LibraryItemMinified) {
 	if it.IsPodcast() {
 		return
@@ -243,10 +225,8 @@ func (c *numberingCollector) addRefs(n numberedItem) {
 	c.items = append(c.items, n)
 }
 
-// resolve fetches the items add held back, a batch at a time, and reads
-// their series from the record, where each is its own entry. Most books are
-// in one series, or in several with a number in each, so this is a handful
-// of requests.
+// resolve fetches the items add held back, a batch at a time, and reads their series from the record, where each is its own entry. Most books are in
+// one series, or in several with a number in each, so this is a handful of requests.
 func (c *numberingCollector) resolve(ctx context.Context, gen *abs.Client) error {
 	pending := c.pending
 	c.pending = nil
@@ -317,8 +297,7 @@ func (c *numberingCollector) findings() []numberingFinding {
 				out = append(out, numberingFinding{ID: it.ID, Title: it.Title, Path: it.RelPath, Series: inFolderSeries.Name, Sequence: inFolderSeries.Sequence, FolderNumber: number, Problem: "folder_disagrees", Suggest: suggest})
 			}
 		case len(it.Series) > 0 && folderKey == "":
-			// the folder has a number but names no series: check it against
-			// whatever series the item has
+			// the folder has a number but names no series: check it against whatever series the item has
 			if s := it.Series[0]; s.Sequence != "" && !sameNumber(s.Sequence, number) {
 				out = append(out, numberingFinding{ID: it.ID, Title: it.Title, Path: it.RelPath, Series: s.Name, Sequence: s.Sequence, FolderNumber: number, Problem: "folder_disagrees", Suggest: s.Name + " #" + c.styleNumber(seriesKey(s.Name), number)})
 			}

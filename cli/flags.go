@@ -85,11 +85,9 @@ func configureFlags(root *cobra.Command) error {
 
 	readConfigFiles()
 
-	// a config file spells a setting the way the environment does, with or
-	// without the prefix - READ_ONLY or ABS_READ_ONLY for --read-only - and
-	// viper only matches a key spelled as the flag is, so every two-word
-	// setting was ignored. Carried across as defaults, they still lose to a
-	// flag or the environment.
+	// a config file spells a setting the way the environment does, with or without the prefix - READ_ONLY or ABS_READ_ONLY for --read-only - and
+	// viper only matches a key spelled as the flag is, so every two-word setting was ignored. Carried across as defaults, they still lose to a flag
+	// or the environment.
 	for name, env := range m {
 		for _, alt := range []string{strings.ReplaceAll(name, "-", "_"), strings.ToLower(env)} {
 			if alt != name && viper.InConfig(alt) {
@@ -102,10 +100,8 @@ func configureFlags(root *cobra.Command) error {
 	return nil
 }
 
-// readConfigFiles reads ~/.abs-mcp and then ./.abs-mcp over it, key by key:
-// the home file holds the global settings and a project's file changes the
-// ones it names. viper on its own reads only the first file it finds, so a
-// project file that set one thing lost the server and key from home.
+// readConfigFiles reads ~/.abs-mcp and then ./.abs-mcp over it, key by key: the home file holds the global settings and a project's file changes the
+// ones it names. viper on its own reads only the first file it finds, so a project file that set one thing lost the server and key from home.
 func readConfigFiles() {
 	viper.SetConfigType("env")
 
@@ -138,9 +134,8 @@ func readConfigFiles() {
 }
 
 // GetFlags returns the fully populated FlagData.
-// We must unmarshal from Viper instead of using globally bound pflags variables
-// because pflags only parses command-line arguments. Viper merges environment
-// variables (and config files) on top of the CLI flags.
+// We must unmarshal from Viper instead of using globally bound pflags variables because pflags only parses command-line arguments. Viper merges
+// environment variables (and config files) on top of the CLI flags.
 func GetFlags() *FlagData {
 	var f FlagData
 	if err := viper.Unmarshal(&f); err != nil {
@@ -162,12 +157,9 @@ func (f *FlagData) NewClient() (*abs.Client, error) {
 	return abs.New(f.Server, f.Token, client.WithLog(clog.Log))
 }
 
-// DefaultToolsets is what the binary registers when neither --toolsets nor
-// --allow-tools is given: enough to find things and read them, and nothing
-// that writes. The whole surface is around 12,000 tokens of tool definitions
-// before a question is asked, which is a poor thing to spend a client's
-// context on by default. Ask for more with --toolsets, or --toolsets all for
-// everything.
+// DefaultToolsets is what the binary registers when neither --toolsets nor --allow-tools is given: enough to find things and read them, and nothing
+// that writes. The whole surface is around 12,000 tokens of tool definitions before a question is asked, which is a poor thing to spend a client's
+// context on by default. Ask for more with --toolsets, or --toolsets all for everything.
 var DefaultToolsets = []string{"core"}
 
 // CheckAsk refuses --ask beside --read-only: with no tool that changes or deletes there is nothing to ask about.
@@ -179,8 +171,7 @@ func (f *FlagData) CheckAsk() error {
 	return nil
 }
 
-// ToolOptions maps the flags onto the tool registration options. The default
-// toolsets are for a binary told nothing about which tools it is to serve:
+// ToolOptions maps the flags onto the tool registration options. The default toolsets are for a binary told nothing about which tools it is to serve:
 // an allow list with no toolsets beside it is only the tools it names.
 func (f *FlagData) ToolOptions() tools.Options {
 	sets := f.Toolsets
@@ -201,8 +192,7 @@ func (f *FlagData) ToolOptions() tools.Options {
 	}
 }
 
-// auditRulesHelp lists the audit rules --audit-skip takes, each with what it
-// reports.
+// auditRulesHelp lists the audit rules --audit-skip takes, each with what it reports.
 func auditRulesHelp() string {
 	rules := make([]string, 0, len(tools.AuditRules))
 	for _, name := range slices.Sorted(maps.Keys(tools.AuditRules)) {

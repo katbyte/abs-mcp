@@ -164,8 +164,8 @@ func TestEval(t *testing.T) {
 		`unknownCall().length`: "integer",
 		`new (class { constructor() { this.t = 0 } add(n) { this.t += parseFloat(n) } })().t`: "number",
 
-		// maps keyed by data, filled a key at a time, as listening time by day is; a key written out is a field, a list's index adds an item, and
-		// a record with fields of its own written by a key the scan cannot name stays the record
+		// maps keyed by data, filled a key at a time, as listening time by day is; a key written out is a field, a list's index adds an item, and a
+		// record with fields of its own written by a key the scan cannot name stays the record
 		`(() => { const o = { days: {} }; [1].forEach((s) => { if (!o.days[s]) o.days[s] = 0; o.days[s] += 1.5 }); return o })().days`: "record{} of number",
 		`(() => { const o = { items: {} }; [1].forEach((s) => { o.items[s] = { id: s, t: 1 } }); return o })().items`:                  "record{} of record{id,t}",
 		`(() => { const m = {}; m[unknownCall()] = 'a'; return m })()`:                                                                 "record{} of string",
@@ -247,8 +247,8 @@ func TestJSONName(t *testing.T) {
 	}
 }
 
-// A record keeps its name where the scan can tell it is still that record: spread with fields of its own added, or one of two forms its class
-// writes when the other holds every field of it.
+// A record keeps its name where the scan can tell it is still that record: spread with fields of its own added, or one of two forms its class writes
+// when the other holds every field of it.
 func TestRecordNames(t *testing.T) {
 	t.Parallel()
 

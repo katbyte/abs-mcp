@@ -8,15 +8,11 @@ import (
 	"strings"
 )
 
-// One series named in two styles on disk. A collector's folders follow a
-// pattern - "Commonwealth Saga - 02 - Judas Unchained" - until an import
-// drops a book in under its bare title beside them, "Pandora's Star", or one
-// with a double space or an unpadded number. The path audit reads a name
-// through its style, on purpose, and the rest of this audit reads metadata,
-// so nothing saw it. The books of a series that share a folder are compared
-// with each other; where they are written in more than one way, each book
-// not in the library's own style for a series is reported with its name in
-// that style.
+// One series named in two styles on disk. A collector's folders follow a pattern - "Commonwealth Saga - 02 - Judas Unchained" - until an import drops
+// a book in under its bare title beside them, "Pandora's Star", or one with a double space or an unpadded number. The path audit reads a name through
+// its style, on purpose, and the rest of this audit reads metadata, so nothing saw it. The books of a series that share a folder are compared with
+// each other; where they are written in more than one way, each book not in the library's own style for a series is reported with its name in that
+// style.
 
 // folderStyle is how one book folder is written.
 type folderStyle struct {
@@ -36,8 +32,7 @@ var styleWords = map[string]string{
 }
 
 var (
-	// any spacing round the dashes, so a double space is still read as the
-	// style it was meant to be
+	// any spacing round the dashes, so a double space is still read as the style it was meant to be
 	styleNumbered     = regexp.MustCompile(`^(.*?\S)(\s+)[-–](\s+)(\d+(?:\.\d+)?)(\s+)[-–](\s+)(.+)$`)
 	styleSeriesNumber = regexp.MustCompile(`^(.*?\S)(\s+)[-–](\s+)(\d+(?:\.\d+)?)$`)
 	styleLead         = regexp.MustCompile(`^(\d+(?:\.\d+)?)(\s*)[-–.](\s+)(.+)$`)
@@ -74,11 +69,9 @@ type folderMember struct {
 	seq    string
 }
 
-// folderStyleFindings compares the folders of each series that share a
-// parent folder. A series written one way throughout is left alone, whatever
-// the way; one written in more than one is brought to the style the
-// library's other series use most, and within that to a single spacing, one
-// spelling of the series and numbers padded to its widest.
+// folderStyleFindings compares the folders of each series that share a parent folder. A series written one way throughout is left alone, whatever the
+// way; one written in more than one is brought to the style the library's other series use most, and within that to a single spacing, one spelling of
+// the series and numbers padded to its widest.
 func (c *numberingCollector) folderStyleFindings() []numberingFinding {
 	groups := map[string][]folderMember{} // series key + parent folder -> its books there
 	var order []string
@@ -102,8 +95,7 @@ func (c *numberingCollector) folderStyleFindings() []numberingFinding {
 		}
 	}
 
-	// the library's style for a series: the one most books in a series of
-	// two or more are written in, numbered winning a tie as the convention
+	// the library's style for a series: the one most books in a series of two or more are written in, numbered winning a tie as the convention
 	counts := map[string]int{}
 	for _, gk := range order {
 		if members := groups[gk]; len(members) > 1 {
@@ -118,10 +110,8 @@ func (c *numberingCollector) folderStyleFindings() []numberingFinding {
 			house = kind
 		}
 	}
-	// folders pad their numbers by habit, not by the metadata's rule: "- 01 -"
-	// in a four-book series is the collector's own style, so a series' folders
-	// are held to the width they mostly use, and one that shows none to the
-	// width the library's folders mostly use
+	// folders pad their numbers by habit, not by the metadata's rule: "- 01 -" in a four-book series is the collector's own style, so a series'
+	// folders are held to the width they mostly use, and one that shows none to the width the library's folders mostly use
 	houseWidth := commonWidth(order, groups, 2)
 
 	var out []numberingFinding
@@ -139,8 +129,7 @@ func (c *numberingCollector) folderStyleFindings() []numberingFinding {
 				names[m.style.series]++
 			}
 		}
-		// the spelling of the series most of its folders use, else the
-		// metadata's
+		// the spelling of the series most of its folders use, else the metadata's
 		name := members[0].series
 		best := 0
 		for n, count := range names {
@@ -183,8 +172,7 @@ func (c *numberingCollector) folderStyleFindings() []numberingFinding {
 	return out
 }
 
-// commonWidth is the digit count the numbers of the named groups' folders
-// are most often written with, the wider on a tie, or fallback when none is.
+// commonWidth is the digit count the numbers of the named groups' folders are most often written with, the wider on a tie, or fallback when none is.
 func commonWidth(keys []string, groups map[string][]folderMember, fallback int) int {
 	widths := map[int]int{}
 	for _, k := range keys {
@@ -203,8 +191,7 @@ func commonWidth(keys []string, groups map[string][]folderMember, fallback int) 
 	return best
 }
 
-// bookTitle is the book's own title for a new folder name: what follows the
-// number where the folder writes one, else the title the book carries.
+// bookTitle is the book's own title for a new folder name: what follows the number where the folder writes one, else the title the book carries.
 func bookTitle(m *folderMember) string {
 	if (m.style.kind == "numbered" || m.style.kind == "lead") && strings.TrimSpace(m.style.title) != "" {
 		return strings.TrimSpace(m.style.title)
@@ -234,8 +221,7 @@ func styledFolder(style, series, seq string, width int, title string) string {
 	return ""
 }
 
-// paddedNumber zero-pads a whole number to width; a half number or one that
-// is not a number is left as written.
+// paddedNumber zero-pads a whole number to width; a half number or one that is not a number is left as written.
 func paddedNumber(number string, width int) string {
 	f, ok := sequenceNumber(number)
 	if !ok || f != float64(int(f)) {

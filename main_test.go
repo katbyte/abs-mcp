@@ -7,8 +7,8 @@ import (
 	"testing"
 )
 
-// The built program has to read the covers it audits. The tools' own tests load the JPEG and PNG readers themselves, so only a test here, in
-// the package the program is built from, sees what it can really read; for two months it read none.
+// The built program has to read the covers it audits. The tools' own tests load the JPEG and PNG readers themselves, so only a test here, in the
+// package the program is built from, sees what it can really read; for two months it read none.
 func TestCoversCanBeRead(t *testing.T) {
 	t.Parallel()
 

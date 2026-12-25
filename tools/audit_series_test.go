@@ -13,8 +13,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// A library set to hide single-book series lists none of them, and a
-// one-book series is where a stray name sits: the books still carry it.
+// A library set to hide single-book series lists none of them, and a one-book series is where a stray name sits: the books still carry it.
 func TestAuditSeriesReadsTheSeriesTheListingHides(t *testing.T) {
 	t.Parallel()
 
@@ -66,8 +65,7 @@ func TestAuditSeriesReadsTheSeriesTheListingHides(t *testing.T) {
 	}
 }
 
-// A year typed as the sequence read as two thousand missing books, a date
-// as twenty million, and made the series pad to four digits.
+// A year typed as the sequence read as two thousand missing books, a date as twenty million, and made the series pad to four digits.
 func TestSeriesNumbersFarFromTheRest(t *testing.T) {
 	t.Parallel()
 
@@ -145,8 +143,7 @@ func TestSeriesWithACommaInItsName(t *testing.T) {
 	}
 }
 
-// A gap whose book is on the shelf unlinked, a gap that closes once two
-// spellings are one series, a near miss between two authors that is not a
+// A gap whose book is on the shelf unlinked, a gap that closes once two spellings are one series, a near miss between two authors that is not a
 // misspelling, and the articles list when asked for.
 func TestAuditSeriesCrossReferences(t *testing.T) {
 	t.Parallel()
@@ -215,9 +212,8 @@ func TestAuditSeriesCrossReferences(t *testing.T) {
 		series(shining, "The Shining", pick("k1")...),
 		series(exec, "The Executioner and Her Way of Life", pick("m1")...),
 	}, ",")+`],"total":8}`)
-	// the gap sweep asks for each series' items with their numbers, each
-	// carrying that series alone as the server writes it; the sweep for
-	// numbering reads the whole shelf
+	// the gap sweep asks for each series' items with their numbers, each carrying that series alone as the server writes it; the sweep for numbering
+	// reads the whole shelf
 	sequenced := func(id, seriesID, seq string) string {
 		return `{"id":"` + id + `","libraryId":"` + libID + `","mediaType":"book","media":{"metadata":{"series":{"id":"` + seriesID + `","name":"x","sequence":"` + seq + `"}}}}`
 	}
@@ -249,8 +245,7 @@ func TestAuditSeriesCrossReferences(t *testing.T) {
 		t.Fatalf("gaps = %v, want the Belgariad and both Wheel spellings", out["gaps"])
 	}
 
-	// the Belgariad's missing #4 is Castle of Wizardry, on the shelf unlinked
-	// under a folder that says "The Belgariad Series"
+	// the Belgariad's missing #4 is Castle of Wizardry, on the shelf unlinked under a folder that says "The Belgariad Series"
 	unlinked := list(t, gaps["The Belgariad"]["unlinked"])
 	if len(unlinked) != 1 || str(t, unlinked[0]["missing"]) != "4" || str(t, unlinked[0]["id"]) != "b4" || str(t, unlinked[0]["suggest"]) != "The Belgariad #4" {
 		t.Errorf("Belgariad unlinked = %v, want Castle of Wizardry at #4", unlinked)
@@ -273,8 +268,7 @@ func TestAuditSeriesCrossReferences(t *testing.T) {
 		}
 	}
 
-	// names: the Wheel spellings, with their author on each, and not the
-	// Witchery / The Witcher near miss, which is two authors
+	// names: the Wheel spellings, with their author on each, and not the Witchery / The Witcher near miss, which is two authors
 	names := list(t, out["names"])
 	if len(names) != 1 || str(t, names[0]["keep"]) != "Wheel of Time" {
 		t.Fatalf("names = %v, want the Wheel spellings only", names)
@@ -363,8 +357,7 @@ func TestAuditSeriesTitles(t *testing.T) {
 	}
 }
 
-// Every series problem in one place: the gap, the article dropped from one
-// book's series name, and the names that are not series names.
+// Every series problem in one place: the gap, the article dropped from one book's series name, and the names that are not series names.
 func TestAuditSeries(t *testing.T) {
 	t.Parallel()
 
@@ -463,8 +456,7 @@ func TestOddSeriesName(t *testing.T) {
 	}
 }
 
-// The folder is the collector's record: a book numbered against it, a book
-// its folder puts in a series it is not in, and two titles at one number.
+// The folder is the collector's record: a book numbered against it, a book its folder puts in a series it is not in, and two titles at one number.
 func TestAuditSeriesNumbering(t *testing.T) {
 	t.Parallel()
 
@@ -539,8 +531,7 @@ func TestAuditSeriesNumbering(t *testing.T) {
 			t.Errorf("%d duplicate_sequence findings, want 1", n)
 		}
 	}
-	// a book in its folder's series with no number, suggested in the style
-	// a two-book series uses: one digit, whatever its neighbour wrote
+	// a book in its folder's series with no number, suggested in the style a two-book series uses: one digit, whatever its neighbour wrote
 	if row := byProblem["unnumbered"]; row == nil || str(t, row["title"]) != "Nine Princes" || str(t, row["suggest"]) != "The Chronicles of Amber #1" {
 		t.Errorf("unnumbered = %v, want Nine Princes suggested as #1", row)
 	}

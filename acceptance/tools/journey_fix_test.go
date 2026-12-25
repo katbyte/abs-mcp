@@ -1,10 +1,8 @@
 //go:build acceptance
 
-// Journey 2: every audit a tool can fix, fixed the way a session fixes it.
-// Each loop audits, applies the fix the finding points at (its suggest, its
-// keep, the tool its description names), audits again to see the finding
-// gone, then puts the defect back and audits a third time to see it return,
-// so the fixtures the rest of the suite asserts on are left as they were.
+// Journey 2: every audit a tool can fix, fixed the way a session fixes it. Each loop audits, applies the fix the finding points at (its suggest, its
+// keep, the tool its description names), audits again to see the finding gone, then puts the defect back and audits a third time to see it return, so
+// the fixtures the rest of the suite asserts on are left as they were.
 package tools_test
 
 import (
@@ -45,9 +43,8 @@ func writeJPEG(t *testing.T, name string, n int) {
 	}
 }
 
-// suggestCall turns a finding's suggest string ("metadata_rename
-// field=genres from=\"Audiobook - Fantasy\" to=Fantasy") into the tool and
-// arguments it names.
+// suggestCall turns a finding's suggest string ("metadata_rename field=genres from=\"Audiobook - Fantasy\" to=Fantasy") into the tool and arguments
+// it names.
 func suggestCall(t *testing.T, suggest string) (tool string, args map[string]any) {
 	t.Helper()
 
@@ -152,8 +149,7 @@ func (l loop) run(t *testing.T) {
 	}
 }
 
-// messyID is the id of the Messy book at a folder: two of them share a title,
-// so a title is not enough.
+// messyID is the id of the Messy book at a folder: two of them share a title, so a title is not enough.
 func messyID(t *testing.T, relPath string) string {
 	t.Helper()
 
@@ -465,8 +461,7 @@ func TestJourneyEveryFixableAudit(t *testing.T) {
 		genreLoop("compound", "Science Fiction & Fantasy, Fantasy", func(t *testing.T) {
 			suite.Call(t, "item_edit", map[string]any{"library": "Messy", "item": "Equal Rites", "genres": []any{"Science Fiction & Fantasy, Fantasy"}, "clear": []any{"tags"}})
 		})(t)
-		// the split touched only the book carrying the compound: Fantasy is
-		// still a genre on the books that had it
+		// the split touched only the book carrying the compound: Fantasy is still a genre on the books that had it
 		if genres := acctest.Strs(t, suite.Call(t, "item_get", map[string]any{"item": mort})["genres"], "genres"); !slices.Equal(genres, []string{"Fantasy"}) {
 			t.Errorf("Mort's genres = %v, want [Fantasy]", genres)
 		}
@@ -520,8 +515,7 @@ func TestJourneyEveryFixableAudit(t *testing.T) {
 		loop{
 			audit: audit,
 			fix: func(t *testing.T) {
-				// pick the copy outside the series and delete its record; the
-				// folder stays on disk
+				// pick the copy outside the series and delete its record; the folder stays on disk
 				suite.Call(t, "item_delete", map[string]any{"confirm": true, "item": outside})
 				if err := waitForItems("Messy", len(messyBooks)-1); err != nil {
 					t.Fatal(err)
@@ -588,8 +582,7 @@ func TestJourneyEveryFixableAudit(t *testing.T) {
 		if data == "" {
 			t.Skip("ABS_TEST_DATA is not set")
 		}
-		// the provider proxy replays artwork as a two-pixel placeholder, which
-		// is as small as covers come, so the bigger cover is one written into
+		// the provider proxy replays artwork as a two-pixel placeholder, which is as small as covers come, so the bigger cover is one written into
 		// the book's own folder
 		const book = "War Is a Racket"
 		it := suite.Call(t, "item_get", map[string]any{"library": "Non-Fiction", "item": book})

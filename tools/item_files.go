@@ -18,24 +18,17 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// The files inside a book: its audio tracks in play order, which of its
-// ebooks is the main one, one file taken out, and all its audio merged into
-// one m4b. The server's route for each has a trap. The track route rebuilds
-// the book's audio from the files it is sent, so a file left out of the list
-// falls out of the book; and it leaves the chapters where they were. The
-// ebook route ignores what it is asked and flips the file it is given between
-// main and supplementary, so the same call twice undoes itself, and flipping
-// the main ebook leaves the book with none. The file route leaves the book's
-// length as it was when the file is audio. The merge always re-encodes, and
-// moves the files it merged out of the folder.
+// The files inside a book: its audio tracks in play order, which of its ebooks is the main one, one file taken out, and all its audio merged into one
+// m4b. The server's route for each has a trap. The track route rebuilds the book's audio from the files it is sent, so a file left out of the list
+// falls out of the book; and it leaves the chapters where they were. The ebook route ignores what it is asked and flips the file it is given between
+// main and supplementary, so the same call twice undoes itself, and flipping the main ebook leaves the book with none. The file route leaves the
+// book's length as it was when the file is audio. The merge always re-encodes, and moves the files it merged out of the folder.
 
-// trackEdge is how far a chapter may reach past the edge of the track it sits
-// in, in seconds: the scanner cuts one chapter per file at the file's
+// trackEdge is how far a chapter may reach past the edge of the track it sits in, in seconds: the scanner cuts one chapter per file at the file's
 // duration, and a stored duration is rounded.
 const trackEdge = 0.5
 
-// fileNamed finds the file a caller named: by its path in the item's folder,
-// or by its filename where no other file shares it (a disc folder can hold
+// fileNamed finds the file a caller named: by its path in the item's folder, or by its filename where no other file shares it (a disc folder can hold
 // "01.mp3" twice).
 func fileNamed(what, name string, files []abs.FileMetadata) (int, error) {
 	if i := slices.IndexFunc(files, func(f abs.FileMetadata) bool { return f.RelPath == name }); i >= 0 {
@@ -76,18 +69,15 @@ func fileList(files []abs.FileMetadata) string {
 	return strings.Join(names, ", ")
 }
 
-// playOrder is a book's audio files as they play: the ones not excluded, by
-// index.
+// playOrder is a book's audio files as they play: the ones not excluded, by index.
 func playOrder(files []abs.AudioFile) []abs.AudioFile {
 	out := slices.DeleteFunc(slices.Clone(files), func(af abs.AudioFile) bool { return af.Exclude })
 	slices.SortStableFunc(out, func(a, b abs.AudioFile) int { return cmp.Compare(a.Index, b.Index) })
 	return out
 }
 
-// trackOrder is what the track route is to be sent for the files named, in
-// the order named: every audio file of the book, each keeping whether it is
-// excluded. It refuses a list that leaves a file out, because the server
-// would drop that file from the book, and one that names a file twice.
+// trackOrder is what the track route is to be sent for the files named, in the order named: every audio file of the book, each keeping whether it is
+// excluded. It refuses a list that leaves a file out, because the server would drop that file from the book, and one that names a file twice.
 func trackOrder(it *abs.LibraryItemExpanded, names []string) ([]abs.LibraryItemUpdateTracksRequestOrderedFileData, []abs.AudioFile, error) {
 	files := it.Media.AudioFiles
 	metas := make([]abs.FileMetadata, len(files))
@@ -134,16 +124,13 @@ func trackNames(files []abs.AudioFile) []string {
 	return out
 }
 
-// sameTracks reports whether two play orders play the same files in the same
-// order.
+// sameTracks reports whether two play orders play the same files in the same order.
 func sameTracks(a, b []abs.AudioFile) bool {
 	return slices.EqualFunc(a, b, func(x, y abs.AudioFile) bool { return x.Ino == y.Ino })
 }
 
-// chaptersMoved moves each chapter with the track it sits inside, keeping its
-// title and its place within the track. ok is false when a chapter runs
-// across two tracks or lies outside the audio: chapters not cut along the
-// files cannot follow them. before and after are the files in play order.
+// chaptersMoved moves each chapter with the track it sits inside, keeping its title and its place within the track. ok is false when a chapter runs
+// across two tracks or lies outside the audio: chapters not cut along the files cannot follow them. before and after are the files in play order.
 func chaptersMoved(chapters []abs.Chapter, before, after []abs.AudioFile) ([]abs.Chapter, bool) {
 	type span struct{ start, length float64 }
 	offsets := func(files []abs.AudioFile) map[string]span {
@@ -187,9 +174,8 @@ func chaptersMoved(chapters []abs.Chapter, before, after []abs.AudioFile) ([]abs
 	return out, true
 }
 
-// ebookFlip is the ebook file the ebook route has to be sent for name to be
-// the book's main ebook, or for none to be when name is "none"; nil when that
-// is already so. main is what the main ebook will then be.
+// ebookFlip is the ebook file the ebook route has to be sent for name to be the book's main ebook, or for none to be when name is "none"; nil when
+// that is already so. main is what the main ebook will then be.
 func ebookFlip(it *abs.LibraryItemExpanded, name string) (flip *abs.LibraryFile, main string, err error) {
 	var ebooks []abs.LibraryFile
 	for _, f := range it.LibraryFiles {
@@ -199,8 +185,7 @@ func ebookFlip(it *abs.LibraryItemExpanded, name string) (flip *abs.LibraryFile,
 	}
 	current := -1
 	if ef := it.Media.EbookFile; ef != nil {
-		// the route is given a file of the folder's, and the main ebook is
-		// only flipped back to supplementary through its own
+		// the route is given a file of the folder's, and the main ebook is only flipped back to supplementary through its own
 		if current = slices.IndexFunc(ebooks, func(f abs.LibraryFile) bool { return f.Ino == ef.Ino }); current < 0 {
 			return nil, "", fmt.Errorf("%q's main ebook %q is not among the files in its folder; item_rescan it first", it.Title(), mainEbook(it))
 		}
@@ -244,8 +229,7 @@ func mainEbook(it *abs.LibraryItemExpanded) string {
 	return cmp.Or(ef.Metadata.RelPath, ef.Metadata.Filename, ef.Ino)
 }
 
-// subfolderPath is a file's path in the item's folder when that says more
-// than its name: the file is in a folder of its own.
+// subfolderPath is a file's path in the item's folder when that says more than its name: the file is in a folder of its own.
 func subfolderPath(f abs.FileMetadata) string {
 	if f.RelPath == f.Filename {
 		return ""
@@ -253,12 +237,9 @@ func subfolderPath(f abs.FileMetadata) string {
 	return f.RelPath
 }
 
-// fileToDelete is the file of a book that item_delete may take out on its
-// own, or why it may not. An audio file is refused because the server takes
-// it out of the book but leaves the book's length as it was, and no scan
-// corrects it afterwards: a scan rebuilds the audio only when the files on
-// disk and on the record differ in number, and after the delete they agree.
-// The cover is refused because the server keeps pointing at it.
+// fileToDelete is the file of a book that item_delete may take out on its own, or why it may not. An audio file is refused because the server takes
+// it out of the book but leaves the book's length as it was, and no scan corrects it afterwards: a scan rebuilds the audio only when the files on
+// disk and on the record differ in number, and after the delete they agree. The cover is refused because the server keeps pointing at it.
 func fileToDelete(it *abs.LibraryItemExpanded, name string) (*abs.LibraryFile, error) {
 	switch {
 	case it.IsPodcast():
@@ -285,11 +266,9 @@ func fileToDelete(it *abs.LibraryItemExpanded, name string) (*abs.LibraryFile, e
 	return f, nil
 }
 
-// coverFile is the image of an item's a caller named as its cover: by its
-// full path, its path in the item's folder, or its filename. The server
-// takes only a file it already holds for the item (Audiobookshelf 2.37.0 on;
-// before, any image in the folder), so one put in the folder since the last
-// scan is scanned in first.
+// coverFile is the image of an item's a caller named as its cover: by its full path, its path in the item's folder, or its filename. The server takes
+// only a file it already holds for the item (Audiobookshelf 2.37.0 on; before, any image in the folder), so one put in the folder since the last scan
+// is scanned in first.
 func coverFile(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpanded, name string) (*abs.LibraryFile, error) {
 	held := func(it *abs.LibraryItemExpanded) bool {
 		return slices.ContainsFunc(it.LibraryFiles, func(f abs.LibraryFile) bool {
@@ -326,11 +305,9 @@ func coverFile(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpanded
 	return f, nil
 }
 
-// fileGone asks the server whether a file it was told to delete is off the
-// disk: the delete route takes the file out of the book even when removing
-// it from disk fails. The path check answers exists for a missing path inside
-// an item's folder too, naming the item, so only exists with no item named is
-// a file still there.
+// fileGone asks the server whether a file it was told to delete is off the disk: the delete route takes the file out of the book even when removing
+// it from disk fails. The path check answers exists for a missing path inside an item's folder too, naming the item, so only exists with no item
+// named is a file still there.
 func fileGone(ctx context.Context, gen *abs.Client, lib *abs.LibraryFindOneAnswer, it *abs.LibraryItemExpanded, f *abs.LibraryFile) (bool, error) {
 	i := slices.IndexFunc(lib.Folders, func(fo abs.LibraryFolder) bool { return fo.Id == it.FolderId })
 	if i < 0 {
@@ -343,8 +320,7 @@ func fileGone(ctx context.Context, gen *abs.Client, lib *abs.LibraryFindOneAnswe
 	return !got.Exists || got.LibraryItemTitle != "", nil
 }
 
-// m4bPlan is what merging a book into one m4b does: the server encodes the
-// files that play, in play order, into a file named after the folder, and
+// m4bPlan is what merging a book into one m4b does: the server encodes the files that play, in play order, into a file named after the folder, and
 // moves the originals out of the folder into its cache.
 type m4bPlan struct {
 	Files     []string `json:"files"          jsonschema:"the audio files merged, in play order"`
@@ -361,10 +337,8 @@ const (
 	m4bMaxKbps = 320
 )
 
-// planM4B is the merge of a book into one m4b, or why it cannot be merged.
-// The server always encodes, at 128k stereo unless told otherwise, so the
-// book's own bitrate and channels are the default: a mono 64k book would
-// come out twice the size, and a better one worse.
+// planM4B is the merge of a book into one m4b, or why it cannot be merged. The server always encodes, at 128k stereo unless told otherwise, so the
+// book's own bitrate and channels are the default: a mono 64k book would come out twice the size, and a better one worse.
 func planM4B(it *abs.LibraryItemExpanded, kbps, channels int) (*m4bPlan, error) {
 	play := playOrder(it.Media.AudioFiles)
 	switch {
@@ -414,8 +388,7 @@ func planM4B(it *abs.LibraryItemExpanded, kbps, channels int) (*m4bPlan, error) 
 	return plan, nil
 }
 
-// mergedInto reports whether a book now plays the one m4b a merge made, at
-// the length it had before: an encode can pad or trim its start by a frame,
+// mergedInto reports whether a book now plays the one m4b a merge made, at the length it had before: an encode can pad or trim its start by a frame,
 // so within a second or half a percent.
 func mergedInto(it *abs.LibraryItemExpanded, into string, before float64) error {
 	play := playOrder(it.Media.AudioFiles)
@@ -435,8 +408,8 @@ func mergeRunning(tasks []abs.MiscGetTasksAnswerTasks, itemID abs.LibraryItemID)
 	})
 }
 
-// embedPending is whether the server is tagging an item's files, or has the item waiting to be: it lists a running embed as a task and a
-// waiting one in its queue.
+// embedPending is whether the server is tagging an item's files, or has the item waiting to be: it lists a running embed as a task and a waiting one
+// in its queue.
 func embedPending(ctx context.Context, gen *abs.Client, itemID abs.LibraryItemID) (bool, error) {
 	got, err := client.Record(gen.MiscGetTasks(ctx, abs.MiscGetTasksOptions{Include: "queue"}))
 	if err != nil {
@@ -466,8 +439,8 @@ func serverTasks(ctx context.Context, gen *abs.Client) ([]abs.MiscGetTasksAnswer
 	return got.Tasks, nil
 }
 
-// storeChapters are Audible's chapters for an asin in a region, as a book's chapters. A failure at Audible is the server's own word for it, in
-// an answer that is otherwise a success, and is an error here rather than no chapters.
+// storeChapters are Audible's chapters for an asin in a region, as a book's chapters. A failure at Audible is the server's own word for it, in an
+// answer that is otherwise a success, and is an error here rather than no chapters.
 func storeChapters(ctx context.Context, gen *abs.Client, asin, region string) ([]abs.Chapter, error) {
 	got, err := client.Record(gen.SearchFindChapters(ctx, abs.SearchFindChaptersOptions{Asin: asin, Region: region}))
 	if err != nil {
@@ -497,8 +470,8 @@ func coverFromURL(ctx context.Context, gen *abs.Client, id abs.LibraryItemID, ur
 	return err
 }
 
-// coverUpload sets an item's cover from a picture sent with the call, as a form's file: the server goes by the file name's extension, so it
-// has to be an image's.
+// coverUpload sets an item's cover from a picture sent with the call, as a form's file: the server goes by the file name's extension, so it has to be
+// an image's.
 func coverUpload(ctx context.Context, gen *abs.Client, id abs.LibraryItemID, filename string, picture []byte) error {
 	var body bytes.Buffer
 	form := multipart.NewWriter(&body)

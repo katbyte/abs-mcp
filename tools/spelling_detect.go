@@ -9,22 +9,17 @@ import (
 	ktspelling "github.com/katbyte/go-kt/spelling"
 )
 
-// The detectors behind audit_spelling beyond "same key, different spelling".
-// Every one of them was found by hand first, reading a narrator list of four
-// hundred names: "Narrator..........Sean Barrett" beside "Sean Barrett", a
-// "Fajer Al" cut off from "Fajer Al-Kaisi", "Peter Whickam" a letter away from
-// "Peter Wickham", two names in one field, and a "Ph.D." left behind by a
-// split on the comma. Detection is code; these make it so.
+// The detectors behind audit_spelling beyond "same key, different spelling". Every one of them was found by hand first, reading a narrator list of
+// four hundred names: "Narrator..........Sean Barrett" beside "Sean Barrett", a "Fajer Al" cut off from "Fajer Al-Kaisi", "Peter Whickam" a letter
+// away from "Peter Wickham", two names in one field, and a "Ph.D." left behind by a split on the comma. Detection is code; these make it so.
 
-// nameFields hold people or organisations, where a value is a name and the
-// truncation and initials checks make sense (they do not for a genre).
+// nameFields hold people or organisations, where a value is a name and the truncation and initials checks make sense (they do not for a genre).
 var nameFields = map[string]bool{"narrators": true, "authors": true, "publishers": true, "series": true}
 
 // personFields hold people, where importers leave "Read by" and "Ph.D." behind.
 var personFields = map[string]bool{"narrators": true, "authors": true}
 
-// nameAffixes are the leading phrases an importer glues onto a person's name,
-// matched against the normalized value. Longer phrases come first so that
+// nameAffixes are the leading phrases an importer glues onto a person's name, matched against the normalized value. Longer phrases come first so that
 // "narrators" is tried before "narrator".
 var nameAffixes = []string{
 	"read by", "narrated by", "performed by", "performance by", "narration by",
@@ -32,17 +27,15 @@ var nameAffixes = []string{
 	"narrators", "narrator", "translator", "featuring", "feat", "with",
 }
 
-// fragments are whole values that are not a name: a credential or a leftover
-// from splitting "Jane Doe, Ph.D." on the comma.
+// fragments are whole values that are not a name: a credential or a leftover from splitting "Jane Doe, Ph.D." on the comma.
 var fragments = map[string]bool{
 	"ph d": true, "phd": true, "md": true, "m d": true, "dc": true, "jr": true, "sr": true,
 	"ii": true, "iii": true, "iv": true, "esq": true, "et al": true, "and": true, "others": true,
 	"various": true, "unknown": true, "n a": true, "none": true, "tbd": true,
 }
 
-// nameCore strips the affixes from a normalized name and reports whether any
-// were there: "narrator sean barrett" -> "sean barrett", true. A value that is
-// nothing but an affix is left alone, so it surfaces as itself.
+// nameCore strips the affixes from a normalized name and reports whether any were there: "narrator sean barrett" -> "sean barrett", true. A value
+// that is nothing but an affix is left alone, so it surfaces as itself.
 func nameCore(field, n string) (string, bool) {
 	if !personFields[field] {
 		return n, false
@@ -63,9 +56,8 @@ func nameCore(field, n string) (string, bool) {
 	}
 }
 
-// cleanName is the original spelling with its first words removed, counting
-// words the way norm does, so "Narrator..........Sean Barrett" less one word
-// is "Sean Barrett" with its capitals intact.
+// cleanName is the original spelling with its first words removed, counting words the way norm does, so "Narrator..........Sean Barrett" less one
+// word is "Sean Barrett" with its capitals intact.
 func cleanName(original string, words int) string {
 	if words <= 0 {
 		return strings.TrimSpace(original)
@@ -100,9 +92,8 @@ func nameShapeOf(name string) nameShape {
 	return nameShape{name: name, squeezed: strings.ReplaceAll(name, " ", ""), words: strings.Fields(name)}
 }
 
-// truncationOf reports whether short is long cut off ("fajer al" in "fajer al
-// kaisi", "full cast" in "full cast recording") or the same name without its
-// middle initials ("jack evans" in "jack r b evans").
+// truncationOf reports whether short is long cut off ("fajer al" in "fajer al kaisi", "full cast" in "full cast recording") or the same name without
+// its middle initials ("jack evans" in "jack r b evans").
 func truncationOf(short, long nameShape) bool {
 	if short.name == long.name {
 		return false
@@ -123,14 +114,11 @@ func truncationOf(short, long nameShape) bool {
 	return i == len(sw)
 }
 
-// typoApart reports whether two normalized titles differ by a slip of the
-// keyboard: one edit for anything six letters or longer, two for twelve or
-// longer when they start with the same word. Letters, not bytes: a
-// two-character Japanese word is six bytes long.
+// typoApart reports whether two normalized titles differ by a slip of the keyboard: one edit for anything six letters or longer, two for twelve or
+// longer when they start with the same word. Letters, not bytes: a two-character Japanese word is six bytes long.
 //
-// It is what match scoring takes for the same title a typo away. The
-// spelling audit asks go-kt's TypoApart, which is stricter: it does not take
-// two short words one letter apart for a slip.
+// It is what match scoring takes for the same title a typo away. The spelling audit asks go-kt's TypoApart, which is stricter: it does not take two
+// short words one letter apart for a slip.
 func typoApart(a, b string) bool {
 	la, lb := utf8.RuneCountInString(a), utf8.RuneCountInString(b)
 	if a == b || la < 6 || lb < 6 {
@@ -148,9 +136,8 @@ func typoApart(a, b string) bool {
 	return false
 }
 
-// splitValue reports whether a person field holds more than one name: "Etienne
-// Mailloux/Paul Ablaze", "A & B", "A and B", "A; B". norm drops the slash and
-// the ampersand, so the original is what is looked at.
+// splitValue reports whether a person field holds more than one name: "Etienne Mailloux/Paul Ablaze", "A & B", "A and B", "A; B". norm drops the
+// slash and the ampersand, so the original is what is looked at.
 func splitValue(field, original, n string) bool {
 	if !personFields[field] {
 		return false
@@ -170,8 +157,7 @@ func splitParts(original string) []string {
 	return parts
 }
 
-// languageBase is a language value without its region: "en-US" and "pt_BR"
-// are English and Portuguese, whatever the country.
+// languageBase is a language value without its region: "en-US" and "pt_BR" are English and Portuguese, whatever the country.
 func languageBase(value string) string {
 	if i := strings.IndexAny(value, "-_"); i > 0 {
 		return value[:i]
@@ -179,8 +165,7 @@ func languageBase(value string) string {
 	return value
 }
 
-// oddLanguages is every language value gathered that is not a code or name
-// this tool knows, sorted: usually a placeholder such as XXX, which needs
+// oddLanguages is every language value gathered that is not a code or name this tool knows, sorted: usually a placeholder such as XXX, which needs
 // looking at rather than merging.
 func oddLanguages(c spellingCounts) []spelling {
 	var out []spelling
@@ -195,8 +180,7 @@ func oddLanguages(c spellingCounts) []spelling {
 	return out
 }
 
-// dropMarkers takes the marker tags back out of what a sweep gathered (see
-// markerTag), so the tag vocabulary is judged on subjects alone.
+// dropMarkers takes the marker tags back out of what a sweep gathered (see markerTag), so the tag vocabulary is judged on subjects alone.
 func (c spellingCounts) dropMarkers(prov providerConfig) {
 	for k, spellings := range c["tags"] {
 		for v := range spellings {

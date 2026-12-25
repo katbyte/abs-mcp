@@ -55,8 +55,7 @@ func TestGenresCollector(t *testing.T) {
 	}
 }
 
-// metadata_rename remove only previews without confirm, so a suggestion
-// without it fixed nothing.
+// metadata_rename remove only previews without confirm, so a suggestion without it fixed nothing.
 func TestGenreSuggestionsConfirmTheirRemoves(t *testing.T) {
 	t.Parallel()
 

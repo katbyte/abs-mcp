@@ -10,10 +10,8 @@ import (
 	"testing"
 )
 
-// Pairs from a large import, as a library would hold them: the pairs no key
-// joins that are one recording come back as candidates, each saying why; the
-// other readings of one book, and two works with nearly one name, do not;
-// and neither counts as a duplicate group.
+// Pairs from a large import, as a library would hold them: the pairs no key joins that are one recording come back as candidates, each saying why;
+// the other readings of one book, and two works with nearly one name, do not; and neither counts as a duplicate group.
 func TestDuplicateCandidatesAreOneRecordingNoKeyJoins(t *testing.T) {
 	t.Parallel()
 
@@ -21,8 +19,7 @@ func TestDuplicateCandidatesAreOneRecordingNoKeyJoins(t *testing.T) {
 	f := newFakeABS(t)
 	oneLibrary(f)
 	f.json("GET /api/libraries/"+libID+"/items", page(
-		// an edition in the title, 6% longer; the other unmatched, titled by
-		// its folder and with a track tag for its author, filed beside it
+		// an edition in the title, 6% longer; the other unmatched, titled by its folder and with a track tag for its author, filed beside it
 		shelfBook("a1", osc+"/The Ender Saga - 01 - Ender's Game", "The Ender Saga - 01 - Ender's Game", "Enders Game 1", "", 37981, 2, ""),
 		shelfBook("a2", osc+"/The Ender Saga - 01 - Ender's Game (20th Anniversary full cast)", "Ender's Game (20th Anniversary full cast)", osc, "", 40302, 107, "B000ENDER2"),
 		// filed under another author, 3% longer
@@ -52,8 +49,7 @@ func TestDuplicateCandidatesAreOneRecordingNoKeyJoins(t *testing.T) {
 		// one author, lengths within 1%, and nothing in the tags joins them
 		shelfBook("s1", osc+"/Speaker for the Dead", "Speaker for the Dead", osc, "", 50000, 12, ""),
 		shelfBook("s2", osc+"/Xenocide", "Xenocide", osc, "", 50200, 14, ""),
-		// two volumes of one series: one title once the subtitle goes, one
-		// reader, lengths within 1%
+		// two volumes of one series: one title once the subtitle goes, one reader, lengths within 1%
 		shelfBook("v1", "Mushoku Tensei/Mushoku Tensei - Jobless Reincarnation, Vol. 17", "Mushoku Tensei: Jobless Reincarnation, Vol. 17", "Cliff Kurt", "Rifujin na Magonote", 25000, 1, ""),
 		shelfBook("v2", "Mushoku Tensei/Mushoku Tensei - Jobless Reincarnation, Vol. 18", "Mushoku Tensei: Jobless Reincarnation, Vol. 18", "Cliff Kurt", "Rifujin na Magonote", 25100, 1, ""),
 		// joined by their asin already: a group, not a candidate
@@ -103,9 +99,8 @@ func TestDuplicateCandidatesAreOneRecordingNoKeyJoins(t *testing.T) {
 		t.Errorf("total_candidates = %v, total_findings = %v: want the 5 candidates counted apart from the one group", out["total_candidates"], out["total_findings"])
 	}
 
-	// the tags were read only for books one author wrote within 1% of each
-	// other's length and not numbered apart: Treason's pair, and a pair that
-	// is not one book; Heartfire and Red Prophet are Alvin Maker 5 and 2
+	// the tags were read only for books one author wrote within 1% of each other's length and not numbered apart: Treason's pair, and a pair that is
+	// not one book; Heartfire and Red Prophet are Alvin Maker 5 and 2
 	reqs := f.requests("/api/items/batch/get")
 	fetched := make([]string, 0, len(reqs)*embedBatchSize)
 	for _, req := range reqs {
@@ -129,8 +124,7 @@ func TestDuplicateCandidatesAreOneRecordingNoKeyJoins(t *testing.T) {
 	}
 }
 
-// What the rules read of a title and a folder: the words that name the book,
-// the readers named, and the editions named.
+// What the rules read of a title and a folder: the words that name the book, the readers named, and the editions named.
 func TestCandidateFactsReadTitlesAndFolders(t *testing.T) {
 	t.Parallel()
 
@@ -184,10 +178,8 @@ func TestCandidateFactsReadTitlesAndFolders(t *testing.T) {
 	}
 }
 
-// What tells two items apart as two books, however alike their titles: a
-// number in the name, folders naming different books, another place in one
-// series where the folders do not name one book. And what does not: one
-// recording filed under two numberings.
+// What tells two items apart as two books, however alike their titles: a number in the name, folders naming different books, another place in one
+// series where the folders do not name one book. And what does not: one recording filed under two numberings.
 func TestDifferentBooks(t *testing.T) {
 	t.Parallel()
 
@@ -224,8 +216,7 @@ func TestDifferentBooks(t *testing.T) {
 		{"a number with nothing before it against one after a series name", book("Mort", "Terry Pratchett/Discworld/Book 04 - Mort", "Terry Pratchett"), book("Mort: Death, Book 1", "", "Terry Pratchett"), false, ""},
 		{"Honor #1 and #2", book("Honor", "Radclyffe/Honor #1", "Radclyffe"), book("Honor", "Radclyffe/Honor #2", "Radclyffe"), false, "numbered apart in their names"},
 		{"Honor 2 by its folder and by its series", honor2, honorBound, true, ""},
-		// one book numbered two ways is kept apart too, and shown in split:
-		// a false split costs less than a false group
+		// one book numbered two ways is kept apart too, and shown in split: a false split costs less than a false group
 		{"Narnia numbered in two orders", book("The Magician's Nephew", "C. S. Lewis/The Chronicles of Narnia - 06 - The Magician's Nephew", "C. S. Lewis"), book("The Magician's Nephew", "C. S. Lewis/The Chronicles of Narnia - 01 - The Magician's Nephew", "C. S. Lewis"), true, "at different places in one series"},
 		{"Mort as Discworld 4 and Death 1", book("Mort", "Terry Pratchett/Discworld/04 - Mort", "Terry Pratchett"), book("Mort", "Terry Pratchett/Death/01 - Mort", "Terry Pratchett"), true, ""},
 		{"Mort numbered in two series by its titles", book("Mort: Discworld, Book 4", "Mort.m4b", "Terry Pratchett"), book("Mort: Death, Book 1", "Mort (Death).m4b", "Terry Pratchett"), true, ""},
@@ -255,8 +246,7 @@ func TestDifferentBooks(t *testing.T) {
 	}
 }
 
-// Two copies of one title kept apart only on evidence a listen settles, and
-// near enough in length for one recording, are a candidate as well as a
+// Two copies of one title kept apart only on evidence a listen settles, and near enough in length for one recording, are a candidate as well as a
 // split row: A Planet Called Treason, retitled Treason, 0.7% apart.
 func TestCloseCopiesKeptApartAreACandidate(t *testing.T) {
 	t.Parallel()
@@ -280,8 +270,7 @@ func TestCloseCopiesKeptApartAreACandidate(t *testing.T) {
 	}
 }
 
-// A close pair kept apart by its folders is no candidate when its own two
-// copies name different readers, whatever a third copy bridging them says.
+// A close pair kept apart by its folders is no candidate when its own two copies name different readers, whatever a third copy bridging them says.
 func TestClosePairNamingTwoReadersIsNoCandidate(t *testing.T) {
 	t.Parallel()
 

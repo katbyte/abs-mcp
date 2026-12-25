@@ -1,14 +1,9 @@
-// Package audioprobe reads what an audio file's container says about it, a
-// few kilobytes at a time: which container it really is, whatever its
-// extension says, and whether its audio is locked to a store's player. The
-// server's own probe names the codec, and a FairPlay book from the iTunes
-// store reads there as plain AAC: the lock shows only in the container, as
-// the sample description "drms" where a playable file says "mp4a".
+// Package audioprobe reads what an audio file's container says about it, a few kilobytes at a time: which container it really is, whatever its
+// extension says, and whether its audio is locked to a store's player. The server's own probe names the codec, and a FairPlay book from the iTunes
+// store reads there as plain AAC: the lock shows only in the container, as the sample description "drms" where a playable file says "mp4a".
 //
-// It never decodes anything and needs no ffmpeg. A file is read through a
-// Fetch, which the caller points at the server's file route with byte
-// ranges, so a long book costs its header and, when the header sits at the
-// end, a few more small reads.
+// It never decodes anything and needs no ffmpeg. A file is read through a Fetch, which the caller points at the server's file route with byte ranges,
+// so a long book costs its header and, when the header sits at the end, a few more small reads.
 package audioprobe
 
 import (
@@ -19,8 +14,7 @@ import (
 	"fmt"
 )
 
-// Fetch reads up to n bytes of a file from off, and says how long the whole
-// file is. Fewer bytes come back only at the end of the file.
+// Fetch reads up to n bytes of a file from off, and says how long the whole file is. Fewer bytes come back only at the end of the file.
 type Fetch func(ctx context.Context, off, n int64) (data []byte, size int64, err error)
 
 // Containers, as Report names them.
@@ -47,34 +41,26 @@ const (
 
 // Report is what a file's container says.
 type Report struct {
-	// Container is what the file holds, read from its first bytes; "" when
-	// they match nothing known.
+	// Container is what the file holds, read from its first bytes; "" when they match nothing known.
 	Container string
-	// Locked says how the audio is locked, and is "" for audio any player
-	// can play: "Apple FairPlay (drms)".
+	// Locked says how the audio is locked, and is "" for audio any player can play: "Apple FairPlay (drms)".
 	Locked string
-	// Size is the file's length in bytes, and Want what its container says
-	// it should be when that is more: a download or a copy that broke off.
-	// Want is 0 for a file that is whole, or whose container does not say.
+	// Size is the file's length in bytes, and Want what its container says it should be when that is more: a download or a copy that broke off. Want
+	// is 0 for a file that is whole, or whose container does not say.
 	Size, Want int64
 }
 
-// block is how much one read asks for. What the walk needs is box headers
-// of 8 or 16 bytes and the first kilobyte or so of a moov, so a small block
-// costs a read or two more on an odd file and saves most of every read on
-// the rest: 64 KB a read was 3 GB over one library.
+// block is how much one read asks for. What the walk needs is box headers of 8 or 16 bytes and the first kilobyte or so of a moov, so a small block
+// costs a read or two more on an odd file and saves most of every read on the rest: 64 KB a read was 3 GB over one library.
 const block = 8 << 10
 
-// maxReads is how many reads one file may take before the walk gives up: a
-// header scattered over more than this is a file broken beyond the question.
+// maxReads is how many reads one file may take before the walk gives up: a header scattered over more than this is a file broken beyond the question.
 const maxReads = 64
 
-// ErrTooScattered is returned when a file's header needs more reads than a
-// sane one does.
+// ErrTooScattered is returned when a file's header needs more reads than a sane one does.
 var ErrTooScattered = fmt.Errorf("%w: its header is scattered past what a readable file needs", ErrMalformed)
 
-// ErrMalformed is what every error the file itself causes wraps: a header
-// that makes no sense, or one this reading cannot follow. Any other error is
+// ErrMalformed is what every error the file itself causes wraps: a header that makes no sense, or one this reading cannot follow. Any other error is
 // the read failing, which says nothing of the file.
 var ErrMalformed = errors.New("the file cannot be read as audio")
 
@@ -94,8 +80,7 @@ func Probe(ctx context.Context, fetch Fetch) (Report, error) {
 		locked, err := r.asf(ctx)
 		return Report{Container: ASF, Locked: locked, Size: r.size}, err
 	case id3Tag:
-		// an ID3 tag is only a tag: what follows it is the file. Its size is
-		// four syncsafe bytes, seven bits each, then a footer when flagged
+		// an ID3 tag is only a tag: what follows it is the file. Its size is four syncsafe bytes, seven bits each, then a footer when flagged
 		n := int64(head[6]&0x7f)<<21 | int64(head[7]&0x7f)<<14 | int64(head[8]&0x7f)<<7 | int64(head[9]&0x7f)
 		n += 10
 		if head[5]&0x10 != 0 {
@@ -107,13 +92,11 @@ func Probe(ctx context.Context, fetch Fetch) (Report, error) {
 		}
 		c = sniff(after)
 		if c == MP4 || c == ASF {
-			// every offset in the file is from its own start, which the tag
-			// has moved: no player takes it, and its lock cannot be read
+			// every offset in the file is from its own start, which the tag has moved: no player takes it, and its lock cannot be read
 			return Report{Container: c, Size: r.size}, fmt.Errorf("%w: an ID3 tag in front of a %s file", ErrMalformed, c)
 		}
 		if c == "" || c == id3Tag {
-			// a tag with nothing recognisable after it, most often padding
-			// before the first frame: an mp3 all the same
+			// a tag with nothing recognisable after it, most often padding before the first frame: an mp3 all the same
 			c = MP3
 		}
 		return Report{Container: c, Size: r.size}, nil
@@ -124,10 +107,8 @@ func Probe(ctx context.Context, fetch Fetch) (Report, error) {
 
 var (
 	asfHeader = []byte{0x30, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11, 0xA6, 0xD9, 0x00, 0xAA, 0x00, 0x62, 0xCE, 0x6C}
-	// the objects in an ASF header that say its content is encrypted:
-	// Content Encryption (Windows Media DRM 7), Extended Content Encryption
-	// (DRM 9 and 10), and Advanced Content Encryption (PlayReady), as their
-	// GUIDs sit on disk
+	// the objects in an ASF header that say its content is encrypted: Content Encryption (Windows Media DRM 7), Extended Content Encryption (DRM 9
+	// and 10), and Advanced Content Encryption (PlayReady), as their GUIDs sit on disk
 	asfLocks = [][]byte{
 		{0xFB, 0xB3, 0x11, 0x22, 0x23, 0xBD, 0xD2, 0x11, 0xB4, 0xB7, 0x00, 0xA0, 0xC9, 0x55, 0xFC, 0x6E},
 		{0x14, 0xE6, 0x8A, 0x29, 0x22, 0x26, 0x17, 0x4C, 0xB9, 0x35, 0xDA, 0xE0, 0x7E, 0xE9, 0x28, 0x9C},
@@ -142,8 +123,7 @@ var (
 	}
 )
 
-// sniff names the container its first bytes open, "id3" for an ID3 tag,
-// which says nothing yet, or "" for nothing known.
+// sniff names the container its first bytes open, "id3" for an ID3 tag, which says nothing yet, or "" for nothing known.
 func sniff(b []byte) string {
 	switch {
 	case len(b) >= 8 && mp4First[string(b[4:8])]:
@@ -165,8 +145,7 @@ func sniff(b []byte) string {
 	case bytes.HasPrefix(b, []byte{0x1A, 0x45, 0xDF, 0xA3}):
 		return MKV
 	case len(b) >= 2 && b[0] == 0xFF && b[1]&0xE0 == 0xE0:
-		// a frame sync: the layer bits say MPEG audio, or, when zero, AAC
-		// in ADTS frames
+		// a frame sync: the layer bits say MPEG audio, or, when zero, AAC in ADTS frames
 		if b[1]&0x06 == 0 {
 			return AAC
 		}
@@ -175,9 +154,8 @@ func sniff(b []byte) string {
 	return ""
 }
 
-// reader reads a file a block at a time from wherever the walk needs it,
-// keeping what it read: a read starting at the box it is after, not at a
-// round offset before it, has the whole of a moov's first kilobytes in one.
+// reader reads a file a block at a time from wherever the walk needs it, keeping what it read: a read starting at the box it is after, not at a round
+// offset before it, has the whole of a moov's first kilobytes in one.
 type reader struct {
 	fetch   Fetch
 	extents []extent
@@ -232,8 +210,7 @@ func (r *reader) at(ctx context.Context, off, n int64) ([]byte, error) {
 	return out, nil
 }
 
-// box is one MP4 box: where it starts, its full size, its header's length
-// and its type.
+// box is one MP4 box: where it starts, its full size, its header's length and its type.
 type box struct {
 	off, size, hdr int64
 	typ            string
@@ -247,8 +224,7 @@ var errBrokenASF = fmt.Errorf("%w: a Windows Media header shorter than its own f
 
 var errBroken = fmt.Errorf("%w: a box in its header claims an impossible size", ErrMalformed)
 
-// boxAt reads the header of the box at off, which must end by limit; a box
-// of size 0 runs to limit.
+// boxAt reads the header of the box at off, which must end by limit; a box of size 0 runs to limit.
 func (r *reader) boxAt(ctx context.Context, off, limit int64) (box, error) {
 	return r.boxTo(ctx, off, limit, limit)
 }
@@ -278,8 +254,7 @@ func (r *reader) boxTo(ctx context.Context, off, to, limit int64) (box, error) {
 	return b, nil
 }
 
-// children walks the boxes from start to end, handing each to fn until it
-// says stop.
+// children walks the boxes from start to end, handing each to fn until it says stop.
 func (r *reader) children(ctx context.Context, start, end int64, fn func(b box) (stop bool, err error)) error {
 	for off := start; off+8 <= end; {
 		b, err := r.boxAt(ctx, off, end)
@@ -308,8 +283,7 @@ func (r *reader) child(ctx context.Context, start, end int64, typ string) (box, 
 	return found, ok, err
 }
 
-// lockedEntries are the sample descriptions a locked track carries in place
-// of its codec's, the codec moved inside to an frma box.
+// lockedEntries are the sample descriptions a locked track carries in place of its codec's, the codec moved inside to an frma box.
 var lockedEntries = map[string]string{
 	"drms": "Apple FairPlay (drms)",
 	"aavd": "Audible (aavd)",
@@ -326,19 +300,15 @@ var schemes = map[string]string{
 	"adrm": "Audible",
 }
 
-// mp4 walks an MP4 file to each track's sample descriptions and says how
-// the first locked one is locked, or "" when none is, and how long the file
-// should be when its last box runs past its end. The moov box holding the
-// descriptions comes first in a file made for streaming and last in most
+// mp4 walks an MP4 file to each track's sample descriptions and says how the first locked one is locked, or "" when none is, and how long the file
+// should be when its last box runs past its end. The moov box holding the descriptions comes first in a file made for streaming and last in most
 // others; the walk reads only box headers until it reaches it.
 func (r *reader) mp4(ctx context.Context) (locked string, want int64, err error) {
 	var moov box
 	found := false
-	// every top-level box, not only as far as the moov: a file cut short
-	// is cut in its last box, which is most often the mdat after it. Past
-	// the moov, what does not read as a box ends the walk and is no cut:
-	// a tag stuck on the end, padding, or a fragmented file's hundred
-	// fragments, which say nothing of the lock
+	// every top-level box, not only as far as the moov: a file cut short is cut in its last box, which is most often the mdat after it. Past the
+	// moov, what does not read as a box ends the walk and is no cut: a tag stuck on the end, padding, or a fragmented file's hundred fragments, which
+	// say nothing of the lock
 	afterMoov := 0 // reads spent past the moov, looking for a cut
 	for off := int64(0); off+8 <= r.size; {
 		if found && r.reads-afterMoov >= maxAfterMoov {
@@ -356,16 +326,14 @@ func (r *reader) mp4(ctx context.Context) (locked string, want int64, err error)
 			if found {
 				break
 			}
-			// an old QuickTime file's own boxes before the moov, "junk",
-			// "PICT", are passed over like any box; bytes that are no box
-			// type at all are no MP4
+			// an old QuickTime file's own boxes before the moov, "junk", "PICT", are passed over like any box; bytes that are no box type at all are
+			// no MP4
 			if !printable(b.typ) {
 				return "", 0, fmt.Errorf("%w: an MP4 file with %q where a box should be", ErrMalformed, b.typ)
 			}
 		}
 		if b.end() > r.size {
-			// the last box runs past the end: the file broke off. Whatever
-			// came before it may still be read
+			// the last box runs past the end: the file broke off. Whatever came before it may still be read
 			want = b.end()
 			if b.typ != moovBox {
 				break
@@ -383,8 +351,7 @@ func (r *reader) mp4(ctx context.Context) (locked string, want int64, err error)
 		}
 		return "", 0, fmt.Errorf("%w: an MP4 file with no moov box, so nothing says what its audio is", ErrMalformed)
 	}
-	// the first sound track says it: the chapter track after it sits behind
-	// the audio's tables, a read further on, and cannot be locked itself
+	// the first sound track says it: the chapter track after it sits behind the audio's tables, a read further on, and cannot be locked itself
 	err = r.children(ctx, moov.body(), moov.end(), func(trak box) (bool, error) {
 		if trak.typ != "trak" {
 			return false, nil
@@ -413,13 +380,11 @@ func (r *reader) mp4(ctx context.Context) (locked string, want int64, err error)
 	return locked, want, err
 }
 
-// maxAfterMoov is how many reads the walk spends past the moov looking for
-// a box that runs past the end: the mdat after it in a whole file, and a
+// maxAfterMoov is how many reads the walk spends past the moov looking for a box that runs past the end: the mdat after it in a whole file, and a
 // fragmented file's first fragments, not all hundred of them.
 const maxAfterMoov = 3
 
-// printable reports whether a box type is four printable characters, as
-// every real one is.
+// printable reports whether a box type is four printable characters, as every real one is.
 func printable(typ string) bool {
 	for _, c := range []byte(typ) {
 		if c < 0x20 || c > 0x7e {
@@ -429,9 +394,8 @@ func printable(typ string) bool {
 	return len(typ) == 4
 }
 
-// handler is the kind of track an mdia box describes, "soun" for audio,
-// from its hdlr box: a full box, four bytes unused, then the kind. "" when
-// it has none.
+// handler is the kind of track an mdia box describes, "soun" for audio, from its hdlr box: a full box, four bytes unused, then the kind. "" when it
+// has none.
 func (r *reader) handler(ctx context.Context, mdia box) (string, error) {
 	hdlr, ok, err := r.child(ctx, mdia.body(), mdia.end(), "hdlr")
 	if err != nil || !ok {
@@ -456,8 +420,7 @@ func (r *reader) path(ctx context.Context, b box, types ...string) (box, bool, e
 	return b, true, nil
 }
 
-// entries reads an stsd box's sample descriptions and says how the first
-// locked one is locked.
+// entries reads an stsd box's sample descriptions and says how the first locked one is locked.
 func (r *reader) entries(ctx context.Context, stsd box) (string, error) {
 	start := stsd.body() + 8 // version, flags and the entry count
 	locked := ""
@@ -470,8 +433,7 @@ func (r *reader) entries(ctx context.Context, stsd box) (string, error) {
 		if !isLocked && sinf == "" {
 			return false, nil
 		}
-		// the schm box names the scheme better than the entry does:
-		// "encrypted (Apple FairPlay, itun)"
+		// the schm box names the scheme better than the entry does: "encrypted (Apple FairPlay, itun)"
 		switch {
 		case sinf != "" && isLocked && kind != encrypted:
 			locked = kind
@@ -485,10 +447,8 @@ func (r *reader) entries(ctx context.Context, stsd box) (string, error) {
 	return locked, err
 }
 
-// sinf finds a sample description's protection box and names its scheme:
-// "Apple FairPlay (itun)", "encrypted (cbcs)", or "encrypted" when the box
-// says no more; "" when there is none. An audio description's own fields
-// run 28 bytes past its header in version 0, and 16 or 36 more in the
+// sinf finds a sample description's protection box and names its scheme: "Apple FairPlay (itun)", "encrypted (cbcs)", or "encrypted" when the box
+// says no more; "" when there is none. An audio description's own fields run 28 bytes past its header in version 0, and 16 or 36 more in the
 // QuickTime versions 1 and 2, before its child boxes.
 func (r *reader) sinf(ctx context.Context, e box) (string, error) {
 	h, err := r.at(ctx, e.body(), 28)
@@ -510,9 +470,8 @@ func (r *reader) sinf(ctx context.Context, e box) (string, error) {
 	}
 	sinf, ok, err := r.child(ctx, start, e.end(), "sinf")
 	switch {
-	// a description this reading does not fit (a codec's own layout) is not
-	// locked for having no sinf where audio's would be; a failed read is
-	// the server's, and says nothing about the file
+	// a description this reading does not fit (a codec's own layout) is not locked for having no sinf where audio's would be; a failed read is the
+	// server's, and says nothing about the file
 	case errors.Is(err, errBroken):
 		return "", nil
 	case err != nil:
@@ -541,10 +500,8 @@ func (r *reader) sinf(ctx context.Context, e box) (string, error) {
 	return fmt.Sprintf("encrypted (%s)", scheme), nil
 }
 
-// asf reads a Windows Media file's header object and says whether it holds
-// one of the objects that encrypt its content. The header is the file's
-// first object, its size eight bytes after its GUID; a broken one is read
-// no further than a megabyte.
+// asf reads a Windows Media file's header object and says whether it holds one of the objects that encrypt its content. The header is the file's
+// first object, its size eight bytes after its GUID; a broken one is read no further than a megabyte.
 func (r *reader) asf(ctx context.Context) (string, error) {
 	h, err := r.at(ctx, 16, 8)
 	if err != nil {

@@ -18,10 +18,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// selfTokens are values accepted for the "user" argument to mean the account
-// the API key acts as, for callers that would rather say so than leave the
-// argument out. A real account with one of these usernames still wins: the
-// lookup runs first and only falls through to here.
+// selfTokens are values accepted for the "user" argument to mean the account the API key acts as, for callers that would rather say so than leave the
+// argument out. A real account with one of these usernames still wins: the lookup runs first and only falls through to here.
 var selfTokens = []string{"me", "@me", "$me", "self", "current"}
 
 // progressRef names a book, or an episode of a podcast, for progress tools.
@@ -30,32 +28,28 @@ type progressRef struct {
 	Episode string `json:"episode,omitempty" jsonschema:"episode id for podcasts; omit for books"`
 }
 
-// userRef is embedded by every user tool that can read someone else's data.
-// Leaving it empty is the common case and the only one a non-admin key can do.
+// userRef is embedded by every user tool that can read someone else's data. Leaving it empty is the common case and the only one a non-admin key can
+// do.
 type userRef struct {
 	User string `json:"user,omitempty" jsonschema:"username or id; omit (or pass me) for the account the API key acts as, which is the only one a non-admin key can read"`
 }
 
-// resolveUser finds the user a tool should act on and reports whether that is
-// the API key's own account. An empty name is the caller themselves, which
-// costs one request and needs no permissions; a name or id is looked up, which
-// is admin only. The caller's own account named by its username or id is
-// still the caller's own, read through the caller's own routes: a year in
-// review is kept only there, and a non-admin key may not look itself up.
+// resolveUser finds the user a tool should act on and reports whether that is the API key's own account. An empty name is the caller themselves,
+// which costs one request and needs no permissions; a name or id is looked up, which is admin only. The caller's own account named by its username or
+// id is still the caller's own, read through the caller's own routes: a year in review is kept only there, and a non-admin key may not look itself
+// up.
 func resolveUser(ctx context.Context, gen *abs.Client, nameOrID string) (*abs.UserForBrowser, bool, error) {
 	nameOrID = strings.TrimSpace(nameOrID)
 	mine, meErr := client.Record(gen.MeGetCurrentUser(ctx))
 	me := &mine
-	// "me" and the like mean the caller, as the argument says, whatever
-	// the accounts are named
+	// "me" and the like mean the caller, as the argument says, whatever the accounts are named
 	if nameOrID == "" || slices.Contains(selfTokens, strings.ToLower(nameOrID)) {
 		if meErr != nil {
 			return nil, true, meErr
 		}
 		return me, true, nil
 	}
-	// a key whose own account cannot be read can still look others up; if
-	// that fails as well, both are said
+	// a key whose own account cannot be read can still look others up; if that fails as well, both are said
 	isMe := func(id abs.UserID) bool { return meErr == nil && id == me.Id }
 	withMe := func(err error) error {
 		if err != nil && meErr != nil {
@@ -85,8 +79,7 @@ func resolveUser(ctx context.Context, gen *abs.Client, nameOrID string) (*abs.Us
 			names = append(names, users[i].Username)
 		}
 		lookupErr = fmt.Errorf("no user named %q (have: %s)", nameOrID, strings.Join(names, ", "))
-	// a key that may not list the accounts, answered as refused or as a
-	// route that is not there: it can still name its own
+	// a key that may not list the accounts, answered as refused or as a route that is not there: it can still name its own
 	case abs.IsForbidden(lookupErr) || abs.IsNotFound(lookupErr):
 	default:
 		return nil, false, withMe(fmt.Errorf("looking up the user %q: %w", nameOrID, lookupErr))
@@ -148,10 +141,8 @@ type userDetail struct {
 	Recent       []progressRow `json:"recent_progress"       jsonschema:"their 10 most recently updated items"`
 }
 
-// describeUser is an account as user_get answers it. The server grants a
-// permission by the permission alone, not by the account's type, and
-// only while the account is active: an admin without delete may not
-// delete
+// describeUser is an account as user_get answers it. The server grants a permission by the permission alone, not by the account's type, and only
+// while the account is active: an admin without delete may not delete
 func describeUser(u *abs.UserForBrowser, self bool) userDetail {
 	active, perms := pointer.From(u.IsActive), pointer.From(u.Permissions)
 	row := userRow{ID: string(u.Id), Username: u.Username, Type: u.Type, Active: active, LastSeen: fmtTime(u.LastSeen)}
@@ -259,11 +250,9 @@ func registerUserTools(r *registry) {
 
 		out := inProgressOut{Items: []inProgressRow{}}
 		if self {
-			// the server has a shelf endpoint for the caller, already ordered
-			// and carrying the episode that is in progress - but not the
-			// position or percent, which come from the caller's own record.
-			// It also keeps what the caller hid from continue listening, so
-			// as many more are asked for as are hidden, and those are dropped
+			// the server has a shelf endpoint for the caller, already ordered and carrying the episode that is in progress - but not the position or
+			// percent, which come from the caller's own record. It also keeps what the caller hid from continue listening, so as many more are asked
+			// for as are hidden, and those are dropped
 			hidden := 0
 			for i := range u.MediaProgress {
 				if p := &u.MediaProgress[i]; p.HideFromContinueListening && !p.IsFinished {
@@ -304,8 +293,7 @@ func registerUserTools(r *registry) {
 
 			return nil, out, nil
 		}
-		// for anyone else the shelf has to be rebuilt from their progress
-		// records, which name items by id only
+		// for anyone else the shelf has to be rebuilt from their progress records, which name items by id only
 		started := make([]abs.MediaProgress, 0, len(u.MediaProgress))
 		for _, p := range u.MediaProgress {
 			if p.IsFinished || p.HideFromContinueListening {
@@ -434,8 +422,7 @@ func registerUserTools(r *registry) {
 		SeriesHidden *bool  `json:"series_hidden,omitempty" jsonschema:"with series: kept off the Continue Series shelf, read back from the account"`
 		Removed      *bool  `json:"removed,omitempty"       jsonschema:"with remove: false when there was no progress to remove"`
 	}
-	// hideSeries takes a series off the Continue Series shelf or puts it
-	// back, and reads the account back to say which it is
+	// hideSeries takes a series off the Continue Series shelf or puts it back, and reads the account back to say which it is
 	hideSeries := func(ctx context.Context, in progressSetIn) (progressSetOut, error) {
 		if in.Item != "" || in.Episode != "" {
 			return progressSetOut{}, errors.New("series stands in for item; pass one or the other")
@@ -469,8 +456,7 @@ func registerUserTools(r *registry) {
 		}
 		return progressSetOut{Series: s.Name, SeriesHidden: &hidden}, nil
 	}
-	// removeProgress deletes the account's progress on a book or episode, and
-	// reads it back: the server has answered a removal it did not make
+	// removeProgress deletes the account's progress on a book or episode, and reads it back: the server has answered a removal it did not make
 	removeProgress := func(ctx context.Context, in progressSetIn) (progressSetOut, error) {
 		it, err := resolveItemToChange(ctx, gen, in.Library, in.Item)
 		if err != nil {
@@ -522,9 +508,8 @@ func registerUserTools(r *registry) {
 		if err != nil {
 			return nil, progressSetOut{}, err
 		}
-		// a podcast's progress is kept per episode; one set on the show
-		// itself is on nothing that plays, and it has no length, so any
-		// percent of it would be position 0
+		// a podcast's progress is kept per episode; one set on the show itself is on nothing that plays, and it has no length, so any percent of it
+		// would be position 0
 		if it.IsPodcast() && in.Episode == "" {
 			return nil, progressSetOut{}, fmt.Errorf("%q is a podcast: name the episode (podcast_episodes lists them)", it.Title())
 		}
@@ -556,8 +541,7 @@ func registerUserTools(r *registry) {
 			upd.Duration = &duration
 		}
 		if in.Finished != nil && !*in.Finished && upd.CurrentTime == nil {
-			// un-finishing without a position: keep the current position but
-			// clear the finished flag
+			// un-finishing without a position: keep the current position but clear the finished flag
 			upd.Progress = new(0.0)
 		}
 		if upd.CurrentTime == nil && upd.IsFinished == nil && upd.HideFromContinueListening == nil {
@@ -642,8 +626,7 @@ func registerUserTools(r *registry) {
 			for i := range items {
 				titles[items[i].Id] = items[i].Title()
 			}
-			// the batch leaves out what is gone without a word; asked one
-			// at a time, a deleted item is a 404
+			// the batch leaves out what is gone without a word; asked one at a time, a deleted item is a 404
 			for _, id := range ids {
 				if titles[id] != "" {
 					continue
@@ -727,8 +710,7 @@ func registerUserTools(r *registry) {
 		if err != nil {
 			return nil, bookmarkEditOut{}, err
 		}
-		// the server keeps an account's bookmarks as one list, read and
-		// saved whole by every add and removal
+		// the server keeps an account's bookmarks as one list, read and saved whole by every add and removal
 		defer r.locks.ByString(bookmarksLock)()
 
 		rowOf := func(b *abs.AudioBookmark) bookmarkRow {
@@ -737,8 +719,7 @@ func registerUserTools(r *registry) {
 				Time: b.Time, Created: fmtTime(b.CreatedAt),
 			}
 		}
-		// the ones already at those positions, which a removal takes and an
-		// add renames: every removal is checked before anything is sent
+		// the ones already at those positions, which a removal takes and an add renames: every removal is checked before anything is sent
 		bms, err := ownBookmarks(ctx, gen)
 		if err != nil {
 			return nil, bookmarkEditOut{}, err
@@ -786,8 +767,7 @@ func registerUserTools(r *registry) {
 			if renamed {
 				b, err = rename()
 			} else if b, err = client.Record(gen.MeCreateBookmark(ctx, it.Id, abs.MeCreateBookmarkRequest{Time: a.Seconds, Title: a.Title})); err != nil {
-				// made meanwhile by another client: renamed rather than
-				// duplicated. When that fails too, both say what went wrong
+				// made meanwhile by another client: renamed rather than duplicated. When that fails too, both say what went wrong
 				renamed = true
 				addErr := err
 				if b, err = rename(); err != nil {
@@ -904,8 +884,7 @@ func registerUserTools(r *registry) {
 		if err != nil {
 			return nil, historyRemoveOut{}, err
 		}
-		// the server reads a stored session by no id, and deletes any id it
-		// is given whosever it is: each is found in this account's own history
+		// the server reads a stored session by no id, and deletes any id it is given whosever it is: each is found in this account's own history
 		found, err := sessionsOf(ctx, gen, u.Id, self, in.Sessions)
 		if err != nil {
 			return nil, historyRemoveOut{}, err
@@ -1098,8 +1077,7 @@ func registerUserTools(r *registry) {
 	})
 }
 
-// bookmarkAt is the bookmark at a position in an item, or nil. The server
-// knows a bookmark by the two, and compares the time exactly.
+// bookmarkAt is the bookmark at a position in an item, or nil. The server knows a bookmark by the two, and compares the time exactly.
 func bookmarkAt(bms []abs.AudioBookmark, itemID abs.LibraryItemID, seconds float64) *abs.AudioBookmark {
 	for i := range bms {
 		if bms[i].LibraryItemId == itemID && bms[i].Time == seconds {
@@ -1138,8 +1116,8 @@ func ownProgress(ctx context.Context, gen *abs.Client, item abs.LibraryItemID, e
 	return &p, nil
 }
 
-// sessionPage is one page of an account's listening sessions, newest first, and how many it has in all: the API key's own through its own
-// route, which another's cannot be read by.
+// sessionPage is one page of an account's listening sessions, newest first, and how many it has in all: the API key's own through its own route,
+// which another's cannot be read by.
 func sessionPage(ctx context.Context, gen *abs.Client, userID abs.UserID, self bool, perPage, page int) ([]abs.PlaybackSession, int, error) {
 	if self {
 		got, err := client.Record(gen.MeGetListeningSessions(ctx, abs.MeGetListeningSessionsOptions{ItemsPerPage: &perPage, Page: &page}))
@@ -1158,8 +1136,7 @@ func sessionPage(ctx context.Context, gen *abs.Client, userID abs.UserID, self b
 	return sessions, got.Total, nil
 }
 
-// sessionsOf finds sessions by id in one account's history, reading it a
-// page at a time, newest first, until each is found or the history ends.
+// sessionsOf finds sessions by id in one account's history, reading it a page at a time, newest first, until each is found or the history ends.
 func sessionsOf(ctx context.Context, gen *abs.Client, userID abs.UserID, self bool, ids []string) (map[string]abs.PlaybackSession, error) {
 	want := map[string]bool{}
 	for _, id := range ids {
@@ -1189,14 +1166,10 @@ const (
 	historyPages    = 20
 )
 
-// itemSessionsOf is up to limit of a user's sessions on one item, newest
-// first, back to the cutoff, and how many sessions they have on it in all.
-// The route for someone else's sessions has no item filter, and the newest
-// limit of them can hold none of the item's however many it has, so they are
-// paged through to the end of their history, or until historyPages pages are
-// read, which searched says was not the case. Those past the limit or the
-// cutoff are only counted: the listener's own route counts every session on
-// the item, and the two have to agree.
+// itemSessionsOf is up to limit of a user's sessions on one item, newest first, back to the cutoff, and how many sessions they have on it in all. The
+// route for someone else's sessions has no item filter, and the newest limit of them can hold none of the item's however many it has, so they are
+// paged through to the end of their history, or until historyPages pages are read, which searched says was not the case. Those past the limit or the
+// cutoff are only counted: the listener's own route counts every session on the item, and the two have to agree.
 func itemSessionsOf(ctx context.Context, gen *abs.Client, userID abs.UserID, itemID abs.LibraryItemID, limit int, cutoff time.Time) (found []abs.PlaybackSession, count int, searched bool, err error) {
 	for page := range historyPages {
 		sessions, total, err := sessionPage(ctx, gen, userID, false, historyPageSize, page)

@@ -13,14 +13,10 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// item_match_batch and item_match_apply_batch: matching at the scale of a
-// library rather than a book. Nine hundred unmatched books is eighteen hundred
-// calls and nine hundred judgements the one-at-a-time way. The batch searches
-// the provider for a window of books, scores every hit with the comparator in
-// match_score.go, and returns one row per book with the best candidate and a
-// confidence, so the reader looks at the rows that need a decision. Nothing is
-// applied here: item_match_apply_batch takes an explicit list of item and asin
-// pairs, however they were chosen.
+// item_match_batch and item_match_apply_batch: matching at the scale of a library rather than a book. Nine hundred unmatched books is eighteen
+// hundred calls and nine hundred judgements the one-at-a-time way. The batch searches the provider for a window of books, scores every hit with the
+// comparator in match_score.go, and returns one row per book with the best candidate and a confidence, so the reader looks at the rows that need a
+// decision. Nothing is applied here: item_match_apply_batch takes an explicit list of item and asin pairs, however they were chosen.
 
 // batchCandidate is a provider hit as the batch reports it.
 type batchCandidate struct {
@@ -74,8 +70,8 @@ func candidateOf(s scored) batchCandidate {
 	return c
 }
 
-// searchForItem asks the provider about one item, once by its title and, when
-// that finds nothing and the title has a subtitle, once more by the main part.
+// searchForItem asks the provider about one item, once by its title and, when that finds nothing and the title has a subtitle, once more by the main
+// part.
 func searchForItem(ctx context.Context, gen *abs.Client, it *abs.LibraryItemMinified, provider string) ([]abs.SearchFindBooksAnswer, error) {
 	title, author := strings.TrimSpace(titleNoise.ReplaceAllString(it.Title(), " ")), it.Media.Metadata.AuthorDisplay()
 	results, err := searchBooks(ctx, gen, provider, title, author, it.Id)
@@ -93,12 +89,9 @@ func searchForItem(ctx context.Context, gen *abs.Client, it *abs.LibraryItemMini
 	return results, nil
 }
 
-// scoreItem is one batch row: the item searched at each provider in turn
-// until one has the recording (an exact), the hits ranked, the best kept and
-// the next few listed when asked. The same recording carries a different asin
-// in each Audible region and is missing from some, so a book bought from the
-// Canadian store is exact on audible.ca and an edition, or nothing, on the US
-// store.
+// scoreItem is one batch row: the item searched at each provider in turn until one has the recording (an exact), the hits ranked, the best kept and
+// the next few listed when asked. The same recording carries a different asin in each Audible region and is missing from some, so a book bought from
+// the Canadian store is exact on audible.ca and an edition, or nothing, on the US store.
 func scoreItem(ctx context.Context, gen *abs.Client, it *abs.LibraryItemMinified, providers []string, tolerance float64, candidates int) (batchRow, error) {
 	row := batchRow{ID: string(it.Id), Title: it.Title(), Author: it.Media.Metadata.AuthorDisplay(), Path: it.RelPath, Confidence: confNone}
 	if it.Media.Duration > 0 {
@@ -157,8 +150,7 @@ type applyResult struct {
 	Error    string          `json:"error,omitempty"`
 }
 
-// smartRow runs the smart match for one row of a batch: the decisions land on
-// the row, and so does what happened.
+// smartRow runs the smart match for one row of a batch: the decisions land on the row, and so does what happened.
 func smartRow(ctx context.Context, gen *abs.Client, prov providerConfig, it *abs.LibraryItemExpanded, provider string, res *applyResult, preview bool) {
 	decisions, r, err := smartApply(ctx, gen, it, provider, res.ASIN, res.ISBN, preview)
 	res.Fields = decisions
@@ -178,8 +170,7 @@ func smartRow(ctx context.Context, gen *abs.Client, prov providerConfig, it *abs
 	}
 }
 
-// matchRow runs a plain match for one row of a batch, then restores the kept
-// fields and records the store. opts carries the override flags; the
+// matchRow runs a plain match for one row of a batch, then restores the kept fields and records the store. opts carries the override flags; the
 // provider, asin and isbn come from the row.
 func matchRow(ctx context.Context, gen *abs.Client, prov providerConfig, it *abs.LibraryItemExpanded, provider string, keep []string, opts abs.LibraryItemMatchRequest, res *applyResult) {
 	opts.Provider, opts.Asin, opts.Isbn = provider, res.ASIN, res.ISBN
@@ -189,9 +180,8 @@ func matchRow(ctx context.Context, gen *abs.Client, prov providerConfig, it *abs
 		return
 	}
 	res.Updated, res.Warning = r.Updated, r.Warning
-	// a match that found nothing changed nothing: there is no field to put
-	// back, and recording the store would have item_match_tag pass the book
-	// over as done
+	// a match that found nothing changed nothing: there is no field to put back, and recording the store would have item_match_tag pass the book over
+	// as done
 	if r.LibraryItem == nil {
 		return
 	}
@@ -215,10 +205,8 @@ type rowMatch struct {
 	smart, preview bool
 }
 
-// applyRow matches one book of a batch. The book is held, and read again,
-// from the snapshot the kept fields and the provider tag come from to the
-// last write, and let go however the row ends: a hold left behind by a panic
-// would stall every later edit of the book.
+// applyRow matches one book of a batch. The book is held, and read again, from the snapshot the kept fields and the provider tag come from to the
+// last write, and let go however the row ends: a hold left behind by a panic would stall every later edit of the book.
 func (r *registry) applyRow(ctx context.Context, itemID abs.LibraryItemID, provider string, how rowMatch, res *applyResult) {
 	release := r.locks.By(itemLocks(itemID)...)
 	defer release()
@@ -229,8 +217,7 @@ func (r *registry) applyRow(ctx context.Context, itemID abs.LibraryItemID, provi
 	case how.smart:
 		smartRow(ctx, r.gen, r.providerConfig(), fresh, provider, res, how.preview)
 	case how.preview:
-		// a plain match has nothing to decide ahead of time: the row says
-		// which book and which store, and nothing is sent
+		// a plain match has nothing to decide ahead of time: the row says which book and which store, and nothing is sent
 	default:
 		matchRow(ctx, r.gen, r.providerConfig(), fresh, provider, how.keep, how.opts, res)
 	}
@@ -279,8 +266,7 @@ func registerMatchBatchTools(r *registry) {
 			"offset and next_offset count the books the filter selects, by title. Applying rows takes those books out of a missing: filter such as the default, and the books after them move up into the window: after applying, ask for the same offset again rather than next_offset. " +
 			"The same recording has a different asin in each Audible region and is missing from some, so providers is a list tried in order until a book is exact; put the store the books were bought from first. Each row says which provider its best candidate came from. Raise candidates to see more than the best hit for a row.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in batchIn) (*mcp.CallToolResult, batchOut, error) {
-		// every duration is some fraction from every other: a wide enough
-		// tolerance makes the shorter editions exact
+		// every duration is some fraction from every other: a wide enough tolerance makes the shorter editions exact
 		if in.Tolerance < 0 || in.Tolerance > maxDurationTolerance {
 			return nil, batchOut{}, fmt.Errorf("tolerance %g is outside 0 to %g: the editions it tells apart are ten to nineteen percent shorter, and past a tenth they count as the same recording", in.Tolerance, maxDurationTolerance)
 		}
@@ -334,9 +320,8 @@ func registerMatchBatchTools(r *registry) {
 			out.Rows = append(out.Rows, row)
 		}
 		if out.NextOffset = paged.NextOffset; out.NextOffset > 0 {
-			// a matched book leaves a missing: filter, and the listing closes
-			// up behind it: next_offset after applying would start as many
-			// books past the ones not yet seen as were applied
+			// a matched book leaves a missing: filter, and the listing closes up behind it: next_offset after applying would start as many books past
+			// the ones not yet seen as were applied
 			if group, _, _ := strings.Cut(filter, ":"); strings.EqualFold(strings.TrimSpace(group), "missing") {
 				out.Paging = fmt.Sprintf("the books matched from this window leave %s and the ones after them move up: after applying rows, ask for offset %d again; next_offset only when none were applied", filter, paged.Offset)
 			}
@@ -403,8 +388,7 @@ func registerMatchBatchTools(r *registry) {
 				res.Error = errNotBook.Error()
 			} else {
 				res.Title = it.Title()
-				// the row's own store, else the first of the call's that
-				// holds what the row names
+				// the row's own store, else the first of the call's that holds what the row names
 				provider := m.Provider
 				var err error
 				if provider == "" {
@@ -423,8 +407,7 @@ func registerMatchBatchTools(r *registry) {
 					}
 				}
 			}
-			// what the server did, not what was asked: a preview and a match
-			// that found nothing change nothing
+			// what the server did, not what was asked: a preview and a match that found nothing change nothing
 			switch {
 			case res.Error != "":
 				out.Failed++

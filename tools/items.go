@@ -19,8 +19,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// itemRef is the common way tools name an item: by id, or by title when it
-// is unambiguous.
+// itemRef is the common way tools name an item: by id, or by title when it is unambiguous.
 type itemRef struct {
 	Item    string `json:"item"              jsonschema:"library item id, or its title: the whole title of one item (a tool that only reads also takes a part of one title)"`
 	Library string `json:"library,omitempty" jsonschema:"narrow a title lookup to one library by name or id"`
@@ -132,8 +131,7 @@ func registerItemTools(r *registry) {
 			}
 		}
 
-		// the unbounded parts, only when asked for: a 300-chapter book is around
-		// 19 times the rest of this answer
+		// the unbounded parts, only when asked for: a 300-chapter book is around 19 times the rest of this answer
 		if in.Chapters {
 			list := []chapterRow{}
 			for _, ch := range it.Media.Chapters {
@@ -262,8 +260,7 @@ func registerItemTools(r *registry) {
 			return nil, editOut{}, errors.New("tracks and ebook are a book's; this item is a podcast")
 		}
 		defer r.locks.By(itemLocks(ids...)...)()
-		// the lists are edited from the items as they are once held, not as
-		// the lookup found them: a call running alongside may have changed them
+		// the lists are edited from the items as they are once held, not as the lookup found them: a call running alongside may have changed them
 		editSeries := len(in.AddSeries) > 0 || len(in.RemoveSeries) > 0
 		editTags := len(in.AddTags) > 0 || len(in.RemoveTags) > 0
 		var err error
@@ -276,8 +273,7 @@ func registerItemTools(r *registry) {
 			for i := range items {
 				j := slices.IndexFunc(fresh, func(f abs.LibraryItemExpanded) bool { return f.Id == items[i].Id })
 				if j < 0 {
-					// the batch leaves out what is gone: its tags and series
-					// from before the hold are not the ones to edit
+					// the batch leaves out what is gone: its tags and series from before the hold are not the ones to edit
 					return nil, editOut{}, fmt.Errorf("%q (%s) was not in the server's reply when read again to edit: deleted meanwhile? nothing was changed", items[i].Title(), items[i].Id)
 				}
 				items[i] = &fresh[j]
@@ -352,8 +348,7 @@ func registerItemTools(r *registry) {
 			fields = append(fields, "tags")
 		}
 
-		// a field both given and cleared would be cleared, the clear being
-		// applied last, and the value given lost without a word
+		// a field both given and cleared would be cleared, the clear being applied last, and the value given lost without a word
 		given := map[string]bool{
 			"subtitle": in.Subtitle != "", "narrators": len(in.Narrators) > 0, "narrator": len(in.Narrators) > 0,
 			"series": len(in.Series) > 0, "genres": len(in.Genres) > 0, "tags": len(in.Tags) > 0,
@@ -395,8 +390,7 @@ func registerItemTools(r *registry) {
 		}
 		metadata := len(fields) > 0
 
-		// one item's update: the change given, with the lists that are edited
-		// worked out from the item's own
+		// one item's update: the change given, with the lists that are edited worked out from the item's own
 		tagsOnly := !slices.ContainsFunc(fields, func(f string) bool { return f != "tags" && f != "clear:tags" })
 		updateFor := func(it *abs.LibraryItemExpanded) (abs.MediaUpdate, error) {
 			u, m := upd, md
@@ -444,8 +438,7 @@ func registerItemTools(r *registry) {
 			return nil, editOut{}, err
 		}
 
-		// the files are planned before anything is sent, so a list that names
-		// a file wrongly changes nothing at all
+		// the files are planned before anything is sent, so a list that names a file wrongly changes nothing at all
 		var (
 			order          []abs.LibraryItemUpdateTracksRequestOrderedFileData
 			before, played []abs.AudioFile
@@ -483,15 +476,13 @@ func registerItemTools(r *registry) {
 				fields = append(fields, "ebook")
 			}
 		}
-		// tracks already in that order, or an ebook already the main one, is
-		// an answer and not a mistake
+		// tracks already in that order, or an ebook already the main one, is an answer and not a mistake
 		if len(fields) == 0 && len(in.Tracks) == 0 && in.Ebook == "" {
 			return nil, editOut{}, errors.New("nothing to change: pass at least one field")
 		}
 		out.Fields = fields
 
-		// each change after the first is said to have followed it when it
-		// fails, so a partial edit is never reported as none
+		// each change after the first is said to have followed it when it fails, so a partial edit is never reported as none
 		var done []string
 		failed := func(what string, err error) error {
 			if len(done) == 0 {
@@ -672,9 +663,8 @@ func registerItemTools(r *registry) {
 		Name:        "item_match_apply",
 		Description: "Apply a match: pull metadata and cover from the provider into the item, for a candidate from item_match or an asin/isbn you already know (one of candidate, asin or isbn is required: the match is never left to the provider's first guess). By default only empty fields are filled; set override_details to replace. Without confirm nothing changes and the answer says what would be applied. Changes server state.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in applyIn) (*mcp.CallToolResult, applyOut, error) {
-		// a match with nothing to name the book would take the provider's
-		// first hit unseen, and with override_details replace the metadata
-		// with it; the omitted argument is an error, not a quick match
+		// a match with nothing to name the book would take the provider's first hit unseen, and with override_details replace the metadata with it;
+		// the omitted argument is an error, not a quick match
 		if in.Candidate == nil && strings.TrimSpace(in.ASIN) == "" && strings.TrimSpace(in.ISBN) == "" {
 			return nil, applyOut{}, errors.New("pass candidate (an index from item_match), asin or isbn to say which book to apply")
 		}
@@ -686,8 +676,7 @@ func registerItemTools(r *registry) {
 		if it.IsPodcast() {
 			return nil, applyOut{}, errNotBook
 		}
-		// held from the read the kept fields and the provider tag are
-		// restored from, to the last write
+		// held from the read the kept fields and the provider tag are restored from, to the last write
 		defer r.locks.By(itemLocks(it.Id)...)()
 		if it, err = getItem(ctx, gen, it.Id); err != nil {
 			return nil, applyOut{}, err
@@ -716,8 +705,7 @@ func registerItemTools(r *registry) {
 		var applied appliedRef
 		var provider string
 
-		// a candidate comes from the first store with any, as item_match's
-		// did; an asin or isbn from the first store that holds it
+		// a candidate comes from the first store with any, as item_match's did; an asin or isbn from the first store that holds it
 		if in.Candidate != nil && opts.Asin == "" && opts.Isbn == "" {
 			var results []abs.SearchFindBooksAnswer
 			var serr error
@@ -731,9 +719,8 @@ func registerItemTools(r *registry) {
 			opts.Asin, opts.Isbn = c.Asin, c.Isbn
 			applied.Title, applied.Author = c.Title, c.Author
 			if opts.Asin == "" && opts.Isbn == "" {
-				// providers without ids: the server searches again by the
-				// candidate's exact title and author and takes its first
-				// hit, which is the one place a match is not pinned to an id
+				// providers without ids: the server searches again by the candidate's exact title and author and takes its first hit, which is the
+				// one place a match is not pinned to an id
 				opts.Title, opts.Author = c.Title, c.Author
 			}
 		} else if provider, err = providerHolding(ctx, gen, it.Id, providers, opts.Asin, opts.Isbn); err != nil {
@@ -779,8 +766,7 @@ func registerItemTools(r *registry) {
 			return nil, applyOut{}, err
 		}
 		out := applyOut{Updated: res.Updated, Warning: res.Warning, Applied: &applied}
-		// a match that found nothing changed nothing: there is no field to
-		// put back, no store to record, and no id the item failed to take
+		// a match that found nothing changed nothing: there is no field to put back, no store to record, and no id the item failed to take
 		if res.LibraryItem == nil {
 			s := summarizeWhole(it)
 			out.Item = &s
@@ -794,16 +780,14 @@ func registerItemTools(r *registry) {
 		if err := prov.tagProvider(ctx, gen, it.Id, tags, provider); err != nil {
 			out.Warning = joinWarnings(out.Warning, "recording the provider tag failed: "+err.Error())
 		}
-		// the match result predates the restored fields and the provider
-		// tag; the item as it is now is one more read
+		// the match result predates the restored fields and the provider tag; the item as it is now is one more read
 		after, err := getItem(ctx, gen, it.Id)
 		if err != nil {
 			return nil, applyOut{}, fmt.Errorf("matched, but reading the item back failed: %w", err)
 		}
 		s := summarizeWhole(after)
 		out.Item = &s
-		// say when the id asked for is not the one the item ended up with:
-		// without override_details a field already set is kept
+		// say when the id asked for is not the one the item ended up with: without override_details a field already set is kept
 		got := after.Media.Metadata
 		switch {
 		case applied.ASIN != "" && !strings.EqualFold(got.Asin, applied.ASIN):
@@ -905,8 +889,7 @@ func registerItemTools(r *registry) {
 		}
 		switch {
 		case asked == 0:
-			// removal has to be asked for: a call that forgot its url must
-			// not take the cover away
+			// removal has to be asked for: a call that forgot its url must not take the cover away
 			return nil, coverEditOut{}, errors.New("pass url or file to set the cover, or remove to delete it")
 		case asked > 1:
 			// only the first would be done: a remove that sets a cover instead
@@ -931,8 +914,7 @@ func registerItemTools(r *registry) {
 		if err != nil {
 			return nil, coverEditOut{}, err
 		}
-		// the cover the server now has, not the request's word for it: a url
-		// it could not fetch answers as a set that left nothing behind
+		// the cover the server now has, not the request's word for it: a url it could not fetch answers as a set that left nothing behind
 		after, err := getItem(ctx, gen, it.Id)
 		switch {
 		case err != nil:
@@ -993,8 +975,7 @@ func registerItemTools(r *registry) {
 			}
 			out.EndS = it.Media.Duration
 		case len(in.Chapters) > 0:
-			// the server takes any list and the player then seeks by it: a
-			// chapter out of order, or past the end, is one nobody can reach
+			// the server takes any list and the player then seeks by it: a chapter out of order, or past the end, is one nobody can reach
 			for i, ch := range in.Chapters {
 				switch {
 				case ch.Start < 0:
@@ -1018,8 +999,7 @@ func registerItemTools(r *registry) {
 			if asin == "" {
 				return nil, chaptersSetOut{}, errors.New("pass chapters, or from_asin for an item without an asin")
 			}
-			// the store the book was matched from: an asin from the Canadian
-			// store may be sold nowhere else, and the lookup defaults to the US
+			// the store the book was matched from: an asin from the Canadian store may be sold nowhere else, and the lookup defaults to the US
 			region := strings.ToLower(strings.TrimSpace(in.Region))
 			if region == "" {
 				region = audibleRegion(prov.providerTag(it.Media.Tags))
@@ -1031,16 +1011,14 @@ func registerItemTools(r *registry) {
 			if len(chapters) == 0 {
 				return nil, chaptersSetOut{}, fmt.Errorf("no chapters found for asin %s", asin)
 			}
-			// the store's list is for the recording the asin names, which is
-			// not always the one on disk: a chapter starting past the end of
-			// this book's audio is another edition's, and no player can reach it
+			// the store's list is for the recording the asin names, which is not always the one on disk: a chapter starting past the end of this
+			// book's audio is another edition's, and no player can reach it
 			if last := chapters[len(chapters)-1]; it.Media.Duration > 0 && last.Start >= it.Media.Duration {
 				return nil, chaptersSetOut{}, fmt.Errorf("asin %s's %d chapters run to %s, but this book's audio ends at %s: they are another recording's (another edition or narrator); check the asin, or pass the chapters",
 					asin, len(chapters), fmtDuration(last.Start), fmtDuration(it.Media.Duration))
 			}
-			// the store's last chapter ends where its recording does, a few
-			// seconds either side of this file's: the last runs to the end
-			// of this audio, as a list given here does
+			// the store's last chapter ends where its recording does, a few seconds either side of this file's: the last runs to the end of this
+			// audio, as a list given here does
 			if it.Media.Duration > 0 {
 				chapters[len(chapters)-1].End = it.Media.Duration
 			}
@@ -1078,10 +1056,8 @@ func registerItemTools(r *registry) {
 		Merged     *m4bPlan `json:"merged,omitempty"      jsonschema:"m4b: what was merged, checked after a rescan: the book plays the one m4b, at the length the files had"`
 		Cancelled  bool     `json:"cancelled,omitempty"`
 	}
-	// mergeM4B merges a book into one m4b, or says what that would do, or
-	// stops a merge running. The server lists the merge only while it runs,
-	// failed and finished alike leaving the list, so the book is scanned and
-	// read back to learn which it was
+	// mergeM4B merges a book into one m4b, or says what that would do, or stops a merge running. The server lists the merge only while it runs,
+	// failed and finished alike leaving the list, so the book is scanned and read back to learn which it was
 	mergeM4B := func(ctx context.Context, it *abs.LibraryItemExpanded, kbps, channels int, confirm, cancel bool) (embedOut, error) {
 		tasks, err := serverTasks(ctx, gen)
 		if err != nil {
@@ -1138,10 +1114,8 @@ func registerItemTools(r *registry) {
 			case <-time.After(embedPoll):
 			}
 		}
-		// the server's file watcher sees the merge's new file too, and until
-		// its own scan runs a rescan skips a file it holds: for some seconds
-		// the book reads as holding no audio. The files merged still playing
-		// is a merge that failed; anything else is waited out
+		// the server's file watcher sees the merge's new file too, and until its own scan runs a rescan skips a file it holds: for some seconds the
+		// book reads as holding no audio. The files merged still playing is a merge that failed; anything else is waited out
 		out := embedOut{}
 		merged := playOrder(it.Media.AudioFiles)
 		settle := time.Now().Add(mergeSettle)
@@ -1203,9 +1177,8 @@ func registerItemTools(r *registry) {
 		}
 		out := embedOut{Item: it.Title()}
 
-		// the server tags the files in the background and never reads them
-		// back: what it holds of their tags, which is what audit_unembedded
-		// judges, stays as it was until the item is scanned again
+		// the server tags the files in the background and never reads them back: what it holds of their tags, which is what audit_unembedded judges,
+		// stays as it was until the item is scanned again
 		deadline := time.Now().Add(embedWait)
 		for {
 			pending, perr := embedPending(ctx, gen, it.Id)
@@ -1256,8 +1229,7 @@ func registerItemTools(r *registry) {
 		BookmarksRemoved int      `json:"bookmarks_removed,omitempty" jsonschema:"the API key user's bookmarks on it, removed before the delete"`
 		Note             string   `json:"note,omitempty"              jsonschema:"with file: what else changes, or what could not be checked"`
 	}
-	// deleteFile takes one file out of a book and off the disk, then looks at
-	// the disk: the server takes the file out of the book even when it cannot
+	// deleteFile takes one file out of a book and off the disk, then looks at the disk: the server takes the file out of the book even when it cannot
 	// remove it, and the next scan would put it back
 	deleteFile := func(ctx context.Context, it *abs.LibraryItemExpanded, name string, confirm bool) (deleteOut, error) {
 		release := r.locks.By(itemLocks(it.Id)...)
@@ -1331,15 +1303,13 @@ func registerItemTools(r *registry) {
 			out, derr := deleteFile(ctx, it, in.File, in.Confirm)
 			return nil, out, derr
 		}
-		// the account's bookmarks are one list, which user_bookmark_edit
-		// reads and saves whole: held from reading them to the delete
+		// the account's bookmarks are one list, which user_bookmark_edit reads and saves whole: held from reading them to the delete
 		defer r.locks.By(append(itemLocks(it.Id), lock.String(bookmarksLock))...)()
 		me, err := client.Record(gen.MeGetCurrentUser(ctx))
 		if err != nil {
 			return nil, deleteOut{}, err
 		}
-		// asked before the bookmarks go, so a refused delete costs nothing;
-		// the server grants it by the permission alone, an admin's too
+		// asked before the bookmarks go, so a refused delete costs nothing; the server grants it by the permission alone, an admin's too
 		if !pointer.From(pointer.From(me.Permissions).Delete) {
 			return nil, deleteOut{}, fmt.Errorf("%s may not delete items: the account lacks the delete permission", me.Username)
 		}
@@ -1387,10 +1357,8 @@ func registerItemTools(r *registry) {
 	})
 }
 
-// embedWait is how long item_embed_metadata waits for its embed before
-// handing back a running one, and embedPoll how often it looks. mergeSettle
-// is how long a merged book is read back for while the server's file watcher
-// holds its new file: the watcher's own scan runs ten seconds after the last
+// embedWait is how long item_embed_metadata waits for its embed before handing back a running one, and embedPoll how often it looks. mergeSettle is
+// how long a merged book is read back for while the server's file watcher holds its new file: the watcher's own scan runs ten seconds after the last
 // change it saw.
 var (
 	embedWait   = 2 * time.Minute
@@ -1398,11 +1366,9 @@ var (
 	mergeSettle = 30 * time.Second
 )
 
-// itemProviders is the stores a call about one item asks, in order: the ones
-// it named, as it named them; else the configured default, else the item's
-// library's own, with the store the item's provider tag records first, as the
-// store that had the book last time is the one to ask first. Stores a call
-// names are checked by checkNamed before this, once a call.
+// itemProviders is the stores a call about one item asks, in order: the ones it named, as it named them; else the configured default, else the item's
+// library's own, with the store the item's provider tag records first, as the store that had the book last time is the one to ask first. Stores a
+// call names are checked by checkNamed before this, once a call.
 func (p providerConfig) itemProviders(ctx context.Context, gen *abs.Client, it *abs.LibraryItemExpanded, named []string) ([]string, error) {
 	if len(named) > 0 {
 		return named, nil
@@ -1417,9 +1383,8 @@ func (p providerConfig) itemProviders(ctx context.Context, gen *abs.Client, it *
 	return p.providerOrder(it.Media.Tags, []string{lib.Provider}), nil
 }
 
-// checkNamed refuses a store a call named that the server does not have. The
-// server answers a name it does not know by searching Google, so a misspelt
-// audible.ca comes back as Google's guesses with nothing to say so.
+// checkNamed refuses a store a call named that the server does not have. The server answers a name it does not know by searching Google, so a
+// misspelt audible.ca comes back as Google's guesses with nothing to say so.
 func (p providerConfig) checkNamed(ctx context.Context, gen *abs.Client, named []string) error {
 	if len(named) == 0 {
 		return nil
@@ -1427,15 +1392,13 @@ func (p providerConfig) checkNamed(ctx context.Context, gen *abs.Client, named [
 	return p.checkProviders(ctx, gen, named, false)
 }
 
-// matchSearch is the title and author a provider search asks for: the ones
-// given, else the item's own.
+// matchSearch is the title and author a provider search asks for: the ones given, else the item's own.
 func matchSearch(it *abs.LibraryItemExpanded, title, author string) (searchTitle, searchAuthor string) {
 	return cmp.Or(title, it.Title()), cmp.Or(author, it.Media.Metadata.AuthorDisplay())
 }
 
-// searchProviders asks each store in turn for a title and author and answers
-// with the first that has any candidates, and which store that was; the last
-// one asked when none has.
+// searchProviders asks each store in turn for a title and author and answers with the first that has any candidates, and which store that was; the
+// last one asked when none has.
 func searchProviders(ctx context.Context, gen *abs.Client, item abs.LibraryItemID, providers []string, title, author string) (string, []abs.SearchFindBooksAnswer, error) {
 	var provider string
 	for _, provider = range providers {
@@ -1450,8 +1413,7 @@ func searchProviders(ctx context.Context, gen *abs.Client, item abs.LibraryItemI
 	return provider, nil, nil
 }
 
-// providerHolding is the first of the stores that has a record for an asin
-// or isbn. One store alone is taken at its word, without asking it first.
+// providerHolding is the first of the stores that has a record for an asin or isbn. One store alone is taken at its word, without asking it first.
 func providerHolding(ctx context.Context, gen *abs.Client, item abs.LibraryItemID, providers []string, asin, isbn string) (string, error) {
 	if len(providers) == 1 {
 		return providers[0], nil
@@ -1490,8 +1452,7 @@ func parseSeriesRef(s string) abs.SeriesMinimal {
 	return abs.SeriesMinimal{Name: strings.TrimSpace(name), Sequence: strings.TrimSpace(seq)}
 }
 
-// sendError is a change to many items that failed part way: the requests
-// before the one that failed stay made, and a caller told only of the error
+// sendError is a change to many items that failed part way: the requests before the one that failed stay made, and a caller told only of the error
 // would take the whole change as not made.
 type sendError struct {
 	from, to, of, updated int
@@ -1505,14 +1466,10 @@ func (e *sendError) Error() string {
 
 func (e *sendError) Unwrap() error { return e.err }
 
-// updateMany sends media updates for many items and answers how many the
-// server changed. Books go through the server's batch route, a hundred at a
-// time: one request carrying hundreds of items is what a reverse proxy times
-// out on, and a timeout after part of it landed would read as nothing done.
-// Podcasts, those shows names, go one at a time through the route item_edit
-// uses: the batch route answered 502 for two podcasts of a real library
-// where that route took the same change. No test server has reproduced it,
-// so they go the way that is known to work.
+// updateMany sends media updates for many items and answers how many the server changed. Books go through the server's batch route, a hundred at a
+// time: one request carrying hundreds of items is what a reverse proxy times out on, and a timeout after part of it landed would read as nothing
+// done. Podcasts, those shows names, go one at a time through the route item_edit uses: the batch route answered 502 for two podcasts of a real
+// library where that route took the same change. No test server has reproduced it, so they go the way that is known to work.
 func updateMany(ctx context.Context, gen *abs.Client, updates []abs.LibraryItemBatchUpdateRequest, shows map[string]bool) (int, error) {
 	var books, podcasts []abs.LibraryItemBatchUpdateRequest
 	for _, u := range updates {
@@ -1550,9 +1507,8 @@ func updateMany(ctx context.Context, gen *abs.Client, updates []abs.LibraryItemB
 	return updated, nil
 }
 
-// editTagList adds and removes tags on a list, keeping the rest: a tag already
-// there, in any case, is not added twice. The result is never nil, so an edit
-// that removes the last tag reaches the server as an empty list.
+// editTagList adds and removes tags on a list, keeping the rest: a tag already there, in any case, is not added twice. The result is never nil, so an
+// edit that removes the last tag reaches the server as an empty list.
 func editTagList(have, add, remove []string) []string {
 	tags := slices.Clone(have)
 	for _, t := range add {
@@ -1569,12 +1525,9 @@ func editTagList(have, add, remove []string) []string {
 	return tags
 }
 
-// editSeriesList is a book's series list with some added and some removed,
-// the rest untouched. The whole list is what the server takes, so an edit
-// that only meant to add one series has to send the others back: four
-// Stormlight books lost their Cosmere link to a replacement built from a
-// listing that showed one series per book. An added series the book is
-// already in takes the number given, or keeps its own when none is.
+// editSeriesList is a book's series list with some added and some removed, the rest untouched. The whole list is what the server takes, so an edit
+// that only meant to add one series has to send the others back: four Stormlight books lost their Cosmere link to a replacement built from a listing
+// that showed one series per book. An added series the book is already in takes the number given, or keeps its own when none is.
 func editSeriesList(have []abs.SeriesMinimal, add, remove []string) ([]abs.SeriesMinimal, error) {
 	out := slices.Clone(have)
 	if out == nil {

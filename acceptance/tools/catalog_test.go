@@ -136,8 +136,7 @@ func TestSeriesEdit(t *testing.T) {
 	}
 }
 
-// author_delete unlinks the books rather than removing them, so this runs last
-// and puts the author back via item_edit.
+// author_delete unlinks the books rather than removing them, so this runs last and puts the author back via item_edit.
 func TestAuthorDelete(t *testing.T) {
 	suite.Call(t, "author_edit", map[string]any{
 		"library": "Fiction", "author": "Isaac Asimov", "name": "Doomed Author",
@@ -158,8 +157,7 @@ func TestAuthorDelete(t *testing.T) {
 	}
 }
 
-// narrator_list and the narrator branch of metadata_rename use a different
-// endpoint from every other catalogue tool: the narrator id is base64 of the
+// narrator_list and the narrator branch of metadata_rename use a different endpoint from every other catalogue tool: the narrator id is base64 of the
 // name, percent-encoded.
 func TestNarratorListAndRename(t *testing.T) {
 	out := suite.Call(t, "narrator_list", map[string]any{"library": "Fiction"})

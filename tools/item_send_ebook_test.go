@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// Without a device the e-readers this account can send to are listed and
-// nothing is sent; with one, the book's main ebook goes to it by its own name.
+// Without a device the e-readers this account can send to are listed and nothing is sent; with one, the book's main ebook goes to it by its own name.
 func TestItemSendEbook(t *testing.T) {
 	t.Parallel()
 

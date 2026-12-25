@@ -11,13 +11,11 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// embedBatchSize is how many expanded items one batch request asks for. The
-// expanded shape carries every audio file with its probed tags, which is the
-// point here, but it is also the heaviest thing the server returns.
+// embedBatchSize is how many expanded items one batch request asks for. The expanded shape carries every audio file with its probed tags, which is
+// the point here, but it is also the heaviest thing the server returns.
 const embedBatchSize = 50
 
-// registerEmbeddedAudit adds audit_unembedded, which is apart from the other
-// audits because the minified sweep cannot answer it: the tags live on the
+// registerEmbeddedAudit adds audit_unembedded, which is apart from the other audits because the minified sweep cannot answer it: the tags live on the
 // audio files, and only the expanded item carries those.
 func registerEmbeddedAudit(r *registry) {
 	gen := r.gen
@@ -44,8 +42,7 @@ func registerEmbeddedAudit(r *registry) {
 	})
 }
 
-// sweepUnembedded adds a book library's never- or stale-embedded books to
-// out, keeping at most limit of them as findings but counting every one. A
+// sweepUnembedded adds a book library's never- or stale-embedded books to out, keeping at most limit of them as findings but counting every one. A
 // podcast library is skipped: nothing embeds into a podcast.
 func sweepUnembedded(ctx context.Context, gen *abs.Client, lib *abs.Library, limit int, out *auditOut) error {
 	if lib.IsPodcast() {
@@ -84,8 +81,7 @@ func sweepUnembedded(ctx context.Context, gen *abs.Client, lib *abs.Library, lim
 	return nil
 }
 
-// checkEmbedded reports whether any of an item's audio files lacks the
-// library's metadata in its tags, and says which files and which fields.
+// checkEmbedded reports whether any of an item's audio files lacks the library's metadata in its tags, and says which files and which fields.
 func checkEmbedded(it *abs.LibraryItemExpanded) (string, bool) {
 	files := it.Media.AudioFiles
 	if len(files) == 0 {
@@ -125,8 +121,7 @@ func checkEmbedded(it *abs.LibraryItemExpanded) (string, bool) {
 	return strings.Join(parts, "; "), true
 }
 
-// tagsEmpty reports whether a file has none of the tags an embed writes.
-// Track numbers and an encoder name are what a ripper leaves; they do not
+// tagsEmpty reports whether a file has none of the tags an embed writes. Track numbers and an encoder name are what a ripper leaves; they do not
 // count.
 func tagsEmpty(af *abs.AudioFile) bool {
 	tags := pointer.From(af.MetaTags)
@@ -138,13 +133,10 @@ func tagsEmpty(af *abs.AudioFile) bool {
 	return true
 }
 
-// embedMismatches compares the tags the server writes on embed against the
-// item's metadata: title (also the album, which is title plus subtitle),
-// artist and album artist for the author, composer for the narrators,
-// grouping or series for the series, genre, date and publisher. Fields the
-// item does not have are not expected in the file either, and nor is a
-// publisher in anything but an mp3: the server writes it to an m4b only as
-// the copyright, which its scan does not read back as the publisher.
+// embedMismatches compares the tags the server writes on embed against the item's metadata: title (also the album, which is title plus subtitle),
+// artist and album artist for the author, composer for the narrators, grouping or series for the series, genre, date and publisher. Fields the item
+// does not have are not expected in the file either, and nor is a publisher in anything but an mp3: the server writes it to an m4b only as the
+// copyright, which its scan does not read back as the publisher.
 func embedMismatches(m *abs.LibraryItemExpandedMediaMetadata, af *abs.AudioFile) []string {
 	tags := pointer.From(af.MetaTags)
 	tag := strings.TrimSpace
@@ -198,8 +190,7 @@ func sameText(a, b string) bool {
 	return strings.EqualFold(strings.TrimSpace(a), strings.TrimSpace(b))
 }
 
-// isMP3 reports whether an audio file is an mp3, the one format the server
-// writes a publisher tag into on embed. Its mime type says so, or failing
+// isMP3 reports whether an audio file is an mp3, the one format the server writes a publisher tag into on embed. Its mime type says so, or failing
 // that its extension.
 func isMP3(af *abs.AudioFile) bool {
 	if af.MimeType != "" {
@@ -208,11 +199,9 @@ func isMP3(af *abs.AudioFile) bool {
 	return strings.EqualFold(pointer.From(af.Metadata).Ext, ".mp3")
 }
 
-// sameList compares a tag holding several values against a list, as sets.
-// The server joins genres with "; " on embed, and a genre may hold a comma
-// or a slash of its own ("Mystery, Thriller & Suspense"), so the tag is read
-// split at semicolons first; a tag another tool wrote with "/" or ","
-// between the values is read split at those as well.
+// sameList compares a tag holding several values against a list, as sets. The server joins genres with "; " on embed, and a genre may hold a comma or
+// a slash of its own ("Mystery, Thriller & Suspense"), so the tag is read split at semicolons first; a tag another tool wrote with "/" or "," between
+// the values is read split at those as well.
 func sameList(tag string, want []string) bool {
 	return sameSet(tag, want, func(r rune) bool { return r == ';' }) ||
 		sameSet(tag, want, func(r rune) bool { return r == ';' || r == '/' || r == ',' })

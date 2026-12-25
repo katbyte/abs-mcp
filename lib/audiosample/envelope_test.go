@@ -8,16 +8,14 @@ import (
 	"testing"
 )
 
-// speech is a stand-in for a narrator: noise shaped by a random run of
-// syllables, gaps and pauses, from a fixed seed. Two seeds are two readers;
-// one seed is one recording.
+// speech is a stand-in for a narrator: noise shaped by a random run of syllables, gaps and pauses, from a fixed seed. Two seeds are two readers; one
+// seed is one recording.
 func speech(seed uint64, seconds float64, rate int) []int16 {
 	return shaped(syllables(seed, seconds), rate, seed+1000)
 }
 
-// syllables is a loudness track, one level per millisecond: syllables of
-// 80-300 ms at varying strength, short gaps between them, and now and then
-// the pause of a sentence's end.
+// syllables is a loudness track, one level per millisecond: syllables of 80-300 ms at varying strength, short gaps between them, and now and then the
+// pause of a sentence's end.
 func syllables(seed uint64, seconds float64) []float64 {
 	r := rand.New(rand.NewPCG(seed, seed)) //nolint:gosec // a fixed seed: the same made-up reading every run
 	n := int(seconds * 1000)
@@ -38,9 +36,8 @@ func syllables(seed uint64, seconds float64) []float64 {
 	return out[:n]
 }
 
-// shaped is noise at rate whose loudness follows track, one level per
-// millisecond: the same track with another noise seed is the same reading
-// through another encoder.
+// shaped is noise at rate whose loudness follows track, one level per millisecond: the same track with another noise seed is the same reading through
+// another encoder.
 func shaped(track []float64, rate int, noise uint64) []int16 {
 	r := rand.New(rand.NewPCG(noise, noise)) //nolint:gosec // a fixed seed: the same noise every run
 	out := make([]int16, len(track)*rate/1000)
@@ -65,8 +62,8 @@ func faster(pcm []int16, speed float64) []int16 {
 	}
 }
 
-// A steady tone's envelope is its RMS, logged: a sine of amplitude A has an
-// RMS of A/sqrt(2); and digital silence is a finite floor, not minus infinity.
+// A steady tone's envelope is its RMS, logged: a sine of amplitude A has an RMS of A/sqrt(2); and digital silence is a finite floor, not minus
+// infinity.
 func TestEnvelopeIsLogRMS(t *testing.T) {
 	t.Parallel()
 
@@ -93,8 +90,7 @@ func TestEnvelopeIsLogRMS(t *testing.T) {
 	}
 }
 
-// The FFT agrees with the transform written out longhand, and the inverse
-// undoes it.
+// The FFT agrees with the transform written out longhand, and the inverse undoes it.
 func TestFFTMatchesTheLonghandTransform(t *testing.T) {
 	t.Parallel()
 
@@ -123,8 +119,8 @@ func TestFFTMatchesTheLonghandTransform(t *testing.T) {
 	}
 }
 
-// Match's FFT gives the correlation the definition gives: Pearson's r of the
-// stretched needle against every stretch of the haystack, the best of them.
+// Match's FFT gives the correlation the definition gives: Pearson's r of the stretched needle against every stretch of the haystack, the best of
+// them.
 func TestMatchIsTheLonghandCorrelation(t *testing.T) {
 	t.Parallel()
 
@@ -174,10 +170,8 @@ func pearson(a, b []float64) float64 {
 	return sab / math.Sqrt(saa*sbb)
 }
 
-// The method on made-up speech: 30 s of one recording is found in another
-// encoding of it, and in a copy playing 2% faster at the speed that undoes
-// it, scoring like the same recordings of the zbooks sort (0.75-0.99); in
-// another reader's recording it scores like another narrator (under 0.65).
+// The method on made-up speech: 30 s of one recording is found in another encoding of it, and in a copy playing 2% faster at the speed that undoes
+// it, scoring like the same recordings of the zbooks sort (0.75-0.99); in another reader's recording it scores like another narrator (under 0.65).
 // Flat audio matches nothing.
 func TestMatchFindsARecordingAndNotAnother(t *testing.T) {
 	t.Parallel()

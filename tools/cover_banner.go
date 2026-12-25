@@ -4,14 +4,10 @@ import (
 	"image"
 )
 
-// The "ONLY FROM audible" ribbon: a saturated yellow band running at 45
-// degrees across the bottom-right corner of a cover, with the art showing
-// again in the corner beyond it. It is the same overlay on every cover that
-// has it, so it is found by geometry and colour, not by reading it. The
-// image is walked in diagonal coordinates, s = (x + y) / n, where the band
-// is a range of s; the band that is most yellow inside and least yellow on
-// either side is the candidate, and it counts when it is yellow along its
-// whole length, so a cover that happens to be yellow is not a ribbon.
+// The "ONLY FROM audible" ribbon: a saturated yellow band running at 45 degrees across the bottom-right corner of a cover, with the art showing again
+// in the corner beyond it. It is the same overlay on every cover that has it, so it is found by geometry and colour, not by reading it. The image is
+// walked in diagonal coordinates, s = (x + y) / n, where the band is a range of s; the band that is most yellow inside and least yellow on either
+// side is the candidate, and it counts when it is yellow along its whole length, so a cover that happens to be yellow is not a ribbon.
 
 // bannerRegion is where a ribbon was found, in diagonal coordinates.
 type bannerRegion struct {
@@ -19,9 +15,8 @@ type bannerRegion struct {
 	Inside, Outside   float64 // yellow fraction in the band and in the bands beside it
 }
 
-// isRibbonYellow is the ribbon's colour: strongly red and green, little
-// blue, and not much darker than the ribbon's lemon (the dark text on it
-// fails this, which is why the band is judged by fraction, not by all).
+// isRibbonYellow is the ribbon's colour: strongly red and green, little blue, and not much darker than the ribbon's lemon (the dark text on it fails
+// this, which is why the band is judged by fraction, not by all).
 func isRibbonYellow(r, g, b uint32) bool {
 	r8, g8, b8 := r>>8, g>>8, b>>8
 	return r8 >= 170 && g8 >= 160 && b8 <= 130 && g8+40 >= r8
@@ -81,8 +76,7 @@ func diagonalFraction(m [][]bool, lo, hi float64, segments int) (whole, least fl
 	return float64(h) / float64(a), least
 }
 
-// The band has to be this yellow along its whole length, and the art on
-// either side of it this much less so.
+// The band has to be this yellow along its whole length, and the art on either side of it this much less so.
 const (
 	ribbonInside  = 0.45 // dark text takes up a fair share of the ribbon
 	ribbonLeast   = 0.30

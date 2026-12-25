@@ -143,13 +143,10 @@ func dig(out map[string]any, path string) any {
 	return v
 }
 
-// wantNumbers checks the number at each dotted path in an answer:
-// "chapter_list.1.start_s" is the second chapter's start.
+// wantNumbers checks the number at each dotted path in an answer: "chapter_list.1.start_s" is the second chapter's start.
 //
-// Every answer gives a length, position or total as a number of seconds in a
-// field ending _s, and a size as a number of bytes: "11h 5m" and size_mb
-// could not be compared or added up, and a size in whole gigabytes said a
-// 50 MB podcast library held nothing. Chapter and bookmark times keep the
+// Every answer gives a length, position or total as a number of seconds in a field ending _s, and a size as a number of bytes: "11h 5m" and size_mb
+// could not be compared or added up, and a size in whole gigabytes said a 50 MB podcast library held nothing. Chapter and bookmark times keep the
 // server's fractions, since they are passed back; the rest are whole seconds.
 func wantNumbers(t *testing.T, tool string, out map[string]any, want map[string]float64) {
 	t.Helper()
@@ -172,10 +169,8 @@ func wantAbsent(t *testing.T, tool string, out map[string]any, paths ...string) 
 	}
 }
 
-// wantErr fails the test unless err is set and says each of the words. The
-// server failing a request a tool relies on is an error the caller sees,
-// never an answer built as if the request had come back empty: a title left
-// blank, a book counted as missing from a store, progress read as none.
+// wantErr fails the test unless err is set and says each of the words. The server failing a request a tool relies on is an error the caller sees,
+// never an answer built as if the request had come back empty: a title left blank, a book counted as missing from a store, progress read as none.
 func wantErr(t *testing.T, what string, err error, words ...string) {
 	t.Helper()
 	if err == nil {
@@ -237,8 +232,8 @@ func register(t *testing.T, opts Options) []string {
 	return names
 }
 
-// artwork draws a cover of n pixels: a diagonal wash with a dark disc and a
-// light bar, placed by the seed so that different seeds are different covers.
+// artwork draws a cover of n pixels: a diagonal wash with a dark disc and a light bar, placed by the seed so that different seeds are different
+// covers.
 func artwork(n int, seed float64) image.Image {
 	img := image.NewRGBA(image.Rect(0, 0, n, n))
 	for y := range n {
@@ -260,8 +255,7 @@ func artwork(n int, seed float64) image.Image {
 	return img
 }
 
-// ribboned is a cover with the Audible ribbon drawn across its bottom-right
-// corner: a yellow band at 45 degrees with dark lettering on it.
+// ribboned is a cover with the Audible ribbon drawn across its bottom-right corner: a yellow band at 45 degrees with dark lettering on it.
 func ribboned(n int, seed float64) image.Image {
 	base := artwork(n, seed)
 	img := image.NewRGBA(base.Bounds())
@@ -307,8 +301,8 @@ func encodePNG(t *testing.T, img image.Image) string {
 	return buf.String()
 }
 
-// needFFmpeg skips a test that plays audio where ffmpeg is not installed, and
-// fails it in CI, where it is: a test CI skipped would look like one it ran.
+// needFFmpeg skips a test that plays audio where ffmpeg is not installed, and fails it in CI, where it is: a test CI skipped would look like one it
+// ran.
 func needFFmpeg(t *testing.T) {
 	t.Helper()
 

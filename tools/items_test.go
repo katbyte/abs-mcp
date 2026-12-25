@@ -17,8 +17,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// deleteRoutes is a book in its own folder with two of the key user's
-// bookmarks on it and one on another book.
+// deleteRoutes is a book in its own folder with two of the key user's bookmarks on it and one on another book.
 func deleteRoutes(f *fakeABS, isFile bool) {
 	path := "/audiobooks/Frank Herbert/Dune"
 	if isFile {
@@ -31,9 +30,8 @@ func deleteRoutes(f *fakeABS, isFile bool) {
 		`{"libraryItemId":"`+bookB1+`","title":"Other","time":1}]}`)
 }
 
-// Without confirm, item_delete changes nothing and says what a confirmed
-// call would remove: the record, the folder or single file with
-// delete_files, and the key user's bookmarks on it.
+// Without confirm, item_delete changes nothing and says what a confirmed call would remove: the record, the folder or single file with delete_files,
+// and the key user's bookmarks on it.
 func TestItemDeleteSaysWhatItWouldRemove(t *testing.T) {
 	t.Parallel()
 
@@ -73,8 +71,7 @@ func TestItemDeleteSaysWhatItWouldRemove(t *testing.T) {
 	}
 }
 
-// A removal that fails part way says how many bookmarks were already gone,
-// and a delete that fails after them says they went.
+// A removal that fails part way says how many bookmarks were already gone, and a delete that fails after them says they went.
 func TestItemDeleteSaysWhatWentBeforeAFailure(t *testing.T) {
 	t.Parallel()
 
@@ -117,8 +114,7 @@ func TestItemDeleteSaysWhatWentBeforeAFailure(t *testing.T) {
 	})
 }
 
-// item_delete reads the account's bookmark list and removes from it, which
-// user_bookmark_edit also does whole: it waits for the list to be free.
+// item_delete reads the account's bookmark list and removes from it, which user_bookmark_edit also does whole: it waits for the list to be free.
 func TestItemDeleteHoldsTheBookmarks(t *testing.T) {
 	t.Parallel()
 
@@ -148,8 +144,7 @@ func TestItemDeleteHoldsTheBookmarks(t *testing.T) {
 	}
 }
 
-// The chapter lookup asks the store the book was matched from, which the
-// provider tag records: its asin may be sold in that region only.
+// The chapter lookup asks the store the book was matched from, which the provider tag records: its asin may be sold in that region only.
 func TestItemChaptersSetAsksTheBooksStore(t *testing.T) {
 	t.Parallel()
 
@@ -176,8 +171,7 @@ func TestItemChaptersSetAsksTheBooksStore(t *testing.T) {
 	}
 }
 
-// An explicit list is checked before it is sent: out of order, before the
-// start or past the end of the audio is a chapter nobody can reach. A list
+// An explicit list is checked before it is sent: out of order, before the start or past the end of the audio is a chapter nobody can reach. A list
 // with an asin to fetch as well would drop the asin unseen.
 func TestItemChaptersSetChecksTheList(t *testing.T) {
 	t.Parallel()
@@ -212,8 +206,7 @@ func TestItemChaptersSetChecksTheList(t *testing.T) {
 	}
 }
 
-// item_edit with many items sends a hundred at a time, as the sweeps do, and
-// a failure part way says how many had already gone.
+// item_edit with many items sends a hundred at a time, as the sweeps do, and a failure part way says how many had already gone.
 func TestItemEditManySendsInPages(t *testing.T) {
 	t.Parallel()
 
@@ -273,8 +266,7 @@ func TestItemEditManySendsInPages(t *testing.T) {
 	}
 }
 
-// item_edit with items makes one change on many: what is one item's own is
-// refused, and so is item beside items, before anything is sent.
+// item_edit with items makes one change on many: what is one item's own is refused, and so is item beside items, before anything is sent.
 func TestItemEditManyRefusesWhatIsOneItemsOwn(t *testing.T) {
 	t.Parallel()
 
@@ -303,8 +295,7 @@ func TestItemEditManyRefusesWhatIsOneItemsOwn(t *testing.T) {
 	}
 }
 
-// The books of a many-item edit go in one batch and a podcast by the route
-// an edit of one item uses; an item named twice is changed once.
+// The books of a many-item edit go in one batch and a podcast by the route an edit of one item uses; an item named twice is changed once.
 func TestItemEditManySendsPodcastsOneAtATime(t *testing.T) {
 	t.Parallel()
 
@@ -330,8 +321,8 @@ func TestItemEditManySendsPodcastsOneAtATime(t *testing.T) {
 	}
 }
 
-// A field given and cleared, or a cover set and removed in one call, did the
-// one and dropped the other unseen: both are refused before anything is sent.
+// A field given and cleared, or a cover set and removed in one call, did the one and dropped the other unseen: both are refused before anything is
+// sent.
 func TestContradictoryEditsAreRefused(t *testing.T) {
 	t.Parallel()
 
@@ -359,9 +350,8 @@ func TestContradictoryEditsAreRefused(t *testing.T) {
 	}
 }
 
-// A store's chapters are for the recording its asin names, which is not
-// always the one on disk: chapters that start past the end of this book's
-// audio are another edition's, and are refused rather than written.
+// A store's chapters are for the recording its asin names, which is not always the one on disk: chapters that start past the end of this book's audio
+// are another edition's, and are refused rather than written.
 func TestItemChaptersSetRefusesAnotherRecordingsChapters(t *testing.T) {
 	t.Parallel()
 
@@ -380,8 +370,7 @@ func TestItemChaptersSetRefusesAnotherRecordingsChapters(t *testing.T) {
 	}
 }
 
-// A cover url the server accepted but could not fetch leaves the book with no
-// cover: the answer reads the cover back and says so rather than done.
+// A cover url the server accepted but could not fetch leaves the book with no cover: the answer reads the cover back and says so rather than done.
 func TestItemCoverEditReadsTheCoverBack(t *testing.T) {
 	t.Parallel()
 
@@ -448,8 +437,7 @@ func TestAMatchThatCannotBeReadBackIsAnError(t *testing.T) {
 	wantErr(t, "a match whose read-back failed", err, "matched", "reading the item back", "500")
 }
 
-// A book the server leaves out of a batch read, deleted meanwhile, is not
-// edited from what was known of it before.
+// A book the server leaves out of a batch read, deleted meanwhile, is not edited from what was known of it before.
 func TestABookLeftOutOfABatchReadIsNotEdited(t *testing.T) {
 	t.Parallel()
 
@@ -466,8 +454,7 @@ func TestABookLeftOutOfABatchReadIsNotEdited(t *testing.T) {
 	}
 }
 
-// clear has to reach the server as an empty list for each field, or the
-// server sees nothing to change and the field keeps its value.
+// clear has to reach the server as an empty list for each field, or the server sees nothing to change and the field keeps its value.
 func TestItemEditClearSendsEmptyLists(t *testing.T) {
 	t.Parallel()
 
@@ -508,8 +495,7 @@ func TestItemEditClearSendsEmptyLists(t *testing.T) {
 	}
 }
 
-// Removing a cover is asked for with remove; a call that forgot its url is an
-// error, not a deletion.
+// Removing a cover is asked for with remove; a call that forgot its url is an error, not a deletion.
 func TestItemCoverEditNeedsIntent(t *testing.T) {
 	t.Parallel()
 
@@ -562,8 +548,7 @@ func TestItemCoverEditNeedsIntent(t *testing.T) {
 	}
 }
 
-// A match with nothing to name the book would take the provider's first hit
-// unseen; the omitted argument is an error, not a quick match.
+// A match with nothing to name the book would take the provider's first hit unseen; the omitted argument is an error, not a quick match.
 func TestItemMatchApplyNeedsACandidate(t *testing.T) {
 	t.Parallel()
 
@@ -627,8 +612,7 @@ func TestItemEditAddsAndRemovesTags(t *testing.T) {
 	}
 }
 
-// The server tags the files in the background and never reads them back, so
-// item_embed_metadata waits for its task, rescans, and judges the tags the
+// The server tags the files in the background and never reads them back, so item_embed_metadata waits for its task, rescans, and judges the tags the
 // rescan found.
 func TestItemEmbedMetadataWaitsAndReadsTheTagsBack(t *testing.T) {
 	t.Parallel()
@@ -668,8 +652,7 @@ func TestItemEmbedMetadataWaitsAndReadsTheTagsBack(t *testing.T) {
 	}
 }
 
-// Calls of one turn run at once. Each edit of a book's tags reads the book
-// and sends its tags back whole, so without holding the book eight adds kept
+// Calls of one turn run at once. Each edit of a book's tags reads the book and sends its tags back whole, so without holding the book eight adds kept
 // one tag; held, and read again once held, every tag lands.
 func TestItemEditsAtOnceKeepEveryTag(t *testing.T) {
 	t.Parallel()
@@ -863,9 +846,8 @@ func TestItemMatchInSeconds(t *testing.T) {
 	wantAbsent(t, "item_match", out, "item_duration", "candidates.0.duration")
 }
 
-// threeTracks is Dune in three files, one chapter to each as the scanner cuts
-// them, with its audio files in the order given as inos, and two ebooks of
-// which main is the one readers open ("" for none).
+// threeTracks is Dune in three files, one chapter to each as the scanner cuts them, with its audio files in the order given as inos, and two ebooks
+// of which main is the one readers open ("" for none).
 func threeTracks(order []string, main string) string {
 	files := map[string]string{
 		"a1": `{"index":%d,"ino":"a1","duration":100,"metadata":{"filename":"01.mp3","relPath":"01.mp3"}}`,
@@ -892,8 +874,7 @@ func threeTracks(order []string, main string) string {
 		`"chapters":[{"id":0,"start":0,"end":100,"title":"One"},{"id":1,"start":100,"end":150,"title":"Two"},{"id":2,"start":150,"end":180,"title":"Three"}]}}`
 }
 
-// item_edit tracks sends every file in the order named, reads the order
-// back, and moves the chapters with their files.
+// item_edit tracks sends every file in the order named, reads the order back, and moves the chapters with their files.
 func TestItemEditReordersTracks(t *testing.T) {
 	t.Parallel()
 
@@ -932,8 +913,7 @@ func TestItemEditReordersTracks(t *testing.T) {
 	}
 }
 
-// A list that would lose a file, or an order already so, sends nothing; an
-// order the server does not keep, or chapters that fail after the tracks
+// A list that would lose a file, or an order already so, sends nothing; an order the server does not keep, or chapters that fail after the tracks
 // moved, is an error that says the tracks moved.
 func TestItemEditTracksRefusesAndReports(t *testing.T) {
 	t.Parallel()
@@ -967,8 +947,7 @@ func TestItemEditTracksRefusesAndReports(t *testing.T) {
 	wantErr(t, "chapters that failed", err, "the metadata and the track order changed", "moving the chapters", "item_chapters_set")
 }
 
-// item_edit ebook flips only the file that needs it, and reads the main
-// ebook back: the server's route flips whatever it is given.
+// item_edit ebook flips only the file that needs it, and reads the main ebook back: the server's route flips whatever it is given.
 func TestItemEditSetsTheMainEbook(t *testing.T) {
 	t.Parallel()
 
@@ -1011,8 +990,7 @@ func TestItemEditChecksTheMainEbook(t *testing.T) {
 	wantErr(t, "a flip not made", err, "the main ebook changed", "checking the main ebook", "Dune.epub, not none")
 }
 
-// item_get shows a file's path when it is in a folder of its own, and which
-// ebook is the main one.
+// item_get shows a file's path when it is in a folder of its own, and which ebook is the main one.
 func TestItemGetShowsPathsAndTheMainEbook(t *testing.T) {
 	t.Parallel()
 
@@ -1037,8 +1015,7 @@ func TestItemGetShowsPathsAndTheMainEbook(t *testing.T) {
 	}
 }
 
-// trimmable is Dune in its folder with an audio file, a cover, a note and two
-// ebooks, the epub the main one.
+// trimmable is Dune in its folder with an audio file, a cover, a note and two ebooks, the epub the main one.
 func trimmable(f *fakeABS) {
 	file := func(ino, name, kind string, extra string) string {
 		return fmt.Sprintf(`{"ino":%q,"fileType":%q,"metadata":{"filename":%q,"relPath":%q,"path":"/audiobooks/Frank Herbert/Dune/%s"}%s}`, ino, kind, name, name, name, extra)
@@ -1053,8 +1030,7 @@ func trimmable(f *fakeABS) {
 	f.json("GET /api/me", `{"id":"u1","username":"kt","type":"root","permissions":{"delete":true,"upload":true}}`)
 }
 
-// item_delete file takes out a file that is not the audio or the cover, says
-// first what would go, and looks at the disk afterwards.
+// item_delete file takes out a file that is not the audio or the cover, says first what would go, and looks at the disk afterwards.
 func TestItemDeleteFile(t *testing.T) {
 	t.Parallel()
 
@@ -1090,9 +1066,8 @@ func TestItemDeleteFile(t *testing.T) {
 	wantErr(t, "a file left on disk", err, "taken out of the book but is still on disk", "the next scan puts it back")
 }
 
-// item_cover_edit file names an image of the book's by its filename or by its
-// full path, and the server is sent the full path of a file it holds for the
-// book. A file that is not an image is refused before anything is sent.
+// item_cover_edit file names an image of the book's by its filename or by its full path, and the server is sent the full path of a file it holds for
+// the book. A file that is not an image is refused before anything is sent.
 func TestItemCoverEditFile(t *testing.T) {
 	t.Parallel()
 
@@ -1123,10 +1098,8 @@ func TestItemCoverEditFile(t *testing.T) {
 	}
 }
 
-// An image put in the folder since the last scan is not on the book's record,
-// and the server takes only a file that is: the book is rescanned, and the
-// file sent once it is found. One that is still not there is refused with
-// the files the book has, and nothing is sent.
+// An image put in the folder since the last scan is not on the book's record, and the server takes only a file that is: the book is rescanned, and
+// the file sent once it is found. One that is still not there is refused with the files the book has, and nothing is sent.
 func TestItemCoverEditFileNewToTheFolder(t *testing.T) {
 	t.Parallel()
 
@@ -1156,8 +1129,7 @@ func TestItemCoverEditFileNewToTheFolder(t *testing.T) {
 	}
 }
 
-// The audio, the cover, a podcast's files and a whole-folder delete beside a
-// file are refused before anything is sent.
+// The audio, the cover, a podcast's files and a whole-folder delete beside a file are refused before anything is sent.
 func TestItemDeleteFileRefuses(t *testing.T) {
 	t.Parallel()
 
@@ -1183,8 +1155,7 @@ func TestItemDeleteFileRefuses(t *testing.T) {
 	}
 }
 
-// Taking out the main ebook leaves the book with none, and says so; without
-// the upload permission the disk cannot be looked at, and that is said too.
+// Taking out the main ebook leaves the book with none, and says so; without the upload permission the disk cannot be looked at, and that is said too.
 func TestItemDeleteFileSaysWhatElseChanges(t *testing.T) {
 	t.Parallel()
 
@@ -1209,8 +1180,7 @@ func TestItemDeleteFileSaysWhatElseChanges(t *testing.T) {
 	}
 }
 
-// twoTrackDune is Dune in two 64k mono mp3s beside an excluded intro, or once
-// merged, the one m4b the merge made of them.
+// twoTrackDune is Dune in two 64k mono mp3s beside an excluded intro, or once merged, the one m4b the merge made of them.
 func twoTrackDune(merged bool, extra string) string {
 	audio := `{"index":-1,"ino":"i0","exclude":true,"duration":5,"bitRate":128000,"channels":2,"metadata":{"filename":"intro.mp3","relPath":"intro.mp3"}},` +
 		`{"index":1,"ino":"a1","duration":3600,"bitRate":64000,"channels":1,"metadata":{"filename":"01.mp3","relPath":"01.mp3"}},` +
@@ -1223,8 +1193,7 @@ func twoTrackDune(merged bool, extra string) string {
 		`"libraryFiles":[` + extra + `],"media":{"metadata":{"title":"Dune"},"audioFiles":[` + audio + `]}}`
 }
 
-// Without confirm the merge is only described: the files that play, in
-// order, into a file named after the folder, at the book's own bitrate and
+// Without confirm the merge is only described: the files that play, in order, into a file named after the folder, at the book's own bitrate and
 // channels rather than the server's 128k stereo.
 func TestItemEmbedMetadataM4BPreview(t *testing.T) {
 	t.Parallel()
@@ -1257,8 +1226,7 @@ func TestItemEmbedMetadataM4BPreview(t *testing.T) {
 	}
 }
 
-// Confirmed, the merge is started at the book's quality, waited on, and the
-// book scanned and read back: it plays the one m4b, at its length.
+// Confirmed, the merge is started at the book's quality, waited on, and the book scanned and read back: it plays the one m4b, at its length.
 func TestItemEmbedMetadataM4BMerges(t *testing.T) {
 	t.Parallel()
 
@@ -1292,8 +1260,7 @@ func TestItemEmbedMetadataM4BMerges(t *testing.T) {
 	}
 }
 
-// A merge that ends without the book playing one m4b failed: the server only
-// says so in its log.
+// A merge that ends without the book playing one m4b failed: the server only says so in its log.
 func TestItemEmbedMetadataM4BFailure(t *testing.T) {
 	t.Parallel()
 
@@ -1308,8 +1275,7 @@ func TestItemEmbedMetadataM4BFailure(t *testing.T) {
 	wantErr(t, "a merge that failed", err, "ended without making the book one m4b", "01.mp3, 02.mp3", "match=AbMergeManager")
 }
 
-// A merge running is said, or stopped with cancel; cancel with none running
-// is an error.
+// A merge running is said, or stopped with cancel; cancel with none running is an error.
 func TestItemEmbedMetadataM4BRunningAndCancel(t *testing.T) {
 	t.Parallel()
 
@@ -1339,8 +1305,7 @@ func TestItemEmbedMetadataM4BRunningAndCancel(t *testing.T) {
 	wantErr(t, "cancel with none running", err, "no merge of", "is running")
 }
 
-// What cannot be merged, or would lose something, is refused before
-// anything is sent.
+// What cannot be merged, or would lose something, is refused before anything is sent.
 func TestItemEmbedMetadataM4BRefuses(t *testing.T) {
 	t.Parallel()
 
@@ -1374,9 +1339,8 @@ func TestItemEmbedMetadataM4BRefuses(t *testing.T) {
 	}
 }
 
-// The server's file watcher holds the merge's new file for some seconds, and
-// a rescan meanwhile skips it: the book reads as holding no audio, which is
-// waited out rather than called a failed merge.
+// The server's file watcher holds the merge's new file for some seconds, and a rescan meanwhile skips it: the book reads as holding no audio, which
+// is waited out rather than called a failed merge.
 func TestItemEmbedMetadataM4BWaitsForTheWatcher(t *testing.T) {
 	t.Parallel()
 
@@ -1413,8 +1377,7 @@ func TestItemEmbedMetadataM4BWaitsForTheWatcher(t *testing.T) {
 	}
 }
 
-// The server grants delete by the permission alone: an admin without it was
-// let through, lost its bookmarks on the book, and then had the delete
+// The server grants delete by the permission alone: an admin without it was let through, lost its bookmarks on the book, and then had the delete
 // refused. It is refused before anything goes.
 func TestItemDeleteNeedsTheDeletePermission(t *testing.T) {
 	t.Parallel()

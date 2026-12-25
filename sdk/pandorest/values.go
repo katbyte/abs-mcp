@@ -10,13 +10,13 @@ import (
 type valueAt struct {
 	// at is a place as recordsAt names one: a record, or an operation and status or body, then a path into it
 	at string
-	// value is a type written short: string, integer, number, boolean, any, or open for a record of any keys; [] before it for a list of
-	// them, ? after it for one that may be null
+	// value is a type written short: string, integer, number, boolean, any, or open for a record of any keys; [] before it for a list of them, ?
+	// after it for one that may be null
 	value string
 }
 
-// valuesAt are the values the source sets through something the scan cannot follow: a typedef, a list of keys it loops over, a value it only
-// ever writes as null, or a field it fills from another object. Each says where in the source it comes from.
+// valuesAt are the values the source sets through something the scan cannot follow: a typedef, a list of keys it loops over, a value it only ever
+// writes as null, or a field it fills from another object. Each says where in the source it comes from.
 var valuesAt = []valueAt{
 	// PodcastController validateEpisodeBatchEntries: each entry's libraryItemId and episodeId are text, and both must be there
 	{"EpisodeRef .libraryItemId", "string"},
@@ -40,8 +40,8 @@ var valuesAt = []valueAt{
 	{"LibraryFilterData .languages[]", "string"},
 	{"LibraryFilterData .publishedDecades[]", "string"},
 	{"LibraryFilterData .publishers[]", "string"},
-	// objects/PodcastEpisodeDownload.js: finishedAt is Date.now() once done; startedAt is never set in 3.0.1, so is always null, and is
-	// the time it names
+	// objects/PodcastEpisodeDownload.js: finishedAt is Date.now() once done; startedAt is never set in 3.0.1, so is always null, and is the time it
+	// names
 	{"PodcastEpisodeDownload .finishedAt", "integer?"},
 	{"PodcastEpisodeDownload .startedAt", "integer?"},
 	// seriesFilters.getFilteredSeries: SUM(b.duration), the series' length in seconds, sent when the list is sorted by it
@@ -107,9 +107,9 @@ var valuesAt = []valueAt{
 	{"POST /api/watcher/update body .libraryId", "string"},
 }
 
-// applyValues types each place the document leaves untyped, making it where the record lacks it, and returns the places whose record or
-// operation the document does not have, and the places that were typed already: a statement the scan or the answers have caught up with is
-// to be removed. A place inside them that is not as stated is an error, so the statement is mended when the source changes.
+// applyValues types each place the document leaves untyped, making it where the record lacks it, and returns the places whose record or operation the
+// document does not have, and the places that were typed already: a statement the scan or the answers have caught up with is to be removed. A place
+// inside them that is not as stated is an error, so the statement is mended when the source changes.
 func applyValues(doc *document, all []valueAt) (missing, typed []string, err error) {
 	for _, v := range all {
 		s, err := valueSchema(v.value)

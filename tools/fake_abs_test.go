@@ -1,9 +1,6 @@
-// The tools end to end against a canned Audiobookshelf: the request a handler
-// builds and the answer it projects, without a container. The live suite
-// proves the canned shapes match a real server; the tests on this one pin
-// behaviour the fixtures there cannot reach (a library with covers,
-// inconsistent spellings, more findings than the limit). The fake server, the
-// ways to call the tools on it and the records it serves are all in this
+// The tools end to end against a canned Audiobookshelf: the request a handler builds and the answer it projects, without a container. The live suite
+// proves the canned shapes match a real server; the tests on this one pin behaviour the fixtures there cannot reach (a library with covers,
+// inconsistent spellings, more findings than the limit). The fake server, the ways to call the tools on it and the records it serves are all in this
 // file; what reads the answers is in helpers_test.go.
 package tools
 
@@ -44,8 +41,7 @@ type reply struct {
 	body   string
 }
 
-// fakeABS is a canned Audiobookshelf: routes on a ServeMux plus a record of
-// every request the tools made to it.
+// fakeABS is a canned Audiobookshelf: routes on a ServeMux plus a record of every request the tools made to it.
 type fakeABS struct {
 	mux *http.ServeMux
 	srv *httptest.Server
@@ -68,8 +64,7 @@ func (f *fakeABS) failsAfter(route string, n int32, body string) {
 	})
 }
 
-// inTurn serves a route that answers each body in turn, then the last one
-// for good: a record read before a change and read back after it.
+// inTurn serves a route that answers each body in turn, then the last one for good: a record read before a change and read back after it.
 func (f *fakeABS) inTurn(route string, bodies ...string) {
 	var served atomic.Int32
 	f.mux.HandleFunc(route, func(w http.ResponseWriter, _ *http.Request) {
@@ -79,8 +74,7 @@ func (f *fakeABS) inTurn(route string, bodies ...string) {
 	})
 }
 
-// json registers a route ("GET /api/libraries") that answers with a body; a
-// route registered again answers with the new body.
+// json registers a route ("GET /api/libraries") that answers with a body; a route registered again answers with the new body.
 func (f *fakeABS) json(route, body string) { f.answer(route, reply{http.StatusOK, body}) }
 
 // fails registers a route that answers 500, in place of any it had.
@@ -162,18 +156,15 @@ func newFakeABS(t *testing.T) *fakeABS {
 		f.mux.ServeHTTP(w, r)
 	}))
 	t.Cleanup(f.srv.Close)
-	// every library has a narrator list, empty unless a test serves its
-	// own: audit_all and audit_whitespace read it for every book library
+	// every library has a narrator list, empty unless a test serves its own: audit_all and audit_whitespace read it for every book library
 	f.json("GET /api/libraries/{lib}/narrators", `{"narrators":[]}`)
-	// and the providers a server offers, as a real one lists them: the
-	// match tools check a named store against it
+	// and the providers a server offers, as a real one lists them: the match tools check a named store against it
 	f.json("GET /api/search/providers", `{"providers":{"books":[{"value":"google"},{"value":"openlibrary"},{"value":"audible"},{"value":"audible.ca"},{"value":"audible.uk"},{"value":"audible.au"}],"podcasts":[{"value":"itunes"}]}}`)
 
 	return f
 }
 
-// toolCaller registers every tool against the fake, the delete tools too,
-// and returns a function that calls one over an in-memory MCP session, the
+// toolCaller registers every tool against the fake, the delete tools too, and returns a function that calls one over an in-memory MCP session, the
 // way a client would.
 func toolCaller(t *testing.T, f *fakeABS) func(name string, args map[string]any) (map[string]any, error) {
 	t.Helper()
@@ -181,8 +172,7 @@ func toolCaller(t *testing.T, f *fakeABS) func(name string, args map[string]any)
 	return callerWith(t, f, Options{EnableDelete: true})
 }
 
-// callerWith registers the tools against the fake with opts and returns a
-// function that calls one.
+// callerWith registers the tools against the fake with opts and returns a function that calls one.
 func callerWith(t *testing.T, f *fakeABS, opts Options) func(name string, args map[string]any) (map[string]any, error) {
 	t.Helper()
 
@@ -194,8 +184,7 @@ func callerWith(t *testing.T, f *fakeABS, opts Options) func(name string, args m
 	return connected(t, srv)
 }
 
-// registryCaller is toolCaller with the registry behind it, for a test that
-// holds its locks.
+// registryCaller is toolCaller with the registry behind it, for a test that holds its locks.
 func registryCaller(t *testing.T, f *fakeABS) (r *registry, call func(name string, args map[string]any) (map[string]any, error)) {
 	t.Helper()
 
@@ -207,8 +196,7 @@ func registryCaller(t *testing.T, f *fakeABS) (r *registry, call func(name strin
 	return r, connected(t, srv)
 }
 
-// registerEvery puts every tool a registry has queued on a server, the
-// delete tools among them.
+// registerEvery puts every tool a registry has queued on a server, the delete tools among them.
 func registerEvery(t *testing.T, r *registry, srv *mcp.Server) {
 	t.Helper()
 
@@ -217,8 +205,7 @@ func registerEvery(t *testing.T, r *registry, srv *mcp.Server) {
 	}
 }
 
-// queuedTools is every tool a registry has queued, by name: its kind, its
-// toolset and its description, as `abs-mcp tools` prints them.
+// queuedTools is every tool a registry has queued, by name: its kind, its toolset and its description, as `abs-mcp tools` prints them.
 func queuedTools(t *testing.T, r *registry) map[string]ToolInfo {
 	t.Helper()
 
@@ -234,8 +221,7 @@ func queuedTools(t *testing.T, r *registry) map[string]ToolInfo {
 	return out
 }
 
-// connected calls srv's tools over an in-memory session and hands back the
-// answer's structured content, or its error text as an error.
+// connected calls srv's tools over an in-memory session and hands back the answer's structured content, or its error text as an error.
 func connected(t *testing.T, srv *mcp.Server) func(name string, args map[string]any) (map[string]any, error) {
 	t.Helper()
 
@@ -291,8 +277,7 @@ const (
 	colC       = "e1e1e1e1-0000-4000-8000-000000000001"
 )
 
-// item is a minified library item as the listing endpoints return it, with
-// extra metadata fields and extra media fields spliced in as raw JSON.
+// item is a minified library item as the listing endpoints return it, with extra metadata fields and extra media fields spliced in as raw JSON.
 func item(id, title, meta, media string) string {
 	if meta != "" {
 		meta = "," + meta
@@ -303,8 +288,7 @@ func item(id, title, meta, media string) string {
 	return `{"id":"` + id + `","libraryId":"` + libID + `","mediaType":"book","relPath":"A/` + title + `","media":{"metadata":{"title":"` + title + `"` + meta + `}` + media + `}}`
 }
 
-// shelved is a minified book as the listing returns it, at a folder of its
-// own, with extra metadata and media fields spliced in as raw JSON.
+// shelved is a minified book as the listing returns it, at a folder of its own, with extra metadata and media fields spliced in as raw JSON.
 func shelved(id, path, title, author string, seconds float64, meta, media string) string {
 	if meta != "" {
 		meta = "," + meta
@@ -329,16 +313,13 @@ func oneLibrary(f *fakeABS) {
 	f.json("GET /api/libraries", `{"libraries":[{"id":"`+libID+`","name":"Books","mediaType":"book"}]}`)
 }
 
-// audit_matched looks each asin up and reports the books whose recording the
-// asin does not describe.
-// audibleLibrary is oneLibrary on an Audible store, where the library's own
-// provider can look an asin up.
+// audit_matched looks each asin up and reports the books whose recording the asin does not describe.
+// audibleLibrary is oneLibrary on an Audible store, where the library's own provider can look an asin up.
 func audibleLibrary(f *fakeABS) {
 	f.json("GET /api/libraries", `{"libraries":[{"id":"`+libID+`","name":"Books","mediaType":"book","provider":"audible"}]}`)
 }
 
-// shelfRoutes is a book library of three books, a second book library with a
-// book of its own, and a podcast library with one show of one episode.
+// shelfRoutes is a book library of three books, a second book library with a book of its own, and a podcast library with one show of one episode.
 func shelfRoutes(f *fakeABS) {
 	f.json("GET /api/libraries", `{"libraries":[`+
 		`{"id":"`+libID+`","name":"Books","mediaType":"book"},`+
@@ -351,8 +332,7 @@ func shelfRoutes(f *fakeABS) {
 	f.json("GET /api/items/"+podcastID, `{"id":"`+podcastID+`","libraryId":"`+podLibID+`","mediaType":"podcast","media":{"metadata":{"title":"The Show"},"episodes":[{"id":"ep-1","title":"Pilot"}]}}`)
 }
 
-// servePages answers a library's item listing from n books titled "Book 000"
-// on, paged by the limit and page asked for, the way the server pages.
+// servePages answers a library's item listing from n books titled "Book 000" on, paged by the limit and page asked for, the way the server pages.
 func servePages(f *fakeABS, library string, n int) {
 	f.mux.HandleFunc("GET /api/libraries/"+library+"/items", func(w http.ResponseWriter, r *http.Request) {
 		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
@@ -368,8 +348,7 @@ func servePages(f *fakeABS, library string, n int) {
 	})
 }
 
-// serveListing answers the library's item listing from books, paged by the
-// limit and page asked for, the way the server pages.
+// serveListing answers the library's item listing from books, paged by the limit and page asked for, the way the server pages.
 func serveListing(f *fakeABS, books ...string) {
 	f.mux.HandleFunc("GET /api/libraries/"+libID+"/items", func(w http.ResponseWriter, r *http.Request) {
 		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
@@ -399,10 +378,8 @@ func serveWhole(f *fakeABS, whole map[string]string) {
 	})
 }
 
-// fakeStore is a store's image host beside the fake, which the tools fetch
-// covers from themselves: it serves /img/<name>.jpg at 1500 pixels and the
-// "_SL500_" rendition of it at 500, drawn by draw, and answers 404 for a
-// name draw has no picture for.
+// fakeStore is a store's image host beside the fake, which the tools fetch covers from themselves: it serves /img/<name>.jpg at 1500 pixels and the
+// "_SL500_" rendition of it at 500, drawn by draw, and answers 404 for a name draw has no picture for.
 func fakeStore(t *testing.T, draw func(name string, size int) image.Image) *httptest.Server {
 	t.Helper()
 

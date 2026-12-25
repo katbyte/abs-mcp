@@ -18,34 +18,24 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A folder renamed or moved on disk is the same book to whoever moved it. A
-// server that can follow the folder keeps its record. One that cannot - its
-// library on storage that hands a moved folder a new identity - scans a new
-// record for the folder where it is now and leaves the old one flagged
-// missing, with everything people did to the book still hanging on it: who
-// has listened and how far, their bookmarks, the collections and playlists it
-// is in, a cover fetched from a store, and on a server that keeps no
-// metadata file beside the audio, the whole match. library_issues_remove
-// would throw all of that away, and a duplicates audit sees two books.
+// A folder renamed or moved on disk is the same book to whoever moved it. A server that can follow the folder keeps its record. One that cannot - its
+// library on storage that hands a moved folder a new identity - scans a new record for the folder where it is now and leaves the old one flagged
+// missing, with everything people did to the book still hanging on it: who has listened and how far, their bookmarks, the collections and playlists
+// it is in, a cover fetched from a store, and on a server that keeps no metadata file beside the audio, the whole match. library_issues_remove would
+// throw all of that away, and a duplicates audit sees two books.
 //
-// library_issues_merge puts the two back together: it finds, for each
-// missing record, the one record that now holds the same audio files, carries
-// across what the old one has and the new one lacks, reads the new record
-// back to see that it arrived, and only then deletes the old record.
+// library_issues_merge puts the two back together: it finds, for each missing record, the one record that now holds the same audio files, carries
+// across what the old one has and the new one lacks, reads the new record back to see that it arrived, and only then deletes the old record.
 
 const (
-	// mergeLengthSlack is how far apart two scans may put one book's length:
-	// the server measures a file again when it scans it as new, and a
-	// 38-hour book came back three seconds shorter
+	// mergeLengthSlack is how far apart two scans may put one book's length: the server measures a file again when it scans it as new, and a 38-hour
+	// book came back three seconds shorter
 	mergeLengthSlack = 30.0
-	// mergeFreshSlack is how long before a record went missing its
-	// replacement may have been made: the server's file watcher can add
-	// the folder under its new name a moment before it misses the old one.
-	// A record older than that was already in the library - a second copy
-	// of the book, not the folder moved
+	// mergeFreshSlack is how long before a record went missing its replacement may have been made: the server's file watcher can add the folder under
+	// its new name a moment before it misses the old one. A record older than that was already in the library - a second copy of the book, not the
+	// folder moved
 	mergeFreshSlack = 10 * time.Minute
-	// mergeKeyLife is how long a key made to act as another account lasts,
-	// in seconds, if deleting it at the end of the call should fail
+	// mergeKeyLife is how long a key made to act as another account lasts, in seconds, if deleting it at the end of the call should fail
 	mergeKeyLife = 900
 	// mergeKeyName names such a key, for an admin who finds one
 	mergeKeyName = "abs-mcp library_issues_merge (temporary)"
@@ -81,8 +71,7 @@ func (c *mergeCarry) nothing() bool {
 	return len(c.Details)+len(c.Progress)+len(c.Bookmarks)+len(c.Collections)+len(c.Playlists) == 0 && !c.Chapters
 }
 
-// left is what a carry still has to do, for the message when a record read
-// back is not what was sent.
+// left is what a carry still has to do, for the message when a record read back is not what was sent.
 func (c *mergeCarry) left() string {
 	var parts []string
 	for name, vals := range map[string][]string{"details": c.Details, "progress": c.Progress, "bookmarks": c.Bookmarks, "collections": c.Collections, "playlists": c.Playlists} {
@@ -138,8 +127,7 @@ func registerIssuesMerge(r *registry) {
 		if err != nil {
 			return nil, issuesMergeOut{}, err
 		}
-		// one call at a time, and no edit under it: a record read here is
-		// written back whole a moment later
+		// one call at a time, and no edit under it: a record read here is written back whole a moment later
 		defer r.locks.All()()
 
 		if in.Into != "" && len(in.Items) != 1 {
@@ -166,16 +154,14 @@ type issuesMerger struct {
 	me    *abs.UserForBrowser
 	users []abs.UserForBrowser // every account, each with its progress and bookmarks
 	feeds map[string]bool
-	// acting holds a client for each account written to, the caller's own
-	// among them; keys are the ones made for the others
+	// acting holds a client for each account written to, the caller's own among them; keys are the ones made for the others
 	acting    map[abs.UserID]*abs.Client
 	keys      []string
 	unreached []string
 	closed    bool
 }
 
-// close deletes the keys made to act as other accounts and returns the ids
-// of any it could not, which expire on their own.
+// close deletes the keys made to act as other accounts and returns the ids of any it could not, which expire on their own.
 func (m *issuesMerger) close(ctx context.Context) []string {
 	if m.closed {
 		return nil
@@ -303,8 +289,7 @@ func (m *issuesMerger) run(ctx context.Context, libs []abs.Library, only []strin
 	return nil
 }
 
-// mergeOnly narrows the missing records to the ones asked for, each named by
-// its id or its path inside the library.
+// mergeOnly narrows the missing records to the ones asked for, each named by its id or its path inside the library.
 func mergeOnly(missing []abs.LibraryItemMinified, only []string) ([]abs.LibraryItemMinified, error) {
 	if len(only) == 0 {
 		return missing, nil
@@ -330,13 +315,10 @@ func mergeRecordOf(it *abs.LibraryItemMinified) mergeRecord {
 	return mergeRecord{ID: string(it.Id), Path: it.RelPath, Title: it.Title(), Added: fmtDate(it.AddedAt)}
 }
 
-// sameAudio finds the record that took a missing one's place: the one holding
-// its audio files that was made when it went missing, or after. It answers
-// with both read whole and what was compared, or with no record, why, and the
-// records that hold the same audio without being it - several made since, or
-// copies that were in the library all along. Candidates have as many audio
-// files as the missing one; the listing's lengths narrow them before any is
-// read in full.
+// sameAudio finds the record that took a missing one's place: the one holding its audio files that was made when it went missing, or after. It
+// answers with both read whole and what was compared, or with no record, why, and the records that hold the same audio without being it - several
+// made since, or copies that were in the library all along. Candidates have as many audio files as the missing one; the listing's lengths narrow them
+// before any is read in full.
 func (m *issuesMerger) sameAudio(ctx context.Context, listed *abs.LibraryItemMinified, candidates []abs.LibraryItemMinified) (old, fresh *abs.LibraryItemExpanded, others []abs.LibraryItemExpanded, why string, err error) {
 	if listed.Media.NumAudioFiles == 0 {
 		return nil, nil, nil, "it holds no audio to tell it by", nil
@@ -361,8 +343,7 @@ func (m *issuesMerger) sameAudio(ctx context.Context, listed *abs.LibraryItemMin
 	}
 	old = &whole[at]
 
-	// a scan stamps the record it finds missing; the file watcher only
-	// saves it
+	// a scan stamps the record it finds missing; the file watcher only saves it
 	since := old.LastScan
 	if since.IsZero() {
 		since = old.UpdatedAt
@@ -401,10 +382,8 @@ func (m *issuesMerger) sameAudio(ctx context.Context, listed *abs.LibraryItemMin
 	return nil, nil, nil, "no record holds the same audio files: the folder was deleted, or its share was not there when the library was scanned", nil
 }
 
-// sameAudioFiles reports whether two records hold the same audio: as many
-// files, each with one of the same size and the same name. A book that is one
-// file may have been renamed itself, so there the size and the length stand
-// for the name.
+// sameAudioFiles reports whether two records hold the same audio: as many files, each with one of the same size and the same name. A book that is one
+// file may have been renamed itself, so there the size and the length stand for the name.
 func sameAudioFiles(old, fresh []abs.AudioFile) (same bool, how string) {
 	if len(old) == 0 || len(old) != len(fresh) {
 		return false, ""
@@ -445,8 +424,7 @@ func sameAudioFiles(old, fresh []abs.AudioFile) (same bool, how string) {
 	return true, fmt.Sprintf("%d audio files of the same names and sizes", len(old))
 }
 
-// readAccounts reads every account with its progress and bookmarks, and the
-// open feeds. Only an admin can.
+// readAccounts reads every account with its progress and bookmarks, and the open feeds. Only an admin can.
 func (m *issuesMerger) readAccounts(ctx context.Context) error {
 	if m.me == nil {
 		me, err := client.Record(m.gen.MeGetCurrentUser(ctx))
@@ -480,8 +458,7 @@ func (m *issuesMerger) readAccounts(ctx context.Context) error {
 	return nil
 }
 
-// mergePlan is what one pair needs: read from the server, and read again
-// after carrying to see nothing is left.
+// mergePlan is what one pair needs: read from the server, and read again after carrying to see nothing is left.
 type mergePlan struct {
 	old, fresh *abs.LibraryItemExpanded
 	carry      mergeCarry
@@ -527,8 +504,7 @@ func (m *issuesMerger) plan(ctx context.Context, lib *abs.Library, old, stale *a
 	p.carry.Chapters = !slices.EqualFunc(old.Media.Chapters, fresh.Media.Chapters, func(a, b abs.Chapter) bool {
 		return a.Title == b.Title && a.Start == b.Start && a.End == b.End
 	}) && len(old.Media.Chapters) > 0
-	// a cover inside the old folder went with the folder; one the server
-	// kept for the record is the record's alone
+	// a cover inside the old folder went with the folder; one the server kept for the record is the record's alone
 	p.carry.Cover = old.Media.CoverPath != "" && !strings.HasPrefix(old.Media.CoverPath, strings.TrimRight(old.Path, "/")+"/") && old.Media.CoverPath != fresh.Media.CoverPath
 
 	for i := range m.users {
@@ -599,17 +575,14 @@ func mergeProgressOn(u *abs.UserForBrowser, itemID abs.LibraryItemID) *abs.Media
 	return nil
 }
 
-// sameProgress reports whether the progress a record has says what it was on
-// another: where the listener is, whether they finished and when, and
-// whether they took it off the continue shelf. A finish with no day recorded
-// has none to keep: the server stamps the day it is carried.
+// sameProgress reports whether the progress a record has says what it was on another: where the listener is, whether they finished and when, and
+// whether they took it off the continue shelf. A finish with no day recorded has none to keep: the server stamps the day it is carried.
 func sameProgress(was, has *abs.MediaProgress) bool {
 	return math.Abs(was.CurrentTime-has.CurrentTime) < 1 && was.IsFinished == has.IsFinished && (was.FinishedAt.IsZero() || was.FinishedAt.Equal(has.FinishedAt.Time)) &&
 		was.HideFromContinueListening == has.HideFromContinueListening && was.EbookLocation == has.EbookLocation
 }
 
-// mergeDetails is the update that makes fresh say what old says, with the
-// names of what differs, or nil when nothing does.
+// mergeDetails is the update that makes fresh say what old says, with the names of what differs, or nil when nothing does.
 func mergeDetails(old, fresh *abs.LibraryItemExpanded) (update *abs.MediaUpdate, differing []string) {
 	o, f := old.Media.Metadata, fresh.Media.Metadata
 	upd := abs.MediaUpdateMetadata{}
@@ -652,8 +625,7 @@ func mergeDetails(old, fresh *abs.LibraryItemExpanded) (update *abs.MediaUpdate,
 		update = &media
 	}
 
-	// the authors and the series are named with the rest, and written apart
-	// from it, in their order: see carryInOrder
+	// the authors and the series are named with the rest, and written apart from it, in their order: see carryInOrder
 	if !slices.Equal(authorNames(o.Authors), authorNames(f.Authors)) {
 		names = append(names, "authors")
 	}
@@ -673,13 +645,10 @@ func authorNames(refs []abs.AuthorMinimal) []string {
 	return names
 }
 
-// carryInOrder ties a book to the old record's authors and series in the
-// old record's order. The server lists them in the order they were tied, and
-// an update leaves a tie that is already there where it is: sent the same
-// ones another way round it changes nothing, which is how a scan that ties
-// two series in one moment comes to list them either way. So the list is
-// sent one longer each time: the first call unties all but the first, and
-// each after it ties the next, last.
+// carryInOrder ties a book to the old record's authors and series in the old record's order. The server lists them in the order they were tied, and
+// an update leaves a tie that is already there where it is: sent the same ones another way round it changes nothing, which is how a scan that ties
+// two series in one moment comes to list them either way. So the list is sent one longer each time: the first call unties all but the first, and each
+// after it ties the next, last.
 func (m *issuesMerger) carryInOrder(ctx context.Context, p *mergePlan) error {
 	o, f := p.old.Media.Metadata, p.fresh.Media.Metadata
 	if !slices.Equal(authorNames(o.Authors), authorNames(f.Authors)) {
@@ -708,8 +677,7 @@ func (m *issuesMerger) carryInOrder(ctx context.Context, p *mergePlan) error {
 	return nil
 }
 
-// carry writes what a plan found onto the new record, the record first and
-// the accounts after.
+// carry writes what a plan found onto the new record, the record first and the accounts after.
 func (m *issuesMerger) carry(ctx context.Context, lib *abs.Library, p *mergePlan) error {
 	if p.details != nil {
 		if _, err := m.gen.LibraryItemUpdateMedia(ctx, p.fresh.Id, *p.details); err != nil {
@@ -766,8 +734,7 @@ func (m *issuesMerger) carry(ctx context.Context, lib *abs.Library, p *mergePlan
 			}
 		}
 	}
-	// a playlist is its account's alone, so each account's are read as it.
-	// One that cannot be acted as is named in the answer; had it progress or
+	// a playlist is its account's alone, so each account's are read as it. One that cannot be acted as is named in the answer; had it progress or
 	// bookmarks here, the pair has already stopped above
 	for i := range m.users {
 		u := &m.users[i]
@@ -804,10 +771,8 @@ func (m *issuesMerger) carry(ctx context.Context, lib *abs.Library, p *mergePlan
 	return nil
 }
 
-// carryProgress sets one account's progress on a record to what it was on
-// another. Where the listener is goes first and that they finished after it:
-// sent together, the server reads a new position on a finished book as the
-// book begun again. The dates go with the last call, which is what keeps
+// carryProgress sets one account's progress on a record to what it was on another. Where the listener is goes first and that they finished after it:
+// sent together, the server reads a new position on a finished book as the book begun again. The dates go with the last call, which is what keeps
 // "finished last March" from becoming "finished today".
 func carryProgress(ctx context.Context, as *abs.Client, itemID abs.LibraryItemID, was *abs.MediaProgress) error {
 	where := abs.ProgressUpdatePayload{
@@ -821,8 +786,7 @@ func carryProgress(ctx context.Context, as *abs.Client, itemID abs.LibraryItemID
 		return err
 	}
 
-	// the server finishes a book for the listener within ten seconds of its
-	// end, whatever is sent: unfinished there means unfinished here too
+	// the server finishes a book for the listener within ten seconds of its end, whatever is sent: unfinished there means unfinished here too
 	finished := abs.ProgressUpdatePayload{IsFinished: &was.IsFinished, HideFromContinueListening: &was.HideFromContinueListening, LastUpdate: was.LastUpdate}
 	if was.IsFinished {
 		finished.FinishedAt = was.FinishedAt
@@ -832,8 +796,7 @@ func carryProgress(ctx context.Context, as *abs.Client, itemID abs.LibraryItemID
 	return err
 }
 
-// carryCover gives the new record the old record's cover when the two
-// pictures differ.
+// carryCover gives the new record the old record's cover when the two pictures differ.
 func (m *issuesMerger) carryCover(ctx context.Context, oldID, freshID abs.LibraryItemID) error {
 	was, err := m.coverOf(ctx, oldID)
 	if err != nil || was == nil {
@@ -854,8 +817,7 @@ func (m *issuesMerger) carryCover(ctx context.Context, oldID, freshID abs.Librar
 	return coverUpload(ctx, m.gen, freshID, "cover"+ext, was)
 }
 
-// coverOf is a record's cover file, or nil when it has none or the file is
-// gone with the folder it was in.
+// coverOf is a record's cover file, or nil when it has none or the file is gone with the folder it was in.
 func (m *issuesMerger) coverOf(ctx context.Context, id abs.LibraryItemID) ([]byte, error) {
 	got, err := m.gen.LibraryItemGetCover(ctx, id, abs.LibraryItemGetCoverOptions{Raw: "1"})
 	if abs.IsNotFound(err) {
@@ -878,8 +840,7 @@ func (m *issuesMerger) coverOf(ctx context.Context, id abs.LibraryItemID) ([]byt
 	return img, nil
 }
 
-// actingAs is a client that writes as an account: the caller's own for the
-// caller, and for anyone else one with a key made for the purpose, deleted
+// actingAs is a client that writes as an account: the caller's own for the caller, and for anyone else one with a key made for the purpose, deleted
 // when the call ends.
 func (m *issuesMerger) actingAs(ctx context.Context, u *abs.UserForBrowser) (*abs.Client, error) {
 	if u.Id == m.me.Id {

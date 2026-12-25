@@ -13,13 +13,10 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// The comparator behind item_match_batch and audit_matched: does a provider's
-// record describe the recording on disk, or only the same book? Five Douglas
-// Adams titles each found their book on the first search and each was a
-// different edition, ten to nineteen percent shorter than Audible's; applied
-// blind, every one would have carried the wrong narrator and asin. So the
-// title says "same book" and the duration and narrator say "same recording",
-// and the two are reported apart.
+// The comparator behind item_match_batch and audit_matched: does a provider's record describe the recording on disk, or only the same book? Five
+// Douglas Adams titles each found their book on the first search and each was a different edition, ten to nineteen percent shorter than Audible's;
+// applied blind, every one would have carried the wrong narrator and asin. So the title says "same book" and the duration and narrator say "same
+// recording", and the two are reported apart.
 
 // Confidence levels, best first.
 const (
@@ -32,13 +29,11 @@ const (
 
 var confidenceRank = map[string]int{confExact: 0, confLikely: 1, confEdition: 2, confUnsure: 3, confNone: 4}
 
-// defaultDurationTolerance is how far apart two durations of the same
-// recording may be: encoder padding and a trimmed credit, not a chapter.
+// defaultDurationTolerance is how far apart two durations of the same recording may be: encoder padding and a trimmed credit, not a chapter.
 const defaultDurationTolerance = 0.03
 
-// maxDurationTolerance is the most a caller may loosen it to. The editions it
-// is there to tell apart are ten to nineteen percent shorter, and a tolerance
-// wide enough to cover them calls every one of them exact.
+// maxDurationTolerance is the most a caller may loosen it to. The editions it is there to tell apart are ten to nineteen percent shorter, and a
+// tolerance wide enough to cover them calls every one of them exact.
 const maxDurationTolerance = 0.1
 
 type matchScore struct {
@@ -58,14 +53,12 @@ var (
 	nameSplitter = regexp.MustCompile(`\s*[,;/&]\s*|\s+and\s+`)
 )
 
-// cleanTitle is a title reduced to what identifies the book: no edition
-// parenthetical, no punctuation, no leading article.
+// cleanTitle is a title reduced to what identifies the book: no edition parenthetical, no punctuation, no leading article.
 func cleanTitle(s string) string {
 	return strings.TrimPrefix(norm(titleNoise.ReplaceAllString(s, " ")), "the ")
 }
 
-// titleForms are the ways a title can be written down: whole, and either side
-// of a colon or dash, so "Reckoners #2: Firefight" meets "Firefight" and
+// titleForms are the ways a title can be written down: whole, and either side of a colon or dash, so "Reckoners #2: Firefight" meets "Firefight" and
 // "Killingly" meets "Killingly: A Novel".
 func titleForms(s string) []string {
 	forms := []string{cleanTitle(s)}
@@ -77,8 +70,7 @@ func titleForms(s string) []string {
 	return forms
 }
 
-// titleLevel is 2 when the titles are the same, 1 when one is the other with
-// a subtitle removed or a typo away, 0 otherwise.
+// titleLevel is 2 when the titles are the same, 1 when one is the other with a subtitle removed or a typo away, 0 otherwise.
 func titleLevel(item, candidate string) int {
 	a, b := cleanTitle(item), cleanTitle(candidate)
 	if a == "" || b == "" {
@@ -108,8 +100,7 @@ func splitNames(s string) []string {
 	return out
 }
 
-// sharesName reports whether any name on one side is any name on the other,
-// spelling and initials aside.
+// sharesName reports whether any name on one side is any name on the other, spelling and initials aside.
 func sharesName(as, bs []string) bool {
 	for _, a := range as {
 		na := norm(a)
@@ -123,10 +114,8 @@ func sharesName(as, bs []string) bool {
 	return false
 }
 
-// readerSource is one place the library says who reads an item, and the
-// readers it names there, as name words (readerWords) and as written. A
-// folder's brackets name a reader by surname as often as not, "(Tipton)",
-// and only there does a surname alone stand for a reader.
+// readerSource is one place the library says who reads an item, and the readers it names there, as name words (readerWords) and as written. A
+// folder's brackets name a reader by surname as often as not, "(Tipton)", and only there does a surname alone stand for a reader.
 type readerSource struct {
 	from     string
 	readers  [][]string
@@ -141,22 +130,17 @@ func (r *readerSource) add(name string) {
 	}
 }
 
-// production is a label that says the recording is a production with a
-// cast, not a reading: "(Full Cast)", "[Dramatized]", "Graphic Audio".
+// production is a label that says the recording is a production with a cast, not a reading: "(Full Cast)", "[Dramatized]", "Graphic Audio".
 var production = regexp.MustCompile(`(?i)\b(full[- ]?cast|cast|dramati[sz](ed|ation)|graphic ?audio|audio ?drama|radio (play|drama)|bbc radio)\b`)
 
-// creditLine finds a credit that says who reads the book, "Read by Paul
-// Heck.": a description that is only that is what an importer leaves when
-// there is no description, and a title bracket saying so is a collector's
-// mark. An introduction or a foreword credits someone else.
+// creditLine finds a credit that says who reads the book, "Read by Paul Heck.": a description that is only that is what an importer leaves when there
+// is no description, and a title bracket saying so is a collector's mark. An introduction or a foreword credits someone else.
 var creditLine = regexp.MustCompile(`(?i)^(?:read|narrated|performed|narration)\s+by\s+(.+)$`)
 
-// creditEnd is where the names in a credit stop: a clause after them, "with
-// an introduction by", or the end of the sentence.
+// creditEnd is where the names in a credit stop: a clause after them, "with an introduction by", or the end of the sentence.
 var creditEnd = regexp.MustCompile(`(?i)\s+(?:with|featuring|and an?|plus)\s+(?:an?\s+)?(?:introduction|foreword|afterword|interview|music)\b|\s+with\s+|[;:\n(]`)
 
-// creditNames is the names a credit's words after "by" hold: up to a clause
-// or the end of the sentence, a full stop after an initial or a title (J.,
+// creditNames is the names a credit's words after "by" hold: up to a clause or the end of the sentence, a full stop after an initial or a title (J.,
 // Dr.) not ending it.
 func creditNames(s string) string {
 	if loc := creditEnd.FindStringIndex(s); loc != nil {
@@ -177,13 +161,11 @@ func creditNames(s string) string {
 	return strings.Join(words, " ")
 }
 
-// creditTitles are the titles past two letters a credit writes with a full
-// stop.
+// creditTitles are the titles past two letters a credit writes with a full stop.
 var creditTitles = map[string]bool{"mrs": true, "prof": true, "rev": true, "sir": true}
 
-// readerWords is a name's words as a comparison reads them: lower-case,
-// punctuation gone, initials kept, "Dr" and role words ("read by") dropped.
-// "J. K. Simmons" is [j k simmons].
+// readerWords is a name's words as a comparison reads them: lower-case, punctuation gone, initials kept, "Dr" and role words ("read by") dropped. "J.
+// K. Simmons" is [j k simmons].
 func readerWords(name string) []string {
 	var out []string
 	for w := range strings.FieldsSeq(norm(name)) {
@@ -194,28 +176,22 @@ func readerWords(name string) []string {
 	return out
 }
 
-// nameSuffixes are the words after a name that the store may leave off:
-// "Robert Downey Jr." is Robert Downey.
+// nameSuffixes are the words after a name that the store may leave off: "Robert Downey Jr." is Robert Downey.
 var nameSuffixes = map[string]bool{"jr": true, "sr": true, "ii": true, "iii": true, "iv": true}
 
 // nameTitles are the words before a name that are not part of it.
 var nameTitles = map[string]bool{"dr": true, "mr": true, "mrs": true, "ms": true, "prof": true, "sir": true, "dame": true}
 
-// itemReaders is where the library says who reads the item, each place on
-// its own: the narrator field; the brackets on the book's folder, which is
-// how a collector marks a reading ("Citizen of the Galaxy (Tipton)", "The
-// Bat [John Lee]"), and square brackets on a folder above it; a title
-// bracket saying so, "(read by Lorelei King)"; and a description that is
-// only a credit line, "Read by Paul Heck". A place that names a production
-// rather than a reader, "(Full Cast)", or a narrator field reading "Graphic
-// Audio LLC.", says so in productionSaid.
+// itemReaders is where the library says who reads the item, each place on its own: the narrator field; the brackets on the book's folder, which is
+// how a collector marks a reading ("Citizen of the Galaxy (Tipton)", "The Bat [John Lee]"), and square brackets on a folder above it; a title bracket
+// saying so, "(read by Lorelei King)"; and a description that is only a credit line, "Read by Paul Heck". A place that names a production rather than
+// a reader, "(Full Cast)", or a narrator field reading "Graphic Audio LLC.", says so in productionSaid.
 func itemReaders(it *abs.LibraryItemMinified) (sources []readerSource, productionSaid string) {
 	m := it.Media.Metadata
 	author := candidateWords(m.AuthorDisplay())
 
 	field := readerSource{from: "the narrator field"}
-	// "Le Guin, Ursula K.": a surname of two words before its comma, which
-	// readerNames leaves as two names; read turned round as well, so either
+	// "Le Guin, Ursula K.": a surname of two words before its comma, which readerNames leaves as two names; read turned round as well, so either
 	// reading can agree with the candidate
 	if last, first, ok := strings.Cut(m.NarratorDisplay(), ","); ok && !strings.ContainsAny(first, ",;&/") && !nameSplitter.MatchString(strings.TrimSpace(first)) {
 		field.turned = readerWords(strings.TrimSpace(first) + " " + strings.TrimSpace(last))
@@ -232,12 +208,9 @@ func itemReaders(it *abs.LibraryItemMinified) (sources []readerSource, productio
 		sources = append(sources, field)
 	}
 
-	// the folder's brackets, read as the duplicates audit reads them, less
-	// the ones that name the series or say where or how the copy was made;
-	// the title's hold a series or a subtitle as often as a reader,
-	// "Pleasure Activism (Emergent Strategy)", and count only when they say
-	// so. Square brackets higher up mark a reading too, "Author/Series [John
-	// Lee]/Book"; parentheses there are the series' or the shelf's
+	// the folder's brackets, read as the duplicates audit reads them, less the ones that name the series or say where or how the copy was made; the
+	// title's hold a series or a subtitle as often as a reader, "Pleasure Activism (Emergent Strategy)", and count only when they say so. Square
+	// brackets higher up mark a reading too, "Author/Series [John Lee]/Book"; parentheses there are the series' or the shelf's
 	parents := strings.Join(squareBrackets.FindAllString(path.Dir(it.RelPath), -1), " ")
 	br := bracketsOf("", parents+" "+path.Base(it.RelPath), author)
 	series := candidateWords(strings.Join(seriesOf(m), " "))
@@ -295,8 +268,7 @@ func addCredit(src *readerSource, names string, m *abs.LibraryItemMinifiedMediaM
 // squareBrackets finds the square brackets in a path.
 var squareBrackets = regexp.MustCompile(`\[[^\]]+\]`)
 
-// seriesOf is the series an item is in, by name, whichever shape it came
-// in.
+// seriesOf is the series an item is in, by name, whichever shape it came in.
 func seriesOf(m *abs.LibraryItemMinifiedMediaMetadata) []string {
 	var out []string
 	for _, s := range m.SeriesDisplay() {
@@ -310,10 +282,8 @@ func seriesOf(m *abs.LibraryItemMinifiedMediaMetadata) []string {
 	return out
 }
 
-// notReader are words a bracket on a folder holds that no reader's name
-// does: the small words of a title ("(and Lazy Employees)", "(1 of 5)"),
-// the notes that mark a part or a cut ("(Start)", "(Disc)", "(Unabr)"), and
-// where or how the copy was made ("(UK)", "(Illustrated)").
+// notReader are words a bracket on a folder holds that no reader's name does: the small words of a title ("(and Lazy Employees)", "(1 of 5)"), the
+// notes that mark a part or a cut ("(Start)", "(Disc)", "(Unabr)"), and where or how the copy was made ("(UK)", "(Illustrated)").
 var notReader = map[string]bool{
 	"a": true, "of": true, "the": true, "an": true, "in": true, "and": true, "to": true, "for": true,
 	"with": true, "on": true, "at": true, "from": true, "is": true, "or": true, "my": true, "your": true,
@@ -325,10 +295,8 @@ var notReader = map[string]bool{
 	"fiction": true, "nonfiction": true, "classics": true, "classic": true, "ya": true, "kids": true, "memoir": true, "biography": true,
 }
 
-// plausibleReader reports whether a name as a bracket writes it can be a
-// reader's: every word, not only the ones kept as the name. A letter
-// written with a full stop is an initial, "(A.J. Smith)"; one without is
-// the article, "(A Memoir)".
+// plausibleReader reports whether a name as a bracket writes it can be a reader's: every word, not only the ones kept as the name. A letter written
+// with a full stop is an initial, "(A.J. Smith)"; one without is the article, "(A Memoir)".
 func plausibleReader(name string) bool {
 	named := false
 	for raw := range strings.FieldsSeq(name) {
@@ -343,8 +311,7 @@ func plausibleReader(name string) bool {
 	return named
 }
 
-// readsSame reports whether any reader one place names is one of the
-// candidate's readers.
+// readsSame reports whether any reader one place names is one of the candidate's readers.
 func readsSame(src readerSource, cand [][]string) bool {
 	for _, b := range cand {
 		if len(src.turned) > 1 && sameReader(src.turned, b, false) {
@@ -361,13 +328,10 @@ func readsSame(src readerSource, cand [][]string) bool {
 	return false
 }
 
-// sameReader reports whether two names, as readerWords, are one reader. The
-// surnames must be the same, and where both give more than a surname, the
-// first names must agree, or one be the other's initial: "J. Lee" is John
-// Lee and not Christopher Lee, "Emily Card" is Emily Janice Card. A surname
-// alone, or the end of a name, "(Van Horn)", is one only where surnames
-// stands for readers, a folder's brackets; a narrator field reading "Fry"
-// is not every Fry.
+// sameReader reports whether two names, as readerWords, are one reader. The surnames must be the same, and where both give more than a surname, the
+// first names must agree, or one be the other's initial: "J. Lee" is John Lee and not Christopher Lee, "Emily Card" is Emily Janice Card. A surname
+// alone, or the end of a name, "(Van Horn)", is one only where surnames stands for readers, a folder's brackets; a narrator field reading "Fry" is
+// not every Fry.
 func sameReader(a, b []string, surnames bool) bool {
 	if len(a) == 0 || len(b) == 0 {
 		return false
@@ -452,14 +416,10 @@ func scoreMatch(it *abs.LibraryItemMinified, c *abs.SearchFindBooksAnswer, toler
 	return s
 }
 
-// judgeReaders compares who the library says reads the item with who the
-// candidate says reads it: "differs" when any one place the library names a
-// reader - the narrator field, the folder, a credit line - names none of the
-// candidate's, since a copy matched to the wrong reading carries that
-// reading's name in its field and only the folder still says otherwise; and
-// when the library says the recording is a production with a cast and the
-// candidate is one reader's. "same" when every place that names a reader
-// agrees, "unknown" when none does.
+// judgeReaders compares who the library says reads the item with who the candidate says reads it: "differs" when any one place the library names a
+// reader - the narrator field, the folder, a credit line - names none of the candidate's, since a copy matched to the wrong reading carries that
+// reading's name in its field and only the folder still says otherwise; and when the library says the recording is a production with a cast and the
+// candidate is one reader's. "same" when every place that names a reader agrees, "unknown" when none does.
 func judgeReaders(it *abs.LibraryItemMinified, c *abs.SearchFindBooksAnswer, reasons []string) (verdict string, why []string) {
 	var cand [][]string
 	for _, name := range readerNames(c.Narrator) {
@@ -491,8 +451,7 @@ type scored struct {
 	Score  matchScore
 }
 
-// rankCandidates scores every hit and orders them best first: by confidence,
-// then by how close the duration is.
+// rankCandidates scores every hit and orders them best first: by confidence, then by how close the duration is.
 func rankCandidates(it *abs.LibraryItemMinified, results []abs.SearchFindBooksAnswer, tolerance float64) []scored {
 	out := make([]scored, 0, len(results))
 	for i := range results {

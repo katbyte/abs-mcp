@@ -1,11 +1,8 @@
 //go:build acceptance
 
-// Abridged recordings filed as the book, found two ways: by length against
-// the store's editions, and chapter by chapter against another reading in the
-// library. The store is played here through the provider proxy, Audible's
-// catalog search and Audnexus's book records both, so its editions are what
-// the journey says and nothing is recorded. The books are silent m4bs made at
-// runtime, a quarter of an hour or so each.
+// Abridged recordings filed as the book, found two ways: by length against the store's editions, and chapter by chapter against another reading in
+// the library. The store is played here through the provider proxy, Audible's catalog search and Audnexus's book records both, so its editions are
+// what the journey says and nothing is recorded. The books are silent m4bs made at runtime, a quarter of an hour or so each.
 package tools_test
 
 import (
@@ -22,8 +19,7 @@ import (
 	"github.com/katbyte/go-kt/mcp/acctest"
 )
 
-// abridgedStore plays Audible's catalog search and Audnexus's book records
-// for a few titles, noting every title searched.
+// abridgedStore plays Audible's catalog search and Audnexus's book records for a few titles, noting every title searched.
 type abridgedStore struct {
 	editions map[string][]map[string]any // title -> the Audnexus records of its editions
 
@@ -39,8 +35,7 @@ func edition(asin, title, narrator string, minutes int, format string) map[strin
 	}
 }
 
-// catalog answers the title search with the asins of the title's editions;
-// the server then fetches each record from Audnexus.
+// catalog answers the title search with the asins of the title's editions; the server then fetches each record from Audnexus.
 func (s *abridgedStore) catalog(w http.ResponseWriter, r *http.Request) {
 	title := r.URL.Query().Get("title")
 	s.mu.Lock()
@@ -81,16 +76,11 @@ func (s *abridgedStore) searched() []string {
 	return slices.Clone(s.asked)
 }
 
-// A session looking for abridged recordings the library does not know are
-// abridged. Heartfire is the length of the store's abridged edition,
-// Enchantment 38% of its only unabridged one, and The Gods Themselves read by
-// Morgan is cut unevenly against two whole readings; Destroyer read fast at
-// 78% of the store's, and Leclercq's steady reading of The Gods Themselves,
-// are left alone, and a book whose folder says abridged, or whose flag is
-// set, is not even searched. Once each finding is fixed with item_edit the
-// audit is clean. It would catch the store's abridged flag not reaching the
-// tool, a reader's pace taken for a cut, chapters not compared across
-// readings, and a book already marked searched or reported again.
+// A session looking for abridged recordings the library does not know are abridged. Heartfire is the length of the store's abridged edition,
+// Enchantment 38% of its only unabridged one, and The Gods Themselves read by Morgan is cut unevenly against two whole readings; Destroyer read fast
+// at 78% of the store's, and Leclercq's steady reading of The Gods Themselves, are left alone, and a book whose folder says abridged, or whose flag
+// is set, is not even searched. Once each finding is fixed with item_edit the audit is clean. It would catch the store's abridged flag not reaching
+// the tool, a reader's pace taken for a cut, chapters not compared across readings, and a book already marked searched or reported again.
 func TestJourneyAbridgedNotMarked(t *testing.T) {
 	requireProviders(t)
 
@@ -140,8 +130,7 @@ func TestJourneyAbridgedNotMarked(t *testing.T) {
 		}
 	})
 
-	// one reading whole, one read steadily faster, one cut more in some
-	// chapters than others
+	// one reading whole, one read steadily faster, one cut more in some chapters than others
 	chapters := func(lengths ...float64) []any {
 		out := make([]any, 0, len(lengths))
 		start := 0.0
@@ -180,8 +169,7 @@ func TestJourneyAbridgedNotMarked(t *testing.T) {
 		if heartfire["asin"] != "B0ZZYZXA01" || !acctest.BoolOf(heartfire["abridged"]) || heartfire["provider"] != "audible" || acctest.Num(t, heartfire["duration_s"], "duration_s") != 1200 || !near(found[0]["duration_s"], 1200) {
 			t.Errorf("Heartfire = %v, want the abridged edition of its length", found[0])
 		}
-		// the steady reading cut against is Leclercq's: their chapters differ
-		// most, 2.18 by section_ratio.py
+		// the steady reading cut against is Leclercq's: their chapters differ most, 2.18 by section_ratio.py
 		other := object(found[1]["other_reading"])
 		spread := acctest.DecimalOr0(found[1]["spread"])
 		if other["id"] != id("Zzyzx Gods (Leclercq)") || spread < 2.1 || spread > 2.3 || acctest.Num(t, found[1]["chapters_compared"], "chapters_compared") != 6 || !near(found[1]["duration_s"], 1120) {
@@ -189,8 +177,7 @@ func TestJourneyAbridgedNotMarked(t *testing.T) {
 		}
 		enchantment := object(found[2]["edition"])
 		if enchantment["asin"] != "B0ZZYZXU02" || !acctest.IsBool(enchantment["abridged"], false) || acctest.Num(t, enchantment["duration_s"], "duration_s") != 2400 || !regexp.MustCompile(`37\.[45]% of the shortest unabridged edition`).MatchString(acctest.Str(found[2]["detail"])) {
-			// 900 s of silence against 40 minutes, shown rounded down to a
-			// tenth; the encoded silence can land a hair under 900 s
+			// 900 s of silence against 40 minutes, shown rounded down to a tenth; the encoded silence can land a hair under 900 s
 			t.Errorf("Enchantment = %v, want 37.5%% of the unabridged edition", found[2])
 		}
 		for _, f := range found {
@@ -221,8 +208,7 @@ func TestJourneyAbridgedNotMarked(t *testing.T) {
 		if n := acctest.Num(t, out["total_findings"], "total_findings"); n != 0 {
 			t.Errorf("after the fixes %d findings: %v", n, out["findings"])
 		}
-		// Heartfire, Enchantment and Morgan are marked now: Destroyer, Brick
-		// and Leclercq are all that is left to search
+		// Heartfire, Enchantment and Morgan are marked now: Destroyer, Brick and Leclercq are all that is left to search
 		if n := acctest.Num(t, out["store_checked"], "store_checked"); n != 3 {
 			t.Errorf("store_checked = %d, want the three unmarked books", n)
 		}

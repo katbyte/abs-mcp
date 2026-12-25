@@ -17,17 +17,13 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// Feeds and share links let someone listen from outside the app: an RSS
-// feed of a book, a series or a collection for a podcast player, or a public
-// web page that plays one book. The server keeps a list of its feeds but none
-// of its share links; a book's record carries its own.
+// Feeds and share links let someone listen from outside the app: an RSS feed of a book, a series or a collection for a podcast player, or a public
+// web page that plays one book. The server keeps a list of its feeds but none of its share links; a book's record carries its own.
 
-// feedSlug is what a url's last part may be: the web app refuses anything
-// else, and so does this.
+// feedSlug is what a url's last part may be: the web app refuses anything else, and so does this.
 var feedSlug = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 
-// shareSlugLetters are what a share link's generated name is made of: like
-// the web app's, random, because anyone holding the url can listen.
+// shareSlugLetters are what a share link's generated name is made of: like the web app's, random, because anyone holding the url can listen.
 const shareSlugLetters = "abcdefghijklmnopqrstuvwxyz0123456789"
 
 func randomSlug() string {
@@ -75,9 +71,8 @@ func feeds(ctx context.Context, gen *abs.Client) ([]abs.Feed, error) {
 	return all.Feeds, nil
 }
 
-// feedURL is a feed's url as a listener reaches it. The server keeps a path,
-// /feed/<slug>, and builds each answer's links from the address the request
-// came in on, so the address is put in front of it here.
+// feedURL is a feed's url as a listener reaches it. The server keeps a path, /feed/<slug>, and builds each answer's links from the address the
+// request came in on, so the address is put in front of it here.
 func feedURL(address, u string) string {
 	if strings.HasPrefix(u, "/") {
 		return strings.TrimRight(address, "/") + u
@@ -196,8 +191,7 @@ func registerFeedTools(r *registry) {
 			return nil, out, nil
 		}
 
-		// the feed is found by what it is for, so a second call does not
-		// open a second feed of the same thing
+		// the feed is found by what it is for, so a second call does not open a second feed of the same thing
 		var kind, id, title string
 		switch {
 		case in.Item != "":

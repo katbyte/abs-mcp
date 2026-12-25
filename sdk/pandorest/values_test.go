@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-// A value stated is written where the document leaves the place untyped, a null the scan saw kept, and a field the record lacks made; a place
-// already typed is left as it is and reported, and one whose record or operation the document lacks is reported missing.
+// A value stated is written where the document leaves the place untyped, a null the scan saw kept, and a field the record lacks made; a place already
+// typed is left as it is and reported, and one whose record or operation the document lacks is reported missing.
 func TestApplyValues(t *testing.T) {
 	t.Parallel()
 

@@ -6,10 +6,8 @@ import (
 	"testing"
 )
 
-// voiced is a stand-in for a voice: the syllables of speech, each sung at
-// its own pitch with harmonics, so the spectrum changes from syllable to
-// syllable the way a voice's does. Two seeds are two readers whose rhythm
-// and pitches both differ; one seed through another noise seed is the same
+// voiced is a stand-in for a voice: the syllables of speech, each sung at its own pitch with harmonics, so the spectrum changes from syllable to
+// syllable the way a voice's does. Two seeds are two readers whose rhythm and pitches both differ; one seed through another noise seed is the same
 // recording through another encoder.
 func voiced(seed uint64, seconds float64, noise uint64) []int16 {
 	const rate = 4000
@@ -38,8 +36,7 @@ func voiced(seed uint64, seconds float64, noise uint64) []int16 {
 	return out
 }
 
-// A tone's energy lands in the band holding its frequency, and a frame of
-// silence is the floor in every band.
+// A tone's energy lands in the band holding its frequency, and a frame of silence is the floor in every band.
 func TestSpectrogramPutsAToneInItsBand(t *testing.T) {
 	t.Parallel()
 
@@ -75,8 +72,7 @@ func TestSpectrogramPutsAToneInItsBand(t *testing.T) {
 	}
 }
 
-// The score is 1 for a spectrogram against itself, however it is scaled, and
-// near 0 for two unrelated ones; flat bands are left out.
+// The score is 1 for a spectrogram against itself, however it is scaled, and near 0 for two unrelated ones; flat bands are left out.
 func TestSpectralScoreIsTheMeanBandCorrelation(t *testing.T) {
 	t.Parallel()
 
@@ -106,9 +102,8 @@ func TestSpectralScoreIsTheMeanBandCorrelation(t *testing.T) {
 	}
 }
 
-// At the spot the envelope found, the same recording through another
-// encoder, and 2% faster at the speed that undoes it, scores high; another
-// reader, however well the envelope lined it up, scores low.
+// At the spot the envelope found, the same recording through another encoder, and 2% faster at the speed that undoes it, scores high; another reader,
+// however well the envelope lined it up, scores low.
 func TestSpectralMatchTellsARecordingFromAnother(t *testing.T) {
 	t.Parallel()
 

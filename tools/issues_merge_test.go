@@ -13,12 +13,10 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// movedLibrary is a canned server that remembers: its records, accounts,
-// collections, playlists and keys change as they are written to, the way a
-// real one's do, so a test can read back what a merge left behind. It follows
-// the real server in the two things the merge has to work round: a book set
-// finished and given a new position in one call is taken for begun again, and
-// only an account's own key writes its progress, bookmarks and playlists.
+// movedLibrary is a canned server that remembers: its records, accounts, collections, playlists and keys change as they are written to, the way a
+// real one's do, so a test can read back what a merge left behind. It follows the real server in the two things the merge has to work round: a book
+// set finished and given a new position in one call is taken for begun again, and only an account's own key writes its progress, bookmarks and
+// playlists.
 type movedLibrary struct {
 	f  *fakeABS
 	mu sync.Mutex
@@ -94,8 +92,7 @@ func newMovedLibrary(t *testing.T, items ...*abs.LibraryItemExpanded) *movedLibr
 		rw.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(rw).Encode(v)
 	}
-	// locked runs a handler with the library held and the account the
-	// request's key acts as, or refuses a key the server does not take
+	// locked runs a handler with the library held and the account the request's key acts as, or refuses a key the server does not take
 	locked := func(h func(rw http.ResponseWriter, r *http.Request, as *account)) http.HandlerFunc {
 		return func(rw http.ResponseWriter, r *http.Request) {
 			w.mu.Lock()
@@ -168,9 +165,8 @@ func newMovedLibrary(t *testing.T, items ...*abs.LibraryItemExpanded) *movedLibr
 			if m.Asin != nil {
 				it.Media.Metadata.Asin = *m.Asin
 			}
-			// a book is tied to its series and its authors, and lists
-			// them in the order it was tied: one it already has stays where
-			// it is, one it lacks goes last, and one not sent is untied
+			// a book is tied to its series and its authors, and lists them in the order it was tied: one it already has stays where it is, one it
+			// lacks goes last, and one not sent is untied
 			if m.Series != nil {
 				var next []abs.SeriesMinimal
 				for _, has := range it.Media.Metadata.Series {
@@ -427,9 +423,8 @@ func (w *movedLibrary) user(id string) *abs.UserForBrowser {
 	return w.users[slices.IndexFunc(w.users, func(u *abs.UserForBrowser) bool { return string(u.Id) == id })]
 }
 
-// stonefather is the book the tests move: an old record, curated and
-// listened to, whose folder is gone, and the bare record the scan made for
-// the folder under its new name.
+// stonefather is the book the tests move: an old record, curated and listened to, whose folder is gone, and the bare record the scan made for the
+// folder under its new name.
 func stonefather(t *testing.T) (w *movedLibrary, fresh *abs.LibraryItemExpanded) {
 	t.Helper()
 
@@ -470,10 +465,8 @@ func stonefather(t *testing.T) (w *movedLibrary, fresh *abs.LibraryItemExpanded)
 	return w, fresh
 }
 
-// A book whose folder was renamed, on a server that made a new record for
-// it: the preview names the pair and what would go across and writes nothing;
-// confirmed, everything the old record had is on the new one, read back from
-// the server, the old record is gone, and so is every key made on the way.
+// A book whose folder was renamed, on a server that made a new record for it: the preview names the pair and what would go across and writes nothing;
+// confirmed, everything the old record had is on the new one, read back from the server, the old record is gone, and so is every key made on the way.
 func TestIssuesMergePutsAMovedBookBackTogether(t *testing.T) {
 	t.Parallel()
 
@@ -591,8 +584,7 @@ func TestIssuesMergePutsAMovedBookBackTogether(t *testing.T) {
 	}
 }
 
-// What cannot be carried keeps the old record where it is: an open feed that
-// deleting it would close, an account no key can act as, and a write the
+// What cannot be carried keeps the old record where it is: an open feed that deleting it would close, an account no key can act as, and a write the
 // server refuses part way. Each says why, and nothing is deleted.
 func TestIssuesMergeKeepsARecordItCannotCarry(t *testing.T) {
 	t.Parallel()
@@ -653,8 +645,7 @@ func TestIssuesMergeKeepsARecordItCannotCarry(t *testing.T) {
 	})
 }
 
-// One record can be merged on its own, named by its id or its path; a name
-// that is no missing record is refused before anything is read further.
+// One record can be merged on its own, named by its id or its path; a name that is no missing record is refused before anything is read further.
 func TestIssuesMergeOnlyTheRecordsAskedFor(t *testing.T) {
 	t.Parallel()
 
@@ -672,10 +663,8 @@ func TestIssuesMergeOnlyTheRecordsAskedFor(t *testing.T) {
 	}
 }
 
-// A record holding the same audio that was in the library long before the
-// folder went missing is a second copy of the book, not the folder under a
-// new name: its own details are not written over on a guess. It is named as
-// a candidate, and merged into only when the caller names it.
+// A record holding the same audio that was in the library long before the folder went missing is a second copy of the book, not the folder under a
+// new name: its own details are not written over on a guess. It is named as a candidate, and merged into only when the caller names it.
 func TestIssuesMergeLeavesACopyThatWasAlwaysThere(t *testing.T) {
 	t.Parallel()
 
@@ -722,11 +711,9 @@ func TestIssuesMergeLeavesACopyThatWasAlwaysThere(t *testing.T) {
 	}
 }
 
-// The server lists a book's series and authors in the order they were tied
-// to it, and sent the same ones another way round it changes nothing: a scan
-// that ties two in one moment can list them either way, as it did on the
-// library this was written for. The merge unties and ties them again, one
-// call each, so the new record lists them as the old one did.
+// The server lists a book's series and authors in the order they were tied to it, and sent the same ones another way round it changes nothing: a scan
+// that ties two in one moment can list them either way, as it did on the library this was written for. The merge unties and ties them again, one call
+// each, so the new record lists them as the old one did.
 func TestIssuesMergeCarriesTheOrderOfSeriesAndAuthors(t *testing.T) {
 	t.Parallel()
 
@@ -790,8 +777,7 @@ func TestSameAudioFiles(t *testing.T) {
 	}
 }
 
-// Progress has arrived when the new record says what the old one did. A
-// finish the old record has no day for cannot be kept to the day, and is not
+// Progress has arrived when the new record says what the old one did. A finish the old record has no day for cannot be kept to the day, and is not
 // held against the new one.
 func TestSameProgress(t *testing.T) {
 	t.Parallel()
@@ -816,8 +802,7 @@ func TestSameProgress(t *testing.T) {
 	}
 }
 
-// The old record wins on everything it says, an empty field too: a subtitle
-// the scan read off the folder is not what the curator left there.
+// The old record wins on everything it says, an empty field too: a subtitle the scan read off the folder is not what the curator left there.
 func TestMergeDetails(t *testing.T) {
 	t.Parallel()
 

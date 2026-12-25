@@ -14,13 +14,11 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// authorPageSize is how many authors one listing request asks for. A lookup
-// pages until the server has no more: a library can hold far more than one
+// authorPageSize is how many authors one listing request asks for. A lookup pages until the server has no more: a library can hold far more than one
 // page, and an author on the second one is still an author.
 const authorPageSize = 500
 
-// allAuthors lists every author in a library, a page at a time, in the order
-// opts asks for.
+// allAuthors lists every author in a library, a page at a time, in the order opts asks for.
 func allAuthors(ctx context.Context, gen *abs.Client, library abs.LibraryID, opts abs.LibraryGetAuthorsOptions) ([]abs.Author, error) {
 	opts.Limit = new(authorPageSize)
 	var all []abs.Author
@@ -57,14 +55,10 @@ func getAuthor(ctx context.Context, gen *abs.Client, id abs.AuthorID) (*abs.Auth
 	return &a, nil
 }
 
-// nameTier says how a stored name answers one a caller gave: 2 when it is
-// the name exactly as given, spaces and all; 1 when it is the given name
-// with case set aside, and the given name has no space at either end; 0
-// otherwise. A name given with a space at an end, as audit_whitespace
-// reports one, is that record or none, never its tidy twin; and a stored
-// name is never trimmed to answer a tidy one, so "Brandon Sanderson" does
-// not reach "Brandon Sanderson " - a delete or rename by the tidy name must
-// not land on a record spelled otherwise.
+// nameTier says how a stored name answers one a caller gave: 2 when it is the name exactly as given, spaces and all; 1 when it is the given name with
+// case set aside, and the given name has no space at either end; 0 otherwise. A name given with a space at an end, as audit_whitespace reports one,
+// is that record or none, never its tidy twin; and a stored name is never trimmed to answer a tidy one, so "Brandon Sanderson" does not reach
+// "Brandon Sanderson " - a delete or rename by the tidy name must not land on a record spelled otherwise.
 func nameTier(stored, given string) int {
 	switch {
 	case stored == given:
@@ -75,9 +69,8 @@ func nameTier(stored, given string) int {
 	return 0
 }
 
-// nearNames is the error for a name nothing answers, naming the records
-// that differ from it only by spaces at an end or case, with their ids, to
-// pass one of them instead.
+// nearNames is the error for a name nothing answers, naming the records that differ from it only by spaces at an end or case, with their ids, to pass
+// one of them instead.
 func nearNames(kind, given string, names, ids []string) error {
 	msg := fmt.Sprintf("no %s named %q", kind, given)
 	if near := nearList(given, names, ids); near != "" {
@@ -86,8 +79,7 @@ func nearNames(kind, given string, names, ids []string) error {
 	return fmt.Errorf("%s (library_search finds partial names)", msg)
 }
 
-// nearList names the records that differ from a name only by spaces at an
-// end or case, with their ids, or "" when none does.
+// nearList names the records that differ from a name only by spaces at an end or case, with their ids, or "" when none does.
 func nearList(given string, names, ids []string) string {
 	var near []string
 	for i, n := range names {
@@ -101,8 +93,7 @@ func nearList(given string, names, ids []string) string {
 	return "spelled otherwise only by spaces or case: " + strings.Join(near, "; ") + " - pass the id of the one meant"
 }
 
-// severalNamed is the error for a name that picks out more than one record:
-// each with its name, as the names may differ in their spaces, and its id.
+// severalNamed is the error for a name that picks out more than one record: each with its name, as the names may differ in their spaces, and its id.
 func severalNamed(kind, given string, names, ids, libraries []string) error {
 	where := "in one library"
 	if slices.ContainsFunc(libraries, func(l string) bool { return l != libraries[0] }) {
@@ -115,9 +106,8 @@ func severalNamed(kind, given string, names, ids, libraries []string) error {
 	return fmt.Errorf("%q matches several %s %s; pass an id: %s", given, kind, where, strings.Join(list, "; "))
 }
 
-// resolveAuthor finds an author by id or name, searching the named library or
-// all of them: the name exactly as given, and with case aside when it has no
-// space at an end; several such are refused, each named with its id.
+// resolveAuthor finds an author by id or name, searching the named library or all of them: the name exactly as given, and with case aside when it has
+// no space at an end; several such are refused, each named with its id.
 func resolveAuthor(ctx context.Context, gen *abs.Client, library, nameOrID string) (*abs.Author, error) {
 	if id := strings.TrimSpace(nameOrID); looksLikeID(id) {
 		return getAuthor(ctx, gen, abs.AuthorID(id))
@@ -136,10 +126,8 @@ func resolveAuthor(ctx context.Context, gen *abs.Client, library, nameOrID strin
 	return nil, severalNamed("authors", nameOrID, names, ids, libraries)
 }
 
-// authorsNamed is every author a name or id picks out, at least one: the
-// records whose name is the one given exactly, spaces and all, and, for a
-// name with no space at an end, those equal to it case aside. A stored name
-// is never trimmed to answer. An id is its record.
+// authorsNamed is every author a name or id picks out, at least one: the records whose name is the one given exactly, spaces and all, and, for a name
+// with no space at an end, those equal to it case aside. A stored name is never trimmed to answer. An id is its record.
 func authorsNamed(ctx context.Context, gen *abs.Client, library, nameOrID string) ([]abs.Author, error) {
 	given := nameOrID
 	nameOrID = strings.TrimSpace(nameOrID)
@@ -161,8 +149,7 @@ func authorsNamed(ctx context.Context, gen *abs.Client, library, nameOrID string
 	matches := [3][]abs.Author{} // by tier
 	var names, ids []string
 	for i := range libs {
-		// the live authors endpoint, not FilterData: the server caches filter
-		// data and does not invalidate it on an edit or a scan, so a renamed
+		// the live authors endpoint, not FilterData: the server caches filter data and does not invalidate it on an edit or a scan, so a renamed
 		// author would not be found there
 		authors, err := allAuthors(ctx, gen, libs[i].Id, abs.LibraryGetAuthorsOptions{})
 		if err != nil {
@@ -175,8 +162,7 @@ func authorsNamed(ctx context.Context, gen *abs.Client, library, nameOrID string
 			}
 		}
 	}
-	// the name exactly as given and its case variants alike: two records
-	// one name answers, case aside, are both named and neither picked
+	// the name exactly as given and its case variants alike: two records one name answers, case aside, are both named and neither picked
 	candidates := slices.Concat(matches[2], matches[1])
 	if len(candidates) == 0 {
 		return nil, nearNames("author", given, names, ids)
@@ -184,10 +170,8 @@ func authorsNamed(ctx context.Context, gen *abs.Client, library, nameOrID string
 	return candidates, nil
 }
 
-// allSeries lists every series in a library from the live series route, a
-// page at a time. The filter data the server also offers is cached for half
-// an hour and not refreshed when a series is renamed, so a series looked up
-// there by its new name is not found and its old name still is.
+// allSeries lists every series in a library from the live series route, a page at a time. The filter data the server also offers is cached for half
+// an hour and not refreshed when a series is renamed, so a series looked up there by its new name is not found and its old name still is.
 func allSeries(ctx context.Context, gen *abs.Client, library abs.LibraryID) ([]abs.Series, error) {
 	var all []abs.Series
 	for page := 0; ; page++ {
@@ -212,8 +196,7 @@ func getSeries(ctx context.Context, gen *abs.Client, id abs.SeriesID) (*abs.Seri
 	return &s, nil
 }
 
-// resolveSeries finds a series by id or name in the named library or all of
-// them, as resolveAuthor finds an author.
+// resolveSeries finds a series by id or name in the named library or all of them, as resolveAuthor finds an author.
 func resolveSeries(ctx context.Context, gen *abs.Client, library, nameOrID string) (*abs.Series, error) {
 	given := nameOrID
 	nameOrID = strings.TrimSpace(nameOrID)
@@ -228,8 +211,7 @@ func resolveSeries(ctx context.Context, gen *abs.Client, library, nameOrID strin
 	if err != nil {
 		return nil, err
 	}
-	// a series whose books have all gone can outlive them: the server lists
-	// it, with no books, and answers 404 to opening it
+	// a series whose books have all gone can outlive them: the server lists it, with no books, and answers 404 to opening it
 	matches := [3][]abs.Series{} // by tier
 	var names, ids, hiding []string
 	for i := range libs {
@@ -250,10 +232,8 @@ func resolveSeries(ctx context.Context, gen *abs.Client, library, nameOrID strin
 			}
 		}
 	}
-	// a series with no books left is set aside before the closest match is
-	// chosen: an empty "Mistborn" must not hide "Mistborn " holding the books.
-	// An empty list, not an absent one: that would be a reply that left the
-	// books out, and says nothing about them
+	// a series with no books left is set aside before the closest match is chosen: an empty "Mistborn" must not hide "Mistborn " holding the books.
+	// An empty list, not an absent one: that would be a reply that left the books out, and says nothing about them
 	empty := false
 	var exactEmpty []abs.Series // the name as given, held only by series with no books
 	for t := range matches {
@@ -266,9 +246,8 @@ func resolveSeries(ctx context.Context, gen *abs.Client, library, nameOrID strin
 			return gone
 		})
 	}
-	// the name exactly as given and its case variants alike, as a name
-	// answers both; but where the name as written is an empty series and
-	// only a case variant has books, neither is picked
+	// the name exactly as given and its case variants alike, as a name answers both; but where the name as written is an empty series and only a case
+	// variant has books, neither is picked
 	found := slices.Concat(matches[2], matches[1])
 	if len(matches[2]) == 0 && len(exactEmpty) > 0 && len(found) > 0 {
 		list := func(ss []abs.Series) string {
@@ -291,8 +270,7 @@ func resolveSeries(ctx context.Context, gen *abs.Client, library, nameOrID strin
 		return nil, err
 	case len(found) == 0:
 		err := nearNames("series", given, names, ids)
-		// a one-book series such a library leaves out of its list, which is
-		// all a lookup by name can read
+		// a one-book series such a library leaves out of its list, which is all a lookup by name can read
 		if len(hiding) > 0 {
 			err = fmt.Errorf("%w; %s hides one-book series from its series list, so one of those is found by id alone, as audit_whitespace gives it", err, strings.Join(hiding, ", "))
 		}
@@ -315,10 +293,8 @@ type authorRow struct {
 	Description string `json:"description,omitempty"`
 }
 
-// withBooks reads an author back with their books after a write: the update,
-// image and match routes answer with the record alone, so a row built from
-// that reply says the author has no books. A failed read says the write was
-// made.
+// withBooks reads an author back with their books after a write: the update, image and match routes answer with the record alone, so a row built from
+// that reply says the author has no books. A failed read says the write was made.
 func withBooks(ctx context.Context, gen *abs.Client, a *abs.Author) (*abs.Author, error) {
 	full, err := getAuthor(ctx, gen, a.Id)
 	if err != nil {
@@ -338,10 +314,8 @@ func authorRowOf(a *abs.Author, withDescription bool) authorRow {
 	return row
 }
 
-// authorSorts and seriesSorts map the sort names author_list and series_list
-// take, and the server's own names for them, to what the server sorts by. A
-// name the server does not know leaves the listing in no order at all, so any
-// other is refused.
+// authorSorts and seriesSorts map the sort names author_list and series_list take, and the server's own names for them, to what the server sorts by.
+// A name the server does not know leaves the listing in no order at all, so any other is refused.
 var (
 	authorSorts = map[string]string{
 		"": "name", "name": "name", "last_first": "lastFirst", "books": "numBooks", "added": "addedAt", "updated": "updatedAt",
@@ -464,19 +438,15 @@ func registerAuthorTools(r *registry) {
 		if err != nil {
 			return nil, editOut{}, err
 		}
-		// a rename that changes nothing writes nothing, and says so rather
-		// than report a rename done
+		// a rename that changes nothing writes nothing, and says so rather than report a rename done
 		if upd.Name != "" && upd.Name == a.Name && upd.Description == nil && upd.Asin == nil && !clearImage && imageURL == "" {
 			return nil, editOut{Unchanged: true, Author: authorRowOf(a, true)}, nil
 		}
 		updated, merged := a, false
-		// the photo goes first, while the record is there: a rename that
-		// merges into another author deletes this one, and its photo with it,
-		// so clearing it afterwards asked for a record that was gone and
-		// failed a call whose merge had already happened. The surviving
-		// author's photo is theirs, not this one's, and is left alone.
-		// The server answers 400 to removing a photo that is not there, and
-		// clearing what is already blank is not a failure.
+		// the photo goes first, while the record is there: a rename that merges into another author deletes this one, and its photo with it, so
+		// clearing it afterwards asked for a record that was gone and failed a call whose merge had already happened. The surviving author's photo is
+		// theirs, not this one's, and is left alone. The server answers 400 to removing a photo that is not there, and clearing what is already blank
+		// is not a failure.
 		if clearImage && a.ImagePath != "" {
 			got, derr := client.Record(gen.AuthorDeleteImage(ctx, a.Id))
 			if derr != nil {
@@ -491,8 +461,7 @@ func registerAuthorTools(r *registry) {
 			}
 			updated, merged = cmp.Or(got.Author, updated), got.Merged
 		}
-		// a new photo goes last, onto the record that is left: after a
-		// rename that merged, that is the author merged into
+		// a new photo goes last, onto the record that is left: after a rename that merged, that is the author merged into
 		if imageURL != "" {
 			was := updated
 			got, ierr := client.Record(gen.AuthorUploadImage(ctx, was.Id, abs.AuthorUploadImageRequest{Url: imageURL}))
@@ -660,8 +629,7 @@ func registerNarratorTools(r *registry) {
 		}
 		ns := got.Narrators
 
-		// by name, as an account kept from some books is answered, so a page
-		// is the same page however the server happened to list them
+		// by name, as an account kept from some books is answered, so a page is the same page however the server happened to list them
 		slices.SortStableFunc(ns, func(a, b abs.LibraryGetNarratorsAnswerNarrators) int { return strings.Compare(a.Name, b.Name) })
 		page, paged := mcpregistry.Page(ns, at)
 		out := listOut{PageOut: paged, Narrators: make([]narratorRow, 0, len(page))}
@@ -673,13 +641,10 @@ func registerNarratorTools(r *registry) {
 	})
 }
 
-// seriesBooks is a series' books in sequence order, each whole, with its whole
-// series list. An item listing filtered by series comes back with that field
-// collapsed to the one series matched (docs/README.md), which is fine for the
-// sequence but not for anything that writes the list back: four Stormlight
-// books lost their Cosmere link to an edit built from it. So the order comes
-// from the filtered listing, every page of it, and the books from a batch
-// fetch of the same ids.
+// seriesBooks is a series' books in sequence order, each whole, with its whole series list. An item listing filtered by series comes back with that
+// field collapsed to the one series matched (docs/README.md), which is fine for the sequence but not for anything that writes the list back: four
+// Stormlight books lost their Cosmere link to an edit built from it. So the order comes from the filtered listing, every page of it, and the books
+// from a batch fetch of the same ids.
 func seriesBooks(ctx context.Context, gen *abs.Client, s *abs.Series) ([]abs.LibraryItemExpanded, error) {
 	var listed []*abs.LibraryItemMinified
 	if err := eachItem(ctx, gen, s.LibraryId, abs.LibraryGetLibraryItemsOptions{Sort: "sequence", Filter: abs.ListFilter("series", string(s.Id))}, func(it *abs.LibraryItemMinified) bool {
@@ -692,8 +657,8 @@ func seriesBooks(ctx context.Context, gen *abs.Client, s *abs.Series) ([]abs.Lib
 	return wholeInOrder(ctx, gen, listed)
 }
 
-// wholeInOrder fetches the items a listing named whole, in the listing's order, in batches: a thousand expanded items in one reply is what a
-// reverse proxy times out on.
+// wholeInOrder fetches the items a listing named whole, in the listing's order, in batches: a thousand expanded items in one reply is what a reverse
+// proxy times out on.
 func wholeInOrder(ctx context.Context, gen *abs.Client, listed []*abs.LibraryItemMinified) ([]abs.LibraryItemExpanded, error) {
 	ids := make([]abs.LibraryItemID, 0, len(listed))
 	for _, it := range listed {
@@ -723,15 +688,11 @@ func wholeInOrder(ctx context.Context, gen *abs.Client, listed []*abs.LibraryIte
 	return out, nil
 }
 
-// mergeSeriesRefs is a book's series list with from replaced by into, in
-// its place: the from entry's number goes to into unless into is already
-// there with a number of its own, in which case the from entry just goes.
-// Every other series is kept as it was.
+// mergeSeriesRefs is a book's series list with from replaced by into, in its place: the from entry's number goes to into unless into is already there
+// with a number of its own, in which case the from entry just goes. Every other series is kept as it was.
 func mergeSeriesRefs(refs []abs.SeriesMinimal, from, into *abs.Series) []abs.SeriesMinimal {
-	// by id where the book's entry has one: "Mistborn " and "Mistborn" are
-	// two records, and a name compared trimmed would take the one for the
-	// other. An entry with no id goes by its name as written, and only when
-	// neither series has that name exactly, by the name trimmed and folded
+	// by id where the book's entry has one: "Mistborn " and "Mistborn" are two records, and a name compared trimmed would take the one for the other.
+	// An entry with no id goes by its name as written, and only when neither series has that name exactly, by the name trimmed and folded
 	sameSeries := func(ref abs.SeriesMinimal, s *abs.Series) bool {
 		switch {
 		case ref.Id != "":
@@ -845,8 +806,7 @@ func registerSeriesTools(r *registry) {
 					if row.Author == "" {
 						row.Author = m.AuthorDisplay()
 					}
-					// the listing's books are minified, with the series only
-					// as the joined "Name #1" string, so by name as well as id
+					// the listing's books are minified, with the series only as the joined "Name #1" string, so by name as well as id
 					for _, ref := range seriesRefsOf(&s.Books[k]) {
 						if (ref.Id == s.Id || strings.EqualFold(ref.Name, s.Name)) && ref.Sequence != "" {
 							row.Sequence = append(row.Sequence, ref.Sequence)
@@ -942,19 +902,16 @@ func registerSeriesTools(r *registry) {
 		if upd.Name == "" && upd.Description == "" {
 			return nil, editOut{}, errors.New("nothing to change: pass name or description")
 		}
-		// the name it already has, spaces and all, is no rename: a
-		// description set beside it leaves the name as it is
+		// the name it already has, spaces and all, is no rename: a description set beside it leaves the name as it is
 		if upd.Name != "" && (upd.Name == s.Name || in.Name == s.Name) {
 			upd.Name = ""
 		}
-		// a rename that changes nothing writes nothing, and says so rather
-		// than report a rename done
+		// a rename that changes nothing writes nothing, and says so rather than report a rename done
 		if upd.Name == "" && upd.Description == "" {
 			return nil, editOut{ID: string(s.Id), Name: s.Name, Unchanged: true}, nil
 		}
 		if upd.Name != "" && upd.Name != s.Name {
-			// two series with one name is not a merge, it is two series
-			// with one name; series_merge is how books move
+			// two series with one name is not a merge, it is two series with one name; series_merge is how books move
 			others, ferr := allSeries(ctx, gen, s.LibraryId)
 			if ferr != nil {
 				return nil, editOut{}, ferr
@@ -1026,9 +983,8 @@ func registerSeriesTools(r *registry) {
 				}
 			}
 		}
-		// in batches, as the sweeps write: one request carrying hundreds of
-		// books is what a reverse proxy times out on. A batch that fails
-		// leaves the ones before it moved, and the error says how many.
+		// in batches, as the sweeps write: one request carrying hundreds of books is what a reverse proxy times out on. A batch that fails leaves the
+		// ones before it moved, and the error says how many.
 		for chunk := range slices.Chunk(updates, sweepBatchSize) {
 			got, berr := client.Record(gen.LibraryItemBatchUpdate(ctx, chunk))
 			n := got.Updates
@@ -1036,8 +992,7 @@ func registerSeriesTools(r *registry) {
 				return nil, mergeOut{}, fmt.Errorf("%d of the %d books of %q were moved into %q before this, and stay there; the rest were not: %w", out.Moved, len(books), from.Name, into.Name, berr)
 			}
 			out.Moved += n
-			// the server counts the books it changed: fewer than sent is
-			// books left behind, whatever the list below would say
+			// the server counts the books it changed: fewer than sent is books left behind, whatever the list below would say
 			if n != len(chunk) {
 				return nil, mergeOut{}, fmt.Errorf("the server moved %d of the %d books it was sent from %q into %q (%d moved in all), without saying why the rest were not: read the series with series_get", n, len(chunk), from.Name, into.Name, out.Moved)
 			}
@@ -1057,23 +1012,21 @@ func registerSeriesTools(r *registry) {
 	})
 }
 
-// sameName reports whether two author names are the same name: case,
-// punctuation and spacing aside, so "Ursula K. Le Guin" is "ursula k le guin",
-// but "Emily Andras" is not "Emily Adrian".
+// sameName reports whether two author names are the same name: case, punctuation and spacing aside, so "Ursula K. Le Guin" is "ursula k le guin", but
+// "Emily Andras" is not "Emily Adrian".
 func sameName(a, b string) bool {
 	return strings.Join(strings.Fields(norm(a)), " ") == strings.Join(strings.Fields(norm(b)), " ")
 }
 
-// fullSeriesLists are the series each item of a listing filtered by series is in, every one, by item: the listing gives only the one it was
-// filtered by. An item the server has deleted meanwhile is an error, as its one series is not its list.
+// fullSeriesLists are the series each item of a listing filtered by series is in, every one, by item: the listing gives only the one it was filtered
+// by. An item the server has deleted meanwhile is an error, as its one series is not its list.
 func fullSeriesLists(ctx context.Context, gen *abs.Client, items []abs.LibraryItemMinified) (map[abs.LibraryItemID][]string, error) {
 	ids := make([]abs.LibraryItemID, 0, len(items))
 	for i := range items {
 		ids = append(ids, items[i].Id)
 	}
 	out := make(map[abs.LibraryItemID][]string, len(ids))
-	// in batches: the fetch is of the expanded items, and a thousand of those
-	// in one reply is what a reverse proxy times out on
+	// in batches: the fetch is of the expanded items, and a thousand of those in one reply is what a reverse proxy times out on
 	for chunk := range slices.Chunk(ids, sweepBatchSize) {
 		full, err := itemsBatch(ctx, gen, chunk)
 		if err != nil {

@@ -436,8 +436,8 @@ func (b *builder) operation(r *route, params []string, ans *answer, req *reqInfo
 // code is a value a program compares against, such as 'podcastEpisode' or 'continue-listening', rather than words for a person to read.
 var code = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]*$`)
 
-// codes are the values a text is seen to take, when they are a fixed set a program tells apart: two or more, every one a code. One value
-// written out is a default or an example rather than a set, and words for a person to read are no set at all; nil for either.
+// codes are the values a text is seen to take, when they are a fixed set a program tells apart: two or more, every one a code. One value written out
+// is a default or an example rather than a set, and words for a person to read are no set at all; nil for either.
 func codes(values []string) []string {
 	if len(values) < 2 || slices.ContainsFunc(values, func(v string) bool { return !code.MatchString(v) }) {
 		return nil
@@ -581,8 +581,8 @@ func tag(r *route) string {
 	return strings.TrimSuffix(c, "Controller")
 }
 
-// operationID names an operation after its handler, LibraryItemFindOne, telling apart one handler on several paths by the parameters the
-// later paths add.
+// operationID names an operation after its handler, LibraryItemFindOne, telling apart one handler on several paths by the parameters the later paths
+// add.
 func operationID(r *route, p string, seen map[string]int) string {
 	var id string
 	if r.handler == "inline" {

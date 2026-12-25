@@ -2,10 +2,10 @@
 
 // Live tests for the client generated into sdk/abs, against a real Audiobookshelf in Docker.
 //
-// What the server answers to a read is the read sweep's (sweep_test.go): it calls every GET of the API document and fails one that does not
-// decode. What is here is what a sweep cannot do: the calls that change something, in the order a caller makes them, read back to see they
-// took; and the few reads that once came back wrong in a way that decoding alone does not catch. It makes no assertions about projection,
-// name resolution or worklists, which are the tool layer's job and are covered in ../tools.
+// What the server answers to a read is the read sweep's (sweep_test.go): it calls every GET of the API document and fails one that does not decode.
+// What is here is what a sweep cannot do: the calls that change something, in the order a caller makes them, read back to see they took; and the few
+// reads that once came back wrong in a way that decoding alone does not catch. It makes no assertions about projection, name resolution or worklists,
+// which are the tool layer's job and are covered in ../tools.
 //
 //	make test-sdk
 //
@@ -51,14 +51,11 @@ var (
 	proxyDrifts []replayproxy.Drift
 )
 
-// suiteEnv is the environment .scripts/abs-testenv.sh exports for a live
-// suite, read the way go-kt's test plumbing reads it for every tool.
+// suiteEnv is the environment .scripts/abs-testenv.sh exports for a live suite, read the way go-kt's test plumbing reads it for every tool.
 var suiteEnv = env.New("ABS")
 
-// startProxy brings up the record/replay proxy the container's HTTP_PROXY
-// already points at. Audiobookshelf makes the provider calls, not us, so this
-// is the only layer that can intercept them. The proxy is go-kt's: replaying
-// unless ABS_TEST_RECORD or ABS_TEST_VERIFY says otherwise.
+// startProxy brings up the record/replay proxy the container's HTTP_PROXY already points at. Audiobookshelf makes the provider calls, not us, so this
+// is the only layer that can intercept them. The proxy is go-kt's: replaying unless ABS_TEST_RECORD or ABS_TEST_VERIFY says otherwise.
 func startProxy() error {
 	port, err := suiteEnv.ProxyPort()
 	if err != nil {
@@ -154,14 +151,14 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// connect is a client for the suite's server with an account's key, which records what it reads when the suite records, and counts every
-// call it makes.
+// connect is a client for the suite's server with an account's key, which records what it reads when the suite records, and counts every call it
+// makes.
 func connect(key string, opts ...pclient.Option) (*abs.Client, error) {
 	return abs.New(os.Getenv("ABS_SERVER"), key, append(opts, pclient.WithTransport(recorder.Transport()), pclient.WithCalls(calls))...)
 }
 
-// everyOperationCalled fails a whole run that left an operation of the API document uncalled: what nothing calls against a real server is
-// unproven, and a route the document gains is noticed here. A run of some tests only is not held to it.
+// everyOperationCalled fails a whole run that left an operation of the API document uncalled: what nothing calls against a real server is unproven,
+// and a route the document gains is noticed here. A run of some tests only is not held to it.
 func everyOperationCalled() error {
 	if f := flag.Lookup("test.run"); f == nil || f.Value.String() != "" {
 		return nil
@@ -192,8 +189,8 @@ func skipUnlessLive(t *testing.T) context.Context {
 }
 
 // must is what a call that must not fail answered. Go only allows a multi-value call as a function's sole argument, so this cannot also take
-// *testing.T - it panics instead, which the test framework reports as a failure. That is the right severity here: if the server will not
-// answer, nothing downstream is meaningful.
+// *testing.T - it panics instead, which the test framework reports as a failure. That is the right severity here: if the server will not answer,
+// nothing downstream is meaningful.
 func must[T any, R interface{ Record() (T, error) }](res R, err error) T {
 	v, err := pclient.Record(res, err)
 	if err != nil {
@@ -218,8 +215,8 @@ func firstItems(ctx context.Context, lib abs.LibraryID, n int) []abs.LibraryItem
 	return must(client.LibraryGetLibraryItems(ctx, lib, abs.LibraryGetLibraryItemsOptions{Limit: &n})).Results
 }
 
-// firstAuthors is up to n of a library's authors. The server pages them only when given a page as well as a limit, and answers a page as
-// results where it answers all of them as authors.
+// firstAuthors is up to n of a library's authors. The server pages them only when given a page as well as a limit, and answers a page as results
+// where it answers all of them as authors.
 func firstAuthors(ctx context.Context, lib abs.LibraryID, n int) []abs.Author {
 	return must(client.LibraryGetAuthors(ctx, lib, abs.LibraryGetAuthorsOptions{Limit: &n, Page: new(0)})).Results
 }

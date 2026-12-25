@@ -120,10 +120,8 @@ func TestLibraryRecent(t *testing.T) {
 func TestLibraryFilters(t *testing.T) {
 	out := suite.Call(t, "library_filters", map[string]any{"library": "Fiction"})
 
-	// Authors and series come from the server's relational tables and are
-	// always current. Tags, narrators, publishers and languages come from a
-	// filter-data cache the server does not invalidate on an edit - not even
-	// on a rescan - so they lag behind item_edit and are not asserted here.
+	// Authors and series come from the server's relational tables and are always current. Tags, narrators, publishers and languages come from a
+	// filter-data cache the server does not invalidate on an edit - not even on a rescan - so they lag behind item_edit and are not asserted here.
 	// server_tags reads the live tag and genre endpoints instead.
 	if authors := acctest.Rows(t, out["authors"], "authors"); len(authors) != 3 {
 		t.Errorf("authors = %d, want 3", len(authors))
@@ -133,8 +131,7 @@ func TestLibraryFilters(t *testing.T) {
 	}
 }
 
-// the statistics library_get absorbed from the former library_stats: the same
-// LibraryStats call it already made, no longer thrown away.
+// the statistics library_get absorbed from the former library_stats: the same LibraryStats call it already made, no longer thrown away.
 func TestLibraryGetStatistics(t *testing.T) {
 	out := suite.Call(t, "library_get", map[string]any{"library": "Fiction"})
 
@@ -153,8 +150,7 @@ func TestLibraryGetStatistics(t *testing.T) {
 	if largest := acctest.Rows(t, out["largest"], "largest"); len(largest) == 0 || acctest.Num(t, largest[0]["size"], "size") <= 0 {
 		t.Errorf("largest = %v, want them with a size in bytes", largest)
 	}
-	// seven books of a second or so: seconds and bytes, where whole
-	// gigabytes were 0
+	// seven books of a second or so: seconds and bytes, where whole gigabytes were 0
 	if d := acctest.Num(t, out["total_duration_s"], "total_duration_s"); d < 7 {
 		t.Errorf("total_duration_s = %d, want the seven books' seconds", d)
 	}
@@ -169,8 +165,7 @@ func TestLibraryNameResolution(t *testing.T) {
 	}
 }
 
-// Last in this file, because it changes the Fiction item count: drop a book
-// folder in, prove library_scan picks it up, then take it away again.
+// Last in this file, because it changes the Fiction item count: drop a book folder in, prove library_scan picks it up, then take it away again.
 func TestLibraryScanPicksUpANewBook(t *testing.T) {
 	data := dataDir()
 	if data == "" {
@@ -189,12 +184,10 @@ func TestLibraryScanPicksUpANewBook(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		// a rescan flags a vanished item as missing rather than removing it,
-		// so the record has to go explicitly for the count to come back down
+		// a rescan flags a vanished item as missing rather than removing it, so the record has to go explicitly for the count to come back down
 		suite.Call(t, "item_delete", map[string]any{"confirm": true, "item": "The Dispossessed"})
-		// the server usually drops an author its last book leaves, but not
-		// always by the time this runs, and a second run would find one more
-		// author than the fixtures hold
+		// the server usually drops an author its last book leaves, but not always by the time this runs, and a second run would find one more author
+		// than the fixtures hold
 		if _, err := suite.Invoke("author_delete", map[string]any{"library": "Fiction", "author": "Ursula K. Le Guin"}); err != nil && !strings.Contains(err.Error(), "no author named") {
 			t.Errorf("removing the added author: %v", err)
 		}
@@ -217,8 +210,7 @@ func TestLibraryScanPicksUpANewBook(t *testing.T) {
 }
 
 func TestLibraryEdit(t *testing.T) {
-	// put back what it was, not a guess: a later test that matches in this
-	// library would otherwise depend on the order the tests ran in
+	// put back what it was, not a guess: a later test that matches in this library would otherwise depend on the order the tests ran in
 	was := acctest.Str(suite.Call(t, "library_get", map[string]any{"library": "Non-Fiction"})["provider"])
 	out := suite.Call(t, "library_edit", map[string]any{"library": "Non-Fiction", "provider": "audible"})
 	lib, ok := out["library"].(map[string]any)
@@ -239,8 +231,7 @@ func TestLibraryEdit(t *testing.T) {
 	}
 }
 
-// library_issues_remove deletes the records of items whose folder has gone.
-// Last in this file: it needs a broken item, which means disturbing the
+// library_issues_remove deletes the records of items whose folder has gone. Last in this file: it needs a broken item, which means disturbing the
 // library and putting it back.
 func TestLibraryRemoveIssues(t *testing.T) {
 	data := dataDir()
@@ -295,8 +286,7 @@ func TestLibraryRemoveIssues(t *testing.T) {
 	if found, removed := acctest.Num(t, out["found"], "found"), acctest.Num(t, out["removed"], "removed"); found < 1 || removed != 0 {
 		t.Errorf("preview found %d removed %d, want the broken item found and nothing removed", found, removed)
 	}
-	// by path: the copied file carries the tags an earlier embed wrote into
-	// it, so the record is titled after the book it was copied from
+	// by path: the copied file carries the tags an earlier embed wrote into it, so the record is titled after the book it was copied from
 	var named bool
 	for _, row := range acctest.Rows(t, out["items"], "items") {
 		if row["path"] == "Doomed Author/Doomed Book" {

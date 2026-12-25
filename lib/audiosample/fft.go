@@ -2,11 +2,9 @@ package audiosample
 
 import "math"
 
-// fft transforms x in place, whose length must be a power of two: the
-// discrete Fourier transform, or with inverse the inverse transform, scaled
-// by 1/len(x) so the two undo each other. Iterative radix-2 Cooley-Tukey;
-// the standard library has none, and a few hundred transforms of 2^17 points
-// a comparison is well within what this does in a second.
+// fft transforms x in place, whose length must be a power of two: the discrete Fourier transform, or with inverse the inverse transform, scaled by
+// 1/len(x) so the two undo each other. Iterative radix-2 Cooley-Tukey; the standard library has none, and a few hundred transforms of 2^17 points a
+// comparison is well within what this does in a second.
 func fft(x []complex128, inverse bool) {
 	n := len(x)
 	if n < 2 {
@@ -16,8 +14,7 @@ func fft(x []complex128, inverse bool) {
 		panic("fft: length is not a power of two") // a caller's mistake, not data
 	}
 
-	// bit-reversed order, so each pass combines neighbours in place: j
-	// counts up with its bits reversed as i counts up
+	// bit-reversed order, so each pass combines neighbours in place: j counts up with its bits reversed as i counts up
 	for i, j := 1, 0; i < n; i++ {
 		bit := n >> 1
 		for ; j&bit != 0; bit >>= 1 {

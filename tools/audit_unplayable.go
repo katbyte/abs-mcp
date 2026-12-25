@@ -20,10 +20,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// What audit_unplayable finds, worst first. The server lists a book whose
-// audio is locked to a store's player as a book like any other - its probe
-// names the codec, and a FairPlay book from the iTunes store reads as plain
-// AAC - so nothing else says it will never play.
+// What audit_unplayable finds, worst first. The server lists a book whose audio is locked to a store's player as a book like any other - its probe
+// names the codec, and a FairPlay book from the iTunes store reads as plain AAC - so nothing else says it will never play.
 const (
 	unplayLocked   = "locked"          // locked to a store's player
 	unplayOriginal = "original_only"   // no audio but a locked store original beside it
@@ -50,8 +48,8 @@ var extContainer = map[string]string{
 	".caf": audioprobe.CAF,
 }
 
-// extCodecs are the codecs a container that cannot be locked holds under its
-// own extension; one of these needs no reading. Anything else under the name
+// extCodecs are the codecs a container that cannot be locked holds under its own extension; one of these needs no reading. Anything else under the
+// name
 // - aac in an ".mp3" - is read to see what the file is.
 var extCodecs = map[string][]string{
 	".mp3":  {"mp3", "mp2", "mp1"},
@@ -63,9 +61,8 @@ var extCodecs = map[string][]string{
 	".aac":  {"aac"},
 }
 
-// lockedOriginals are the store downloads the server does not take for
-// audio at all, and so lists as other files: a book holding one and no
-// audio is waiting to be converted.
+// lockedOriginals are the store downloads the server does not take for audio at all, and so lists as other files: a book holding one and no audio is
+// waiting to be converted.
 var lockedOriginals = map[string]string{
 	".aax":  "an Audible original (.aax)",
 	".aaxc": "an Audible original (.aaxc)",
@@ -73,11 +70,9 @@ var lockedOriginals = map[string]string{
 	".m4p":  "an iTunes protected file (.m4p)",
 }
 
-// probeWorkers is how many files' headers are read at once, and
-// checkWorkers how many stretches ffmpeg decodes at once. The server answers
-// a file request in a steady time whatever else it is doing, about 55 a
-// second on the library this was measured on, so more at once only makes
-// each one wait longer.
+// probeWorkers is how many files' headers are read at once, and checkWorkers how many stretches ffmpeg decodes at once. The server answers a file
+// request in a steady time whatever else it is doing, about 55 a second on the library this was measured on, so more at once only makes each one wait
+// longer.
 const (
 	probeWorkers = 8
 	checkWorkers = 4
@@ -196,9 +191,8 @@ func (o *unplayableOut) skip(it *abs.LibraryItemExpanded, file, why string) {
 	}
 }
 
-// sweepUnplayable adds a book library's unplayable books to rows. The
-// listing picks the books; their expanded records, fifty at a time, carry
-// the files; and each file that can be locked is read, a few at once.
+// sweepUnplayable adds a book library's unplayable books to rows. The listing picks the books; their expanded records, fifty at a time, carry the
+// files; and each file that can be locked is read, a few at once.
 func sweepUnplayable(ctx context.Context, gen *abs.Client, lib *abs.Library, sampler *audiosample.Sampler, out *unplayableOut, rows *[]unplayableFinding) error {
 	if lib.IsPodcast() {
 		return nil
@@ -308,12 +302,9 @@ func unplayableChunk(ctx context.Context, gen *abs.Client, items []abs.LibraryIt
 	return nil
 }
 
-// serverFailure is a read's error when it is the server failing rather
-// than one file: the audit stops and says so, rather than counting every
-// file after an outage as unchecked and the library as clean. What one file
-// causes - a header that makes no sense, a file gone from disk (404) or one
-// the server could not send (500) - is that file's, and it is noted as
-// unchecked.
+// serverFailure is a read's error when it is the server failing rather than one file: the audit stops and says so, rather than counting every file
+// after an outage as unchecked and the library as clean. What one file causes - a header that makes no sense, a file gone from disk (404) or one the
+// server could not send (500) - is that file's, and it is noted as unchecked.
 func serverFailure(ctx context.Context, title string, err error) error {
 	if ctx.Err() != nil {
 		return context.Cause(ctx)
@@ -327,13 +318,11 @@ func serverFailure(ctx context.Context, title string, err error) error {
 	return fmt.Errorf("reading the files of %q: %w", title, err)
 }
 
-// needsProbe reports whether a file's container is worth reading: every one
-// that can carry a lock, and any whose codec its name does not fit.
+// needsProbe reports whether a file's container is worth reading: every one that can carry a lock, and any whose codec its name does not fit.
 func needsProbe(af *abs.AudioFile) bool {
 	ext := fileExt(af)
 	switch extContainer[ext] {
-	// the ones that can be locked, and a name that promises nothing: read
-	// what it is
+	// the ones that can be locked, and a name that promises nothing: read what it is
 	case audioprobe.MP4, audioprobe.ASF, "":
 		return true
 	}
@@ -355,8 +344,7 @@ func fileExt(af *abs.AudioFile) string {
 // fileName is a file's name, or "" when the server gave the file none.
 func fileName(af *abs.AudioFile) string { return pointer.From(af.Metadata).Filename }
 
-// lockedOriginalOnly reports a book with no audio but a store's locked
-// download beside it: what is left when the conversion never happened.
+// lockedOriginalOnly reports a book with no audio but a store's locked download beside it: what is left when the conversion never happened.
 func lockedOriginalOnly(it *abs.LibraryItemExpanded) (unplayableFinding, bool) {
 	var files, kinds []string
 	for _, lf := range it.LibraryFiles {
@@ -379,8 +367,7 @@ func lockedOriginalOnly(it *abs.LibraryItemExpanded) (unplayableFinding, bool) {
 		fmt.Sprintf("no audio the server can play, only %s: convert it to an unlocked copy with the account's key (Libation, OpenAudible) and keep the original aside", strings.Join(kinds, " and "))), true
 }
 
-// judgeUnplayable turns an item's file verdicts into findings, one per
-// problem, naming the files.
+// judgeUnplayable turns an item's file verdicts into findings, one per problem, naming the files.
 func judgeUnplayable(it *abs.LibraryItemExpanded, files []*unplayableFile, out *unplayableOut) []unplayableFinding {
 	var locked, unread, cut, damaged, wrongExt []*unplayableFile
 	for _, f := range files {
@@ -389,8 +376,7 @@ func judgeUnplayable(it *abs.LibraryItemExpanded, files []*unplayableFile, out *
 			unread = append(unread, f)
 		case f.err != nil:
 			out.skip(it, fileName(f.file), f.err.Error())
-		// read, and the start of it is no audio container known: the server
-		// took something from it, but what the file holds is unknown
+		// read, and the start of it is no audio container known: the server took something from it, but what the file holds is unknown
 		case f.read && f.report.Container == "" && extContainer[fileExt(f.file)] != "":
 			out.skip(it, fileName(f.file), "its first bytes are no audio format known, though its name says "+fileExt(f.file))
 		case f.report.Locked != "":
@@ -400,8 +386,7 @@ func judgeUnplayable(it *abs.LibraryItemExpanded, files []*unplayableFile, out *
 		case len(f.health) > 0:
 			damaged = append(damaged, f)
 		}
-		// a locked or broken file can also be misnamed, but that is the
-		// least of it
+		// a locked or broken file can also be misnamed, but that is the least of it
 		if f.err == nil && f.report.Container != "" && f.file.Error == "" && f.report.Locked == "" && f.report.Want == 0 {
 			if want := extContainer[fileExt(f.file)]; want != "" && want != f.report.Container {
 				wrongExt = append(wrongExt, f)
@@ -553,22 +538,18 @@ func fmtBytes(n int64) string {
 	return fmt.Sprintf("%d bytes", n)
 }
 
-// playStretch is how long each played stretch runs, and a file shorter than
-// three of them and their gaps is played whole.
+// playStretch is how long each played stretch runs, and a file shorter than three of them and their gaps is played whole.
 const (
 	playStretch = 5.0
 	playWhole   = 20.0
-	// a stretch may come back this much short before it counts: a seek
-	// landing late, an encoder's padding at the end
+	// a stretch may come back this much short before it counts: a seek landing late, an encoder's padding at the end
 	playShortBy = 2.0
-	// and ffmpeg may complain this often in one: a seek into an mp3 can land
-	// mid-frame and say so once
+	// and ffmpeg may complain this often in one: a seek into an mp3 can land mid-frame and say so once
 	playComplaints = 3
 )
 
-// playStretches plays a file at its start, middle and end and says what
-// went wrong, nothing when it played cleanly. An error is the server or
-// the proxy failing, which leaves the file unknown.
+// playStretches plays a file at its start, middle and end and says what went wrong, nothing when it played cleanly. An error is the server or the
+// proxy failing, which leaves the file unknown.
 func playStretches(ctx context.Context, s *audiosample.Sampler, itemID string, af *abs.AudioFile) ([]string, error) {
 	d := af.Duration
 	if d <= 0 {
@@ -598,8 +579,7 @@ func playStretches(ctx context.Context, s *audiosample.Sampler, itemID string, a
 			out = append(out, fmt.Sprintf("at %s ffmpeg could not play it: %s", where, why))
 		case h.Complaints >= playComplaints:
 			out = append(out, fmt.Sprintf("at %s %d decoder errors in %.0fs (%s)", where, h.Complaints, length, h.First[0]))
-		// at the end, the file stopping early: a cut, or a length the
-		// server only estimated, as it does for an mp3 without a frame count
+		// at the end, the file stopping early: a cut, or a length the server only estimated, as it does for an mp3 without a frame count
 		case h.Seconds < length-playShortBy && len(at) > 1 && off == at[len(at)-1]:
 			out = append(out, fmt.Sprintf("it ends about %.0fs before the %s the server gives it", length-h.Seconds+playStretch/2, fmtDuration(d)))
 		case h.Seconds < length-playShortBy:

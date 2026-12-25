@@ -51,8 +51,8 @@ func TestVersionCommand(t *testing.T) {
 	}
 }
 
-// `abs-mcp tools` needs no server, so it has to work with nothing configured -
-// which is also what makes it the one command a test can drive end to end.
+// `abs-mcp tools` needs no server, so it has to work with nothing configured - which is also what makes it the one command a test can drive end to
+// end.
 //
 //nolint:paralleltest // viper is global state; Make mutates it
 func TestToolsCommand(t *testing.T) {

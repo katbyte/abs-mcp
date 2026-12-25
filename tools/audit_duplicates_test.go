@@ -12,8 +12,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// A matched copy and the unmatched copy scanned in beside it share a title
-// and author and nothing else; two recordings with their own asins are
+// A matched copy and the unmatched copy scanned in beside it share a title and author and nothing else; two recordings with their own asins are
 // editions and stay apart, whichever copy their title reaches.
 func TestDuplicatesJoinACopyByAnyKey(t *testing.T) {
 	t.Parallel()
@@ -29,8 +28,7 @@ func TestDuplicatesJoinACopyByAnyKey(t *testing.T) {
 		item("e", "Solo", `"authorName":"X","isbn":"978-1"`, ""),
 		// retitled, filed as a copy of the same book: the isbn joins them
 		`{"id":"h","libraryId":"`+libID+`","mediaType":"book","relPath":"A/Solo - Copy","media":{"metadata":{"title":"Solo Again","authorName":"Y","isbn":"9781"}}}`,
-		// one print isbn on two books: an isbn is the print edition's, and
-		// joins only copies nothing tells apart
+		// one print isbn on two books: an isbn is the print edition's, and joins only copies nothing tells apart
 		item("i1", "Mistborn", `"authorName":"Brandon Sanderson","isbn":"9780765350381"`, ""),
 		item("i2", "The Well of Ascension", `"authorName":"Brandon Sanderson","isbn":"9780765350381"`, ""),
 	))
@@ -68,10 +66,8 @@ func TestDuplicatesJoinACopyByAnyKey(t *testing.T) {
 	}
 }
 
-// A title alone does not join two readings: both name their readers and
-// share none, so they are two recordings of one book - a full-cast and a
-// single-narrator set kept on purpose - not one held twice. The same reader
-// written two ways is one reader, and a copy naming none still joins.
+// A title alone does not join two readings: both name their readers and share none, so they are two recordings of one book - a full-cast and a
+// single-narrator set kept on purpose - not one held twice. The same reader written two ways is one reader, and a copy naming none still joins.
 func TestDuplicatesKeepTwoReadingsApart(t *testing.T) {
 	t.Parallel()
 
@@ -110,8 +106,7 @@ func TestDuplicatesKeepTwoReadingsApart(t *testing.T) {
 	}
 }
 
-// A title from a bad album tag is shared by books that are not one work: all
-// nine of Radclyffe's Honor books carried the title "Honor". The folders'
+// A title from a bad album tag is shared by books that are not one work: all nine of Radclyffe's Honor books carried the title "Honor". The folders'
 // numbers keep them apart, and so do lengths too far apart for one recording.
 func TestDuplicatesKeepBooksOfASeriesApart(t *testing.T) {
 	t.Parallel()
@@ -151,8 +146,7 @@ func TestDuplicatesKeepBooksOfASeriesApart(t *testing.T) {
 	}
 }
 
-// One recording filed under two numberings is one book held twice, and two
-// books under one bad title are not, whatever order the listing gives them
+// One recording filed under two numberings is one book held twice, and two books under one bad title are not, whatever order the listing gives them
 // in.
 func TestDuplicatesGroupByTheBookNotItsNumber(t *testing.T) {
 	t.Parallel()
@@ -186,8 +180,7 @@ func TestDuplicatesGroupByTheBookNotItsNumber(t *testing.T) {
 	if got := groupsOf(book("dw", "Terry Pratchett/Discworld/04 - Mort", "Mort", 30000), book("de", "Terry Pratchett/Death/01 - Mort", "Mort", 30000)); !reflect.DeepEqual(got, [][]string{{"de", "dw"}}) {
 		t.Errorf("Mort filed as Discworld 4 and Death 1 = %v, want one group", got)
 	}
-	// numbered in two orders in one series: kept apart, as a false split
-	// costs less than a false group, and shown in split
+	// numbered in two orders in one series: kept apart, as a false split costs less than a false group, and shown in split
 	if got := groupsOf(book("n6", "C. S. Lewis/The Chronicles of Narnia - 06 - The Magician's Nephew", "The Magician's Nephew", 20000, "The Chronicles of Narnia #6"),
 		book("n1", "C. S. Lewis/The Chronicles of Narnia - 01 - The Magician's Nephew", "The Magician's Nephew", 20000, "The Chronicles of Narnia #1")); len(got) != 0 {
 		t.Errorf("Narnia numbered in two orders = %v, want no group", got)
@@ -195,8 +188,7 @@ func TestDuplicatesGroupByTheBookNotItsNumber(t *testing.T) {
 	if got := groupsOf(book("h1", "Radclyffe/Honor - 01 - Above All", "Honor", 30000), book("h2", "Radclyffe/Honor Bound", "Honor", 30900, "Honor #2")); len(got) != 0 {
 		t.Errorf("Honor 1 by its folder and 2 by its series = %v, want no group", got)
 	}
-	// copies joined by an isbn, two with their own asins: the same group
-	// whichever the listing gives first
+	// copies joined by an isbn, two with their own asins: the same group whichever the listing gives first
 	isbn := func(id, asin string) *abs.LibraryItemMinified {
 		it := book(id, "Terry Pratchett/Small Gods "+id, "Small Gods "+id, 30000)
 		it.Media.Metadata.Isbn, it.Media.Metadata.Asin = "9780552152976", asin
@@ -212,9 +204,8 @@ func TestDuplicatesGroupByTheBookNotItsNumber(t *testing.T) {
 	}
 }
 
-// A reader named only in a folder's brackets is a reader: two readings of one
-// book, each naming its own, are not one held twice, and a note on the copy
-// names nobody.
+// A reader named only in a folder's brackets is a reader: two readings of one book, each naming its own, are not one held twice, and a note on the
+// copy names nobody.
 func TestDuplicatesReadTheReaderInBrackets(t *testing.T) {
 	t.Parallel()
 
@@ -245,9 +236,8 @@ func TestDuplicatesReadTheReaderInBrackets(t *testing.T) {
 	}
 }
 
-// A title many books share, a tag's placeholder, joins none of them: one
-// split row says so, counting them all and listing the first parts, and
-// each copy is read against at most dupApartMax others for incomplete.
+// A title many books share, a tag's placeholder, joins none of them: one split row says so, counting them all and listing the first parts, and each
+// copy is read against at most dupApartMax others for incomplete.
 func TestDuplicatesBoundAPlaceholderTitle(t *testing.T) {
 	t.Parallel()
 
@@ -270,8 +260,7 @@ func TestDuplicatesBoundAPlaceholderTitle(t *testing.T) {
 		t.Errorf("%d pairs and %d close pairs, want at most %d and %d", len(d.apart), len(d.close), n*dupApartMax, dupClosePerKey)
 	}
 
-	// copies nothing else tells apart, one length, one folder name: a
-	// placeholder title still joins none of them
+	// copies nothing else tells apart, one length, one folder name: a placeholder title still joins none of them
 	d = newDupCollector()
 	for i := range dupPlaceholderMax + 1 {
 		it := shortBook(fmt.Sprintf("j%04d", i), fmt.Sprintf("Unknown/Audiobook - Copy %d", i), "")
@@ -283,8 +272,7 @@ func TestDuplicatesBoundAPlaceholderTitle(t *testing.T) {
 		t.Errorf("%d groups of a placeholder title's copies, want none", len(groups))
 	}
 
-	// an isbn is no placeholder, however many copies carry it: its parts
-	// are split by what tells them apart, not by the count
+	// an isbn is no placeholder, however many copies carry it: its parts are split by what tells them apart, not by the count
 	d = newDupCollector()
 	for i := range dupPlaceholderMax + 1 {
 		it := shortBook(fmt.Sprintf("k%04d", i), fmt.Sprintf("Author %d/Book %d", i, i), "")
@@ -311,8 +299,7 @@ func TestDuplicatesBoundAPlaceholderTitle(t *testing.T) {
 	}
 }
 
-// An ebook and the recording of its book share a title and an isbn but are
-// not two copies of one thing: kept apart, and split says why.
+// An ebook and the recording of its book share a title and an isbn but are not two copies of one thing: kept apart, and split says why.
 func TestDuplicatesKeepAnEbookApart(t *testing.T) {
 	t.Parallel()
 
@@ -335,8 +322,7 @@ func TestDuplicatesKeepAnEbookApart(t *testing.T) {
 	}
 }
 
-// A year beside a reader in a folder's brackets is not part of the name the
-// split row gives.
+// A year beside a reader in a folder's brackets is not part of the name the split row gives.
 func TestDuplicatesNameAReaderWithoutTheYear(t *testing.T) {
 	t.Parallel()
 
@@ -355,8 +341,7 @@ func TestDuplicatesNameAReaderWithoutTheYear(t *testing.T) {
 	}
 }
 
-// Of two editions in reach, a copy with no asin joins the one it matches,
-// not the longest.
+// Of two editions in reach, a copy with no asin joins the one it matches, not the longest.
 func TestUnmatchedCopyJoinsTheEditionItMatches(t *testing.T) {
 	t.Parallel()
 
@@ -370,10 +355,8 @@ func TestUnmatchedCopyJoinsTheEditionItMatches(t *testing.T) {
 	}
 }
 
-// Every copy a title joins is somewhere: grouped, or in a split row saying
-// what kept the parts apart. Two readers the library knows are two readings;
-// a note on the copy, "(Audible)", names no reader; one bad title on two
-// books splits on its folders.
+// Every copy a title joins is somewhere: grouped, or in a split row saying what kept the parts apart. Two readers the library knows are two readings;
+// a note on the copy, "(Audible)", names no reader; one bad title on two books splits on its folders.
 func TestEveryCopyATitleJoinsIsAccountedFor(t *testing.T) {
 	t.Parallel()
 
@@ -406,8 +389,7 @@ func TestEveryCopyATitleJoinsIsAccountedFor(t *testing.T) {
 	}
 }
 
-// One book is one group however its folders are spelled - an article, "&",
-// the server's narrator braces, a note on the copy. Numbered in two orders,
+// One book is one group however its folders are spelled - an article, "&", the server's narrator braces, a note on the copy. Numbered in two orders,
 // it is kept apart, and shown in split saying so.
 func TestOneBookUnderFoldersSpelledTwoWays(t *testing.T) {
 	t.Parallel()
@@ -425,8 +407,7 @@ func TestOneBookUnderFoldersSpelledTwoWays(t *testing.T) {
 	}
 }
 
-// Readers are judged group against group: a copy read by two joins copies
-// read by either. A placeholder in the narrator field names no reader.
+// Readers are judged group against group: a copy read by two joins copies read by either. A placeholder in the narrator field names no reader.
 func TestReadersPooledAndPlaceholdersNone(t *testing.T) {
 	t.Parallel()
 
@@ -443,8 +424,7 @@ func TestReadersPooledAndPlaceholdersNone(t *testing.T) {
 	}
 }
 
-// A narrator field's "Last, First" pair of single words is one reader: two
-// copies read by "Barrett, Sean" and "Connery, Sean" share no reader.
+// A narrator field's "Last, First" pair of single words is one reader: two copies read by "Barrett, Sean" and "Connery, Sean" share no reader.
 func TestReaderNamesReadLastFirstWhole(t *testing.T) {
 	t.Parallel()
 
@@ -467,8 +447,7 @@ func TestReaderNamesReadLastFirstWhole(t *testing.T) {
 	}
 }
 
-// An abridged copy an asin joins to the whole one does not stretch the
-// title's length rule: a copy of the whole one's length still joins it.
+// An abridged copy an asin joins to the whole one does not stretch the title's length rule: a copy of the whole one's length still joins it.
 func TestAsinGroupDoesNotStretchTheTitleRule(t *testing.T) {
 	t.Parallel()
 
@@ -482,9 +461,7 @@ func TestAsinGroupDoesNotStretchTheTitleRule(t *testing.T) {
 	}
 }
 
-// A split row's reasons are what keeps its final parts apart: three
-// readings the pooled readers join say nothing about the fourth copy's
-// folder.
+// A split row's reasons are what keeps its final parts apart: three readings the pooled readers join say nothing about the fourth copy's folder.
 func TestSplitReasonsAreTheFinalParts(t *testing.T) {
 	t.Parallel()
 
@@ -504,10 +481,9 @@ func TestSplitReasonsAreTheFinalParts(t *testing.T) {
 	}
 }
 
-// What a folder or a narrator field says beside the reader does not make two
-// books one: a narrator field's wrapper around a name, a format or source
-// beside a reader in brackets, a reader beside a year, numbers a folder gives
-// in words, a disc or a leading number, and an ebook beside the recording.
+// What a folder or a narrator field says beside the reader does not make two books one: a narrator field's wrapper around a name, a format or source
+// beside a reader in brackets, a reader beside a year, numbers a folder gives in words, a disc or a leading number, and an ebook beside the
+// recording.
 func TestDuplicatesReadPastNotesBesideTheReader(t *testing.T) {
 	t.Parallel()
 
@@ -558,15 +534,13 @@ func TestDuplicatesReadPastNotesBesideTheReader(t *testing.T) {
 	}
 }
 
-// shelfBook is a book as the listing returns it, at a folder of its own, with
-// the fields the duplicate rules read.
+// shelfBook is a book as the listing returns it, at a folder of its own, with the fields the duplicate rules read.
 func shelfBook(id, path, title, author, narrator string, seconds, tracks int, asin string) string {
 	return fmt.Sprintf(`{"id":%q,"libraryId":%q,"mediaType":"book","relPath":%q,"media":{"metadata":{"title":%q,"authorName":%q,"narratorName":%q,"asin":%q},"duration":%d,"numTracks":%d,"numAudioFiles":%d}}`,
 		id, libID, path, title, author, narrator, asin, seconds, tracks, tracks)
 }
 
-// dupFixture serves a listing and, for the batch reads, each book's audio
-// files; files maps an id to its tracks' lengths.
+// dupFixture serves a listing and, for the batch reads, each book's audio files; files maps an id to its tracks' lengths.
 func dupFixture(t *testing.T, listing []string, files map[string][]float64) map[string]any {
 	t.Helper()
 
@@ -600,8 +574,7 @@ func dupFixture(t *testing.T, listing []string, files map[string][]float64) map[
 	return out
 }
 
-// dupShape is the groups, incomplete rows and candidate pairs of an answer,
-// each as sorted ids.
+// dupShape is the groups, incomplete rows and candidate pairs of an answer, each as sorted ids.
 func dupShape(t *testing.T, out map[string]any) (groups, incomplete, candidates []string) {
 	t.Helper()
 

@@ -72,8 +72,7 @@ func registerSendEbookTool(r *registry) {
 	})
 }
 
-// noMainEbook says why a book has nothing to send: no ebook at all, or only
-// supplementary ones.
+// noMainEbook says why a book has nothing to send: no ebook at all, or only supplementary ones.
 func noMainEbook(it *abs.LibraryItemExpanded) error {
 	for _, f := range it.LibraryFiles {
 		if f.FileType == "ebook" {

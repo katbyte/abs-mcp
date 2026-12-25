@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// The server-administration surface: notifications, email, API keys, custom
-// providers, settings, sharing, sessions and the filesystem browser. None of
-// this is wrapped as an MCP tool, but sdk/abs is a general Audiobookshelf
-// client, so it is covered here like everything else.
+// The server-administration surface: notifications, email, API keys, custom providers, settings, sharing, sessions and the filesystem browser. None
+// of this is wrapped as an MCP tool, but sdk/abs is a general Audiobookshelf client, so it is covered here like everything else.
 package abs_test
 
 import (
@@ -179,8 +177,8 @@ func TestFilesystemBrowser(t *testing.T) {
 		t.Error("the check claims a directory that is not there exists")
 	}
 
-	// any absolute path, which is what a new library's folder is checked with: the folder picker answers a 400 for one that is not there, where
-	// the server would otherwise create it
+	// any absolute path, which is what a new library's folder is checked with: the folder picker answers a 400 for one that is not there, where the
+	// server would otherwise create it
 	if err := errorOf(client.FileSystemGetPaths(ctx, abs.FileSystemGetPathsOptions{Path: "/fiction/Isaac Asimov", Level: new(0)})); err != nil {
 		t.Errorf("listing a folder that is there: %v", err)
 	}
@@ -326,12 +324,9 @@ func TestOPML(t *testing.T) {
 	}
 }
 
-// The rest of the surface. Some of these cannot be asserted meaningfully
-// against a throwaway container - there is no SMTP server, no OpenID provider,
-// no ebook - so the assertion is that they reach the server and come back with
-// a clean error rather than a panic or a decode failure. That still catches a
-// wrong path, a wrong payload shape or a response the client cannot read,
-// which is what this layer is for.
+// The rest of the surface. Some of these cannot be asserted meaningfully against a throwaway container - there is no SMTP server, no OpenID provider,
+// no ebook - so the assertion is that they reach the server and come back with a clean error rather than a panic or a decode failure. That still
+// catches a wrong path, a wrong payload shape or a response the client cannot read, which is what this layer is for.
 func TestRemainingAdminSurface(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)
@@ -379,8 +374,7 @@ func TestRemainingAdminSurface(t *testing.T) {
 		t.Errorf("the devices on sign-in = %+v, want the account's own device among them", mine.EreaderDevices)
 	}
 
-	// the password is not what this suite authenticates with - it uses an API
-	// key - so changing it and changing it back is safe
+	// the password is not what this suite authenticates with - it uses an API key - so changing it and changing it back is safe
 	suite, changed := "abs-mcp-integration", "sdk-new-password"
 	if err := errorOf(client.MeUpdatePassword(ctx, abs.MeUpdatePasswordRequest{Password: suite, NewPassword: changed})); err != nil {
 		t.Errorf("changing the password: %v", err)
@@ -392,8 +386,7 @@ func TestRemainingAdminSurface(t *testing.T) {
 		t.Errorf("syncing no local sessions: %v", err)
 	}
 
-	// these need infrastructure a throwaway container has not got - an SMTP
-	// server, an apprise endpoint, an OpenID provider - so the assertion is
+	// these need infrastructure a throwaway container has not got - an SMTP server, an apprise endpoint, an OpenID provider - so the assertion is
 	// that they reach the server and answer, not that they succeed
 	reaches("firing the test event", errorOf(client.NotificationFireTestEvent(ctx)))
 	reaches("sending an ebook to a device", errorOf(client.EmailSendEBookToDevice(ctx, abs.EmailSendEBookToDeviceRequest{LibraryItemId: item.Id, DeviceName: "SDK Reader"})))
@@ -406,8 +399,8 @@ func TestRemainingAdminSurface(t *testing.T) {
 	}
 }
 
-// Backups sent up and put back: an upload of something that is not a backup, and putting back one that does not exist. Applying a real one
-// would replace the database this suite is running against, so the assertion is that each reaches the server.
+// Backups sent up and put back: an upload of something that is not a backup, and putting back one that does not exist. Applying a real one would
+// replace the database this suite is running against, so the assertion is that each reaches the server.
 func TestBackupUploadAndApply(t *testing.T) {
 	ctx := skipUnlessLive(t)
 
@@ -425,8 +418,7 @@ func TestBackupUploadAndApply(t *testing.T) {
 	}
 }
 
-// Foundation carries an epub beside its audio, so the ebook endpoints have
-// something real to work on.
+// Foundation carries an epub beside its audio, so the ebook endpoints have something real to work on.
 func TestEbookEndpoints(t *testing.T) {
 	ctx := skipUnlessLive(t)
 	id := library(t)

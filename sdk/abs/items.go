@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-// This file is written by hand, beside the generated ones: small readings of a library and its items, the item's for every form the server
-// sends one in.
+// This file is written by hand, beside the generated ones: small readings of a library and its items, the item's for every form the server sends one
+// in.
 
 // IsPodcast is whether the library holds podcasts rather than books.
 func (l Library) IsPodcast() bool { return l.MediaType == "podcast" }
@@ -117,8 +117,8 @@ func seriesLine(name, sequence string) string {
 	return name + " #" + sequence
 }
 
-// Minified is the item as a library's list sends it: the list's own additions, the series it was filtered by and the collapsed series, are not
-// here. An item with no media, or no metadata, has empty ones, so a caller can read its title without asking first.
+// Minified is the item as a library's list sends it: the list's own additions, the series it was filtered by and the collapsed series, are not here.
+// An item with no media, or no metadata, has empty ones, so a caller can read its title without asking first.
 func (i LibraryItemExpanded) Minified() LibraryItemMinified {
 	out := i.ToLibraryItemMinified()
 	if out.Media == nil {

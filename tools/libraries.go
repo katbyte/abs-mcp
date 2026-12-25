@@ -18,8 +18,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// filterGroups documents the filter groups accepted by library_items. Values
-// for the named groups come from library_filters.
+// filterGroups documents the filter groups accepted by library_items. Values for the named groups come from library_filters.
 const filterGroups = "genres, tags, narrators, languages, publishers, publishedDecades (value: the name from library_filters); " +
 	"authors, series (a name or an id; series:no-series is the books in none); " +
 	"progress (finished, not-started, in-progress, not-finished, audio-in-progress, ebook-in-progress, ebook-finished); " +
@@ -31,10 +30,8 @@ const filterGroups = "genres, tags, narrators, languages, publishers, publishedD
 
 const missingValues = "asin, isbn, subtitle, authors, narrators, series, genres, tags, publishedYear, publisher, language, description, chapters, cover"
 
-// The filter groups as the server spells them (libraryFilters.js). The server
-// ignores a group it does not know, and a value it does not know for the
-// groups below with a fixed set, and answers with the whole library as if it
-// were the filtered answer: a mistyped filter would list every book, and
+// The filter groups as the server spells them (libraryFilters.js). The server ignores a group it does not know, and a value it does not know for the
+// groups below with a fixed set, and answers with the whole library as if it were the filtered answer: a mistyped filter would list every book, and
 // item_match_tag would tag every one. So nothing else is sent.
 var (
 	// groups that take a free value: a name from library_filters, or an id
@@ -46,8 +43,7 @@ var (
 		"tracks":   {"none", "single", "multi"},
 		"missing":  strings.Split(missingValues, ", "),
 	}
-	// groups sent bare: the server reads "issues.xyz" as a group named that,
-	// which it does not know
+	// groups sent bare: the server reads "issues.xyz" as a group named that, which it does not know
 	bareGroups = []string{"abridged", "explicit", "feed-open", "share-open", "recent", "issues"}
 	// the only groups a podcast library filters on
 	podcastGroups = []string{"genres", "tags", "languages", "explicit", "feed-open", "recent", "issues"}
@@ -67,8 +63,8 @@ func allGroups() []string {
 // previewCap is how many titles a preview of a change lists.
 const previewCap = 50
 
-// pageAt is a list's limit and offset as every list is paged, def rows when the call names no limit: go-kt's page is 100 rows, and most lists
-// here hold fewer.
+// pageAt is a list's limit and offset as every list is paged, def rows when the call names no limit: go-kt's page is 100 rows, and most lists here
+// hold fewer.
 func pageAt(limit, offset, def int) mcpregistry.PageIn {
 	return mcpregistry.PageIn{Limit: mcpregistry.LimitOr(limit, def), Offset: offset}
 }
@@ -82,8 +78,7 @@ type nameRef struct {
 	Name string `json:"name"`
 }
 
-// pageIn is how a listing held whole is paged: the same limit and offset the
-// listings the server pages take.
+// pageIn is how a listing held whole is paged: the same limit and offset the listings the server pages take.
 type pageIn struct {
 	Limit  int `json:"limit,omitempty"  jsonschema:"page size, default 50, at most 1000"`
 	Offset int `json:"offset,omitempty" jsonschema:"skip this many rows: a previous page's next_offset"`
@@ -304,16 +299,14 @@ func registerLibraryTools(r *registry) {
 					out.Items = append(out.Items, summarizeWhole(it))
 				}
 			}
-			// the server filters the items to what the key may see but not the
-			// name groups, which are matched over the whole library
+			// the server filters the items to what the key may see but not the name groups, which are matched over the whole library
 			var v *visibleLibrary
 			if restricted && len(res.Authors)+len(res.Series)+len(res.Narrators)+len(res.Tags)+len(res.Genres) > 0 {
 				if v, err = sweepVisible(ctx, gen, &libs[i]); err != nil {
 					return nil, searchOut{}, err
 				}
 			}
-			// and counted over it: for such a key the names are those of the
-			// books it can see, and so are the counts
+			// and counted over it: for such a key the names are those of the books it can see, and so are the counts
 			var authorBooks, narrators, tags, genres map[string]int
 			if v != nil {
 				authorBooks, narrators, tags, genres = v.AuthorBooks, v.Narrators, v.Tags, v.Genres
@@ -354,8 +347,7 @@ func registerLibraryTools(r *registry) {
 				}
 			}
 		}
-		// the first row is taken as the book named, and the server lists its
-		// hits in its own order (Second Foundation before Foundation), so the
+		// the first row is taken as the book named, and the server lists its hits in its own order (Second Foundation before Foundation), so the
 		// title that is the query goes first and the rest keep that order
 		query := strings.TrimSpace(in.Query)
 		asked := func(s itemSummary) int {
@@ -469,8 +461,7 @@ func registerLibraryTools(r *registry) {
 		Totals     map[string]int `json:"totals"                jsonschema:"how many values each list has in full"`
 		Offset     int            `json:"offset"`
 		NextOffset int            `json:"next_offset,omitempty" jsonschema:"pass back as offset for more of every list that has more; absent once none has"`
-		// a list with nothing in it, or not asked for, is left out: totals
-		// says which, a list asked for being there with its count
+		// a list with nothing in it, or not asked for, is left out: totals says which, a list asked for being there with its count
 		Genres           []string  `json:"genres,omitempty"`
 		Tags             []string  `json:"tags,omitempty"`
 		Narrators        []string  `json:"narrators,omitempty"`
@@ -491,8 +482,7 @@ func registerLibraryTools(r *registry) {
 			}
 		}
 		at := pageAt(in.Limit, in.Offset, 100)
-		// paged cuts every list to the page asked for, drops the lists not
-		// asked for, and says how long each one is in full
+		// paged cuts every list to the page asked for, drops the lists not asked for, and says how long each one is in full
 		paged := func(out filtersOut) filtersOut {
 			out.Totals, out.Offset = map[string]int{}, max(at.Offset, 0)
 			wanted := func(name string) bool { return len(in.Fields) == 0 || slices.Contains(in.Fields, name) }
@@ -533,8 +523,7 @@ func registerLibraryTools(r *registry) {
 			return nil, filtersOut{}, err
 		}
 		if restricted {
-			// the filter data lists the whole library's vocabulary, including
-			// what this key may not see
+			// the filter data lists the whole library's vocabulary, including what this key may not see
 			v, verr := sweepVisible(ctx, gen, lib)
 			if verr != nil {
 				return nil, filtersOut{}, verr
@@ -572,8 +561,7 @@ func registerLibraryTools(r *registry) {
 		for _, s := range fd.Series {
 			out.Series = append(out.Series, nameRef{ID: s.Id, Name: s.Name})
 		}
-		// the filter data is cached for half an hour and a rename does not
-		// reach it, so the names library_items resolves are read live
+		// the filter data is cached for half an hour and a rename does not reach it, so the names library_items resolves are read live
 		if !lib.IsPodcast() {
 			authors, err := allAuthors(ctx, gen, lib.Id, abs.LibraryGetAuthorsOptions{Sort: "name"})
 			if err != nil {
@@ -642,8 +630,7 @@ func registerLibraryTools(r *registry) {
 		if len(folders) == 0 {
 			return nil, createOut{}, errors.New("at least one folder path on the server is required")
 		}
-		// the server creates a folder it is given that does not exist, so a
-		// mistyped path would make an empty library over a new empty folder
+		// the server creates a folder it is given that does not exist, so a mistyped path would make an empty library over a new empty folder
 		for _, f := range folders {
 			if !strings.HasPrefix(f.FullPath, "/") && !windowsPath.MatchString(f.FullPath) {
 				return nil, createOut{}, fmt.Errorf("folder %q must be an absolute path on the server", f.FullPath)
@@ -797,10 +784,8 @@ func registerLibraryTools(r *registry) {
 	})
 }
 
-// checkProvider takes a default metadata provider only if the server offers
-// it for the media type, custom ones included, and returns it as the server
-// spells it. The server stores any name it is given (it checks custom- ones
-// alone), so a mistyped provider would stick.
+// checkProvider takes a default metadata provider only if the server offers it for the media type, custom ones included, and returns it as the server
+// spells it. The server stores any name it is given (it checks custom- ones alone), so a mistyped provider would stick.
 func checkProvider(ctx context.Context, gen *abs.Client, provider, mediaType string) (string, error) {
 	provider = strings.TrimSpace(provider)
 	if provider == "" {
@@ -824,9 +809,8 @@ func checkProvider(ctx context.Context, gen *abs.Client, provider, mediaType str
 	return "", fmt.Errorf("the server has no %s metadata provider %q; choose one of: %s", mediaType, provider, strings.Join(have, ", "))
 }
 
-// bookSorts and podcastSorts map the friendly sort names to the server's sort
-// fields. The server orders by nothing at all for a field it does not know,
-// and a podcast library knows fewer, so a name that is not here is refused.
+// bookSorts and podcastSorts map the friendly sort names to the server's sort fields. The server orders by nothing at all for a field it does not
+// know, and a podcast library knows fewer, so a name that is not here is refused.
 var (
 	bookSorts = map[string]string{
 		"title": "media.metadata.title", "author": "media.metadata.authorName", "author_last_first": "media.metadata.authorNameLF",
@@ -840,8 +824,7 @@ var (
 	sortAliases = map[string]string{"authorlf": "author_last_first", "published": "year", "birthtime": "created"}
 )
 
-// sortKey maps a friendly sort name, or the server's own field, to the
-// server's field; "" means the library cannot be sorted that way.
+// sortKey maps a friendly sort name, or the server's own field, to the server's field; "" means the library cannot be sorted that way.
 func sortKey(sortBy string, podcast bool) string {
 	sorts := bookSorts
 	if podcast {
@@ -875,8 +858,7 @@ func sortNames(podcast bool) []string {
 	return slices.Sorted(maps.Keys(sorts))
 }
 
-// windowsPath is a drive-letter path, which a server on Windows takes as
-// absolute.
+// windowsPath is a drive-letter path, which a server on Windows takes as absolute.
 var windowsPath = regexp.MustCompile(`^[A-Za-z]:[\\/]`)
 
 // serverPathExists is whether a folder is there on the Audiobookshelf server, as the server sees it: it answers 400 for one that is not.
@@ -889,8 +871,7 @@ func serverPathExists(ctx context.Context, gen *abs.Client, path string) (bool, 
 	return err == nil, err
 }
 
-// buildFilter turns "group:value" into the server's encoded filter, resolving
-// author and series names to ids when needed.
+// buildFilter turns "group:value" into the server's encoded filter, resolving author and series names to ids when needed.
 func buildFilter(ctx context.Context, gen *abs.Client, lib *abs.Library, filter string) (string, error) {
 	filter = strings.TrimSpace(filter)
 	if filter == "" {
@@ -930,8 +911,7 @@ func buildFilter(ctx context.Context, gen *abs.Client, lib *abs.Library, filter 
 		return abs.ListFilter(group, "no-series"), nil
 	}
 
-	// authors and series filter by id; accept names too, looked up on the
-	// live routes rather than the cached filter data, which keeps a renamed
+	// authors and series filter by id; accept names too, looked up on the live routes rather than the cached filter data, which keeps a renamed
 	// series or author under its old name for half an hour
 	if (group == "authors" || group == "series") && !looksLikeID(value) {
 		var refs []nameRef
@@ -952,8 +932,7 @@ func buildFilter(ctx context.Context, gen *abs.Client, lib *abs.Library, filter 
 				refs = append(refs, nameRef{ID: string(authors[i].Id), Name: authors[i].Name})
 			}
 		}
-		// two records can share a name ("jim dale" beside "Jim Dale"), and
-		// the first listed is not the one meant any more than the second
+		// two records can share a name ("jim dale" beside "Jim Dale"), and the first listed is not the one meant any more than the second
 		var ids []string
 		for _, ref := range refs {
 			if ref.ID == value {

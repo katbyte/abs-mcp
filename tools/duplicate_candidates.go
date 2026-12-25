@@ -16,50 +16,32 @@ import (
 	"github.com/katbyte/go-kt/pointer"
 )
 
-// Duplicate candidates: pairs audit_duplicates' keys do not join that are
-// probably one recording, found in the zbooks sort (2026-09-24). The keys
-// need an asin, an isbn or the same title and author, and a copy scanned in
-// beside another rarely has them: the 20th anniversary copy of Ender's Game
-// carries its edition in the title, The Saints of Salvation was filed under
-// Philip K. Dick, A Planet Called Treason is Treason under the title of its
-// later edition with "Treason" left in its album tag. Each is only a lead:
-// item_compare_audio says whether the two are one recording.
+// Duplicate candidates: pairs audit_duplicates' keys do not join that are probably one recording, found in the zbooks sort (2026-09-24). The keys
+// need an asin, an isbn or the same title and author, and a copy scanned in beside another rarely has them: the 20th anniversary copy of Ender's Game
+// carries its edition in the title, The Saints of Salvation was filed under Philip K. Dick, A Planet Called Treason is Treason under the title of its
+// later edition with "Treason" left in its album tag. Each is only a lead: item_compare_audio says whether the two are one recording.
 //
-// Other readings of one book are what must stay out, and the evidence is
-// the narrator (the field, or the name in brackets on a folder, "Red Prophet
-// (Polk)") and the length: two readings of a novel differ by 5-50%, one
-// recording re-encoded or split by under 1%, and a copy with an anniversary's
+// Other readings of one book are what must stay out, and the evidence is the narrator (the field, or the name in brackets on a folder, "Red Prophet
+// (Polk)") and the length: two readings of a novel differ by 5-50%, one recording re-encoded or split by under 1%, and a copy with an anniversary's
 // extra material by 6%.
 //
-// Two books of one series must stay out too, and so must the groups' title
-// joins of them. "Mushoku Tensei: Jobless Reincarnation, Vol. 18" and "Vol.
-// 17" are one title once the subtitle goes, and their lengths agree as often
-// as not: 76 of the first 78 candidates on the real library were volumes of
-// light-novel series. Nine of Radclyffe's Honor books all carried the title
-// "Honor" from their album tag. Three things tell two books apart
-// (bookConflict): a number that is part of the name ("Vol. 17", "Part 1
-// Volume 2", "CD1", "Book One"), read from the title and the folder alike;
-// a different place in one series (#1 and #2, "01 Honor" and "02 Honor"),
-// whatever the folders say; and, for the title joins, folders that name
-// different books ("Honor - 01 - Above All", "Honor Bound"). One recording
-// filed as Discworld 4 and as Death 1, or numbered in two orders (Narnia), is
-// kept apart as well, and shown in split: a false group costs more than a
-// false split.
+// Two books of one series must stay out too, and so must the groups' title joins of them. "Mushoku Tensei: Jobless Reincarnation, Vol. 18" and "Vol.
+// 17" are one title once the subtitle goes, and their lengths agree as often as not: 76 of the first 78 candidates on the real library were volumes
+// of light-novel series. Nine of Radclyffe's Honor books all carried the title "Honor" from their album tag. Three things tell two books apart
+// (bookConflict): a number that is part of the name ("Vol. 17", "Part 1 Volume 2", "CD1", "Book One"), read from the title and the folder alike; a
+// different place in one series (#1 and #2, "01 Honor" and "02 Honor"), whatever the folders say; and, for the title joins, folders that name
+// different books ("Honor - 01 - Above All", "Honor Bound"). One recording filed as Discworld 4 and as Death 1, or numbered in two orders (Narnia),
+// is kept apart as well, and shown in split: a false group costs more than a false split.
 //
-// The author's folder counts as the author: an unmatched copy's author
-// comes from its tags, and "Enders Game 1" was the author tag of an Ender's
-// Game filed under Orson Scott Card beside its anniversary copy. Only a
-// folder that names one of the two authors counts, not a genre shelf.
+// The author's folder counts as the author: an unmatched copy's author comes from its tags, and "Enders Game 1" was the author tag of an Ender's Game
+// filed under Orson Scott Card beside its anniversary copy. Only a folder that names one of the two authors counts, not a genre shelf.
 
 const (
-	// lengths within this share of each other, the same title and author
-	// (Protector 2.5%, Saints of Salvation 3%)
+	// lengths within this share of each other, the same title and author (Protector 2.5%, Saints of Salvation 3%)
 	candidateSameLength = 0.04
-	// with an edition named in the title or folder, which can add material
-	// (Ender's Game, 20th anniversary: 6%)
+	// with an edition named in the title or folder, which can add material (Ender's Game, 20th anniversary: 6%)
 	candidateEditionLength = 0.10
-	// an album tag naming the other's title is a weaker clue than the title
-	// itself, so the lengths must agree closely (Treason: 0.7%)
+	// an album tag naming the other's title is a weaker clue than the title itself, so the lengths must agree closely (Treason: 0.7%)
 	candidateAlbumLength = 0.01
 )
 
@@ -68,20 +50,16 @@ var (
 	candidateBrackets = regexp.MustCompile(`[(\[]([^)\]]*)[)\]]`)
 	// what names an edition or a format rather than a reader
 	candidateLabel = regexp.MustCompile(`(?i)\b(anniversary|full[- ]?cast|cast|dramati[sz](ed|ation)|unabridged|abridged|remaster(ed)?|single[- ]?file|one[- ]file|files?|edition|version|bbc|radio|graphic ?audio|audio ?drama|drama|extended|uncut|complete|retail|mp3|m4b|m4a|aac|aax|aaxc|flac|alac|opus|ogg|wav|wma|epub|pdf|vbr|cbr|kbps)\b`)
-	// what names neither a reader nor an edition: "(A Novel)", "Various",
-	// a note on the copy itself, "(copy)", "(old rip)", and where it came
-	// from, "(Audible)", "(Libation)", "(Libby)"
+	// what names neither a reader nor an edition: "(A Novel)", "Various", a note on the copy itself, "(copy)", "(old rip)", and where it came from,
+	// "(Audible)", "(Libation)", "(Libby)"
 	candidateNoName = regexp.MustCompile(`(?i)\b(novel|book|books|series|saga|trilogy|volume|vol|part|collection|stories|omnibus|various|multiple|unknown|anonymous|copy|rip|ripped|old|new|backup|alt|alternate|duplicate|dupe|audible|audiobooks?|libation|libby|overdrive|itunes|chirp|kobo|storytel|downpour|spotify|bookbeat|nextory|librofm|hoopla|chaptered|explicit|proper|hq|nlb|na|english|german|deutsch|french|francais|spanish|espanol|italian|dutch|swedish|polish|russian|japanese|chinese|korean)\b`)
-	// a note on the copy at the end of a folder name, "Dune - Copy", "Dune -
-	// old rip": not the book it names
+	// a note on the copy at the end of a folder name, "Dune - Copy", "Dune - old rip": not the book it names
 	bookCopyNote = regexp.MustCompile(`(?i)^\s*((old|new|alt|alternate|backup|duplicate|dupe)\s*)*(copy|rip|ripped|backup|duplicate|dupe)\s*(\d+)?\s*$`)
-	// braces, which the server reads a narrator from, "The Hobbit {Andy
-	// Serkis}", name no book
+	// braces, which the server reads a narrator from, "The Hobbit {Andy Serkis}", name no book
 	bookBraces = regexp.MustCompile(`\s*\{[^}]*\}`)
 )
 
-// candidateRoles are words in an author or narrator field that are not part
-// of the name: "Ken Liu - Translator Baoshu".
+// candidateRoles are words in an author or narrator field that are not part of the name: "Ken Liu - Translator Baoshu".
 var candidateRoles = map[string]bool{
 	"translator": true, "translated": true, "narrator": true, "narrated": true, "editor": true, "edited": true,
 	"foreword": true, "introduction": true, "read": true, "by": true, "and": true, "with": true,
@@ -142,19 +120,16 @@ func candidateFactsOf(s *itemSummary) candidateFacts {
 	return f
 }
 
-// brackets is what the brackets on a title and a book folder say: the
-// readers they name, each as name words and as written, and the editions
-// and formats they name.
+// brackets is what the brackets on a title and a book folder say: the readers they name, each as name words and as written, and the editions and
+// formats they name.
 type brackets struct {
 	readers [][]string
 	as      []string
 	labels  []string
 }
 
-// bracketsOf reads the brackets on a title and a book folder. A bracket that
-// is not a year, an edition, a format, a source, a language, a note on the
-// copy or the author is its reader in a collector's library ("(Weiner)",
-// "[John Lee]").
+// bracketsOf reads the brackets on a title and a book folder. A bracket that is not a year, an edition, a format, a source, a language, a note on the
+// copy or the author is its reader in a collector's library ("(Weiner)", "[John Lee]").
 func bracketsOf(title, folder string, author []string) brackets {
 	var b brackets
 	seen := map[string]bool{}
@@ -166,12 +141,10 @@ func bracketsOf(title, folder string, author []string) brackets {
 			case len(words) == 0 || seen[part]:
 			case candidateLabel.MatchString(part):
 				b.labels = append(b.labels, part)
-			// a year, a book number: neither a reader nor an edition, but a
-			// reader beside one is still a reader, "Scott Brick 2007"
+			// a year, a book number: neither a reader nor an edition, but a reader beside one is still a reader, "Scott Brick 2007"
 			case strings.ContainsAny(part, "0123456789") && len(candidateWords(withoutNumbers(part))) == 0:
 			case candidateNoName.MatchString(part):
-			// the author's own name disambiguates the author, "(Baoshu)",
-			// as often as it says the author reads it
+			// the author's own name disambiguates the author, "(Baoshu)", as often as it says the author reads it
 			case candidateSubset(words, author):
 			case len(words) <= 4:
 				if strings.ContainsAny(part, "0123456789") {
@@ -187,8 +160,7 @@ func bracketsOf(title, folder string, author []string) brackets {
 	return b
 }
 
-// candidateTitle is a title as it names the book: brackets, disc and part
-// markers, a "Series - 01 - " in front and a subtitle set aside.
+// candidateTitle is a title as it names the book: brackets, disc and part markers, a "Series - 01 - " in front and a subtitle set aside.
 func candidateTitle(title string) string {
 	t := pathStrip(title)
 	if m := folderMarker.FindStringIndex(t); len(m) == 2 && m[1] < len(t) {
@@ -200,10 +172,8 @@ func candidateTitle(title string) string {
 	return strings.TrimSpace(t)
 }
 
-// candidateCore reduces a title to the words compared: "Ender's Game (20th
-// Anniversary full cast)" and "Ender's Game" are both "enders game", "The
-// Redemption of Time: The Three-Body Problem, Book 4" is "redemption of
-// time". A leading article goes too: folders drop it as often as not.
+// candidateCore reduces a title to the words compared: "Ender's Game (20th Anniversary full cast)" and "Ender's Game" are both "enders game", "The
+// Redemption of Time: The Three-Body Problem, Book 4" is "redemption of time". A leading article goes too: folders drop it as often as not.
 func candidateCore(title string) string {
 	core := pathWords(candidateTitle(title))
 	for _, article := range []string{"the ", "a ", "an "} {
@@ -214,8 +184,7 @@ func candidateCore(title string) string {
 	return core
 }
 
-// candidateWords is the name words of an author or narrator: lower-case, no
-// punctuation, no initials or role words.
+// candidateWords is the name words of an author or narrator: lower-case, no punctuation, no initials or role words.
 func candidateWords(name string) []string {
 	var out []string
 	for w := range strings.FieldsSeq(norm(name)) {
@@ -226,8 +195,7 @@ func candidateWords(name string) []string {
 	return out
 }
 
-// candidateSubset reports whether every word of part is in whole, and part
-// has some: "O'Brien" is Connor O'Brien, and Baoshu is "Ken Liu - Translator
+// candidateSubset reports whether every word of part is in whole, and part has some: "O'Brien" is Connor O'Brien, and Baoshu is "Ken Liu - Translator
 // Baoshu".
 func candidateSubset(part, whole []string) bool {
 	if len(part) == 0 {
@@ -246,8 +214,7 @@ func (f *candidateFacts) sameAuthor(o *candidateFacts) bool {
 	return candidateSubset(f.author, o.author) || candidateSubset(o.author, f.author)
 }
 
-// sameShelf reports whether both are filed in one folder that names the
-// author of one of them: "Orson Scott Card/", not "Fiction/" or "psychology/".
+// sameShelf reports whether both are filed in one folder that names the author of one of them: "Orson Scott Card/", not "Fiction/" or "psychology/".
 func (f *candidateFacts) sameShelf(o *candidateFacts) bool {
 	if f.parent == "" || f.parent != o.parent {
 		return false
@@ -261,18 +228,13 @@ func (f *candidateFacts) sameShelf(o *candidateFacts) bool {
 	return false
 }
 
-// audioExt are the extensions of a book that is one file rather than a
-// folder, set aside to read its name.
+// audioExt are the extensions of a book that is one file rather than a folder, set aside to read its name.
 var audioExt = map[string]bool{".m4b": true, ".m4a": true, ".mp3": true, ".mp4": true, ".aac": true, ".flac": true, ".ogg": true, ".opus": true, ".wma": true, ".wav": true}
 
-// bookNames is the book a folder names, as comparable words: the title after
-// "Series - 03 - " or "03 - ", or the whole name and its last worded segment
-// ("Frank Herbert - Dune" names Dune). Not the first segment: that is the
-// series as often as the title, "Mushoku Tensei - Jobless Reincarnation,
-// Vol. 17". A leading article, braces, a note on the copy ("Dune - Copy")
-// and "&" for "and" are set aside, so "The Hobbit {Andy Serkis}" and
-// "Hobbit" name one book. Brackets, disc markers and a lone number say
-// nothing.
+// bookNames is the book a folder names, as comparable words: the title after "Series - 03 - " or "03 - ", or the whole name and its last worded
+// segment ("Frank Herbert - Dune" names Dune). Not the first segment: that is the series as often as the title, "Mushoku Tensei - Jobless
+// Reincarnation, Vol. 17". A leading article, braces, a note on the copy ("Dune - Copy") and "&" for "and" are set aside, so "The Hobbit {Andy
+// Serkis}" and "Hobbit" name one book. Brackets, disc markers and a lone number say nothing.
 func bookNames(folder string, author []string) []string {
 	folder = strings.ReplaceAll(bookBraces.ReplaceAllString(folder, ""), "&", " and ")
 	s := pathStrip(folder)
@@ -304,9 +266,8 @@ func bookNames(folder string, author []string) []string {
 		segs = segs[:len(segs)-1]
 	}
 	add(strings.Join(segs, " - "))
-	// the last worded segment that names neither the author nor anything
-	// but the copy: "Above All - Radclyffe" names Above All, and
-	// "Honor Bound - Unabridged" Honor Bound
+	// the last worded segment that names neither the author nor anything but the copy: "Above All - Radclyffe" names Above All, and "Honor Bound -
+	// Unabridged" Honor Bound
 	for _, seg := range slices.Backward(segs[1:]) {
 		// a number alone says which book: "Honor - 1" is not "Honor"
 		if strings.ContainsFunc(seg, unicode.IsDigit) && !strings.ContainsFunc(seg, unicode.IsLetter) {
@@ -323,8 +284,7 @@ func bookNames(folder string, author []string) []string {
 	return names
 }
 
-// nameNumberRe finds a number that is part of a book's name: "Vol. 17", "Part
-// 1", "Book 3", "#2".
+// nameNumberRe finds a number that is part of a book's name: "Vol. 17", "Part 1", "Book 3", "#2".
 var nameNumberRe = regexp.MustCompile(`(?i)(?:\b(vol(?:ume)?|book|part|dis[ck]|cd)|(#))\.?\s*(\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b`)
 
 // numberWords are the numbers a name spells out, "Book One", "Part Two".
@@ -339,17 +299,13 @@ func withoutNumbers(s string) string {
 	return strings.Join(slices.DeleteFunc(words, func(w string) bool { return strings.ContainsAny(w, "0123456789") }), " ")
 }
 
-// leadNumber is a number a folder opens with and no dash follows, "01
-// Honor", or that is the whole name, "01": a place in the series folder
-// it sits in
+// leadNumber is a number a folder opens with and no dash follows, "01 Honor", or that is the whole name, "01": a place in the series folder it sits
+// in
 var leadNumber = regexp.MustCompile(`^(\d{1,3})(?:\s+|$)`)
 
-// nameNumbers reads the numbers that are part of the name, from the title and
-// the folder alike, each keyed by the words before it and its own word, so
-// "Mushoku Tensei: Jobless Reincarnation, Vol. 17" and the folder "Mushoku
-// Tensei - Jobless Reincarnation, Vol. 17" give one key, and "Part 1 Volume
-// 2" gives two. "Mort: Discworld, Book 4" and "Mort: Death, Book 1" key
-// apart, as the series before the number differs.
+// nameNumbers reads the numbers that are part of the name, from the title and the folder alike, each keyed by the words before it and its own word,
+// so "Mushoku Tensei: Jobless Reincarnation, Vol. 17" and the folder "Mushoku Tensei - Jobless Reincarnation, Vol. 17" give one key, and "Part 1
+// Volume 2" gives two. "Mort: Discworld, Book 4" and "Mort: Death, Book 1" key apart, as the series before the number differs.
 func nameNumbers(names ...string) map[string]string {
 	out := map[string]string{}
 	for _, name := range names {
@@ -373,8 +329,7 @@ func nameNumbers(names ...string) map[string]string {
 	return out
 }
 
-// seriesPositions is where an item says it sits in a numbered series, keyed
-// by the series: the folder's "Series - 03 -", a "03 - Title" folder inside
+// seriesPositions is where an item says it sits in a numbered series, keyed by the series: the folder's "Series - 03 -", a "03 - Title" folder inside
 // a series folder, and the series field's "#3".
 func seriesPositions(s *itemSummary, folder string) map[string]string {
 	out := map[string]string{}
@@ -397,13 +352,10 @@ func seriesPositions(s *itemSummary, folder string) map[string]string {
 	return out
 }
 
-// nameNumbersDiffer reports whether two sets of name numbers give one number
-// differently: the same word ("vol") after words one of which runs within
-// the other, so "Mushoku Tensei: Vol. 18" and "Mushoku Tensei: Jobless
-// Reincarnation, Vol. 17" differ, and "Mort: Discworld, Book 4" and "Mort:
-// Death, Book 1" are not compared. A number with nothing before it is
-// compared only with another with nothing before it: "Book 4 - Mort" says
-// nothing against "Mort: Discworld, Book 1".
+// nameNumbersDiffer reports whether two sets of name numbers give one number differently: the same word ("vol") after words one of which runs within
+// the other, so "Mushoku Tensei: Vol. 18" and "Mushoku Tensei: Jobless Reincarnation, Vol. 17" differ, and "Mort: Discworld, Book 4" and "Mort:
+// Death, Book 1" are not compared. A number with nothing before it is compared only with another with nothing before it: "Book 4 - Mort" says nothing
+// against "Mort: Discworld, Book 1".
 func nameNumbersDiffer(a, b map[string]string) bool {
 	for ka, na := range a {
 		beforeA, wordA, _ := strings.Cut(ka, "|")
@@ -418,8 +370,7 @@ func nameNumbersDiffer(a, b map[string]string) bool {
 	return false
 }
 
-// numbersDiffer reports the first key two sets of numbers give differently,
-// or "".
+// numbersDiffer reports the first key two sets of numbers give differently, or "".
 func numbersDiffer(a, b map[string]string) string {
 	keys := slices.Sorted(maps.Keys(a))
 	for _, k := range keys {
@@ -430,21 +381,17 @@ func numbersDiffer(a, b map[string]string) string {
 	return ""
 }
 
-// differentBooks says why two items are two books however alike their
-// titles, or "": the strong reason bookConflict finds, or with byFolder its
-// weak one.
+// differentBooks says why two items are two books however alike their titles, or "": the strong reason bookConflict finds, or with byFolder its weak
+// one.
 func (f *candidateFacts) differentBooks(o *candidateFacts, byFolder bool) string {
 	strong, weak := f.bookConflict(o, byFolder)
 	return cmp.Or(strong, weak)
 }
 
-// bookConflict says what tells two items apart as two books. Strong: a number
-// in their names that differs, or another place in one series, whatever the
-// folders say - one recording numbered two ways, Discworld 4 and Death 1, is
-// kept apart as well, and shown in split, as a false group costs more than a
-// false split. Weak, with byFolder: folders that name different books with
-// nothing more, "Dune" and "Dune 1965 Edition" as much as "Foundation" and
-// "Foundation and Empire", which a listen settles.
+// bookConflict says what tells two items apart as two books. Strong: a number in their names that differs, or another place in one series, whatever
+// the folders say - one recording numbered two ways, Discworld 4 and Death 1, is kept apart as well, and shown in split, as a false group costs more
+// than a false split. Weak, with byFolder: folders that name different books with nothing more, "Dune" and "Dune 1965 Edition" as much as
+// "Foundation" and "Foundation and Empire", which a listen settles.
 func (f *candidateFacts) bookConflict(o *candidateFacts, byFolder bool) (strong, weak string) {
 	known := len(f.names) > 0 && len(o.names) > 0
 	agree := known && slices.ContainsFunc(f.names, func(n string) bool { return slices.Contains(o.names, n) })
@@ -460,9 +407,8 @@ func (f *candidateFacts) bookConflict(o *candidateFacts, byFolder bool) (strong,
 	return "", ""
 }
 
-// readerNames is the readers a narrator field names, a "Last, First" pair of
-// single words read as one name: "Barrett, Sean" is Sean Barrett, not Barrett
-// and a Sean who might be Sean Connery.
+// readerNames is the readers a narrator field names, a "Last, First" pair of single words read as one name: "Barrett, Sean" is Sean Barrett, not
+// Barrett and a Sean who might be Sean Connery.
 func readerNames(field string) []string {
 	parts := splitNames(field)
 	out := make([]string, 0, len(parts))
@@ -477,12 +423,9 @@ func readerNames(field string) []string {
 	return out
 }
 
-// readersApart judges two groups' readers, each group's pooled: apart when
-// both name readers and no name of one is within a name of the other, so a
-// copy naming two readers joins copies naming either; and why. A bracket on
-// a book folder that is not a year, an edition, a format, a source, a
-// language, a note on the copy or the author is its reader in a collector's
-// library ("(Weiner)", "[John Lee]"), whether or not a narrator field names
+// readersApart judges two groups' readers, each group's pooled: apart when both name readers and no name of one is within a name of the other, so a
+// copy naming two readers joins copies naming either; and why. A bracket on a book folder that is not a year, an edition, a format, a source, a
+// language, a note on the copy or the author is its reader in a collector's library ("(Weiner)", "[John Lee]"), whether or not a narrator field names
 // them.
 func readersApart(xs, ys []*candidateFacts) (apart bool, why string) {
 	pool := func(cs []*candidateFacts) (names [][]string, as []string) {
@@ -519,8 +462,7 @@ func joinNonEmpty(names []string) string {
 	return strings.Join(out, "; ")
 }
 
-// readersOf is the readers an item names, as its field and brackets write
-// them, each once.
+// readersOf is the readers an item names, as its field and brackets write them, each once.
 func readersOf(c *candidateFacts) string {
 	var names []string
 	for _, n := range slices.Concat(c.fieldAs, c.bracketAs) {
@@ -531,8 +473,7 @@ func readersOf(c *candidateFacts) string {
 	return strconv.Quote(strings.Join(names, ", "))
 }
 
-// otherReader reports whether both copies name their reader and no name of
-// one is within a name of the other: another reading, not another copy.
+// otherReader reports whether both copies name their reader and no name of one is within a name of the other: another reading, not another copy.
 func (f *candidateFacts) otherReader(o *candidateFacts) bool {
 	if len(f.narrators) == 0 || len(o.narrators) == 0 {
 		return false
@@ -547,8 +488,7 @@ func (f *candidateFacts) otherReader(o *candidateFacts) bool {
 	return true
 }
 
-// candidateApart is how far apart two lengths are, as a share of the longer;
-// 1 when either is unknown.
+// candidateApart is how far apart two lengths are, as a share of the longer; 1 when either is unknown.
 func candidateApart(a, b int) float64 {
 	if a <= 0 || b <= 0 {
 		return 1
@@ -556,10 +496,8 @@ func candidateApart(a, b int) float64 {
 	return float64(max(a, b)-min(a, b)) / float64(max(a, b))
 }
 
-// candidates finds the pairs the keys did not join that are probably one
-// recording, leaving out the copies incomplete already reports. Titles and
-// lengths come from the listing already swept; the album rule reads the
-// first file's tags, fetched only for the pairs by one author whose lengths
+// candidates finds the pairs the keys did not join that are probably one recording, leaving out the copies incomplete already reports. Titles and
+// lengths come from the listing already swept; the album rule reads the first file's tags, fetched only for the pairs by one author whose lengths
 // already agree, a batch at a time.
 func (d *dupCollector) candidates(ctx context.Context, gen *abs.Client, groups []dupGroup, skip map[string]bool) ([]dupCandidate, error) {
 	group := map[string]int{} // item id -> its group, for the pairs already joined
@@ -590,10 +528,8 @@ func (d *dupCollector) candidates(ctx context.Context, gen *abs.Client, groups [
 		listed[key] = true
 		out = append(out, dupCandidate{Why: why + "; confirm with item_compare_audio", Items: []itemSummary{d.items[i], d.items[j]}})
 	}
-	// two copies one title and author join are a group, or in split, with
-	// what kept them apart: not a candidate by the title rule as well, but
-	// one kept apart on uncertain evidence with lengths near enough for one
-	// recording is
+	// two copies one title and author join are a group, or in split, with what kept them apart: not a candidate by the title rule as well, but one
+	// kept apart on uncertain evidence with lengths near enough for one recording is
 	sameKey := func(i, j int) bool { return d.titleKeys[i] != "" && d.titleKeys[i] == d.titleKeys[j] }
 	for _, c := range d.close {
 		if joined(c.i, c.j) || skip[d.items[c.i].ID] || skip[d.items[c.j].ID] {
@@ -687,8 +623,7 @@ func (d *dupCollector) candidates(ctx context.Context, gen *abs.Client, groups [
 	return out, nil
 }
 
-// titleCandidate says why two items with the same core title are probably
-// one recording, or "" when they are not: another reader named on each,
+// titleCandidate says why two items with the same core title are probably one recording, or "" when they are not: another reader named on each,
 // another number in a series, or lengths too far apart for the evidence.
 func (d *dupCollector) titleCandidate(i, j int, fi, fj *candidateFacts) string {
 	if fi.otherReader(fj) || fi.differentBooks(fj, false) != "" {

@@ -51,8 +51,7 @@ func TestNumberingPadding(t *testing.T) {
 	}
 }
 
-// "Author/Series/01 - Title" is the other common layout: the folder the book
-// sits in is the series, not the whole path above it.
+// "Author/Series/01 - Title" is the other common layout: the folder the book sits in is the series, not the whole path above it.
 func TestNumberingReadsANestedSeriesFolder(t *testing.T) {
 	t.Parallel()
 

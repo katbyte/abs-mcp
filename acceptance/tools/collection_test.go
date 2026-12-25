@@ -70,8 +70,7 @@ func TestCollectionLifecycle(t *testing.T) {
 		t.Errorf("description = %v", edited["description"])
 	}
 
-	// all of it in one call: a description, a book in and a book out, and
-	// the answer is the collection as it then is
+	// all of it in one call: a description, a book in and a book out, and the answer is the collection as it then is
 	both := suite.Call(t, "collection_edit", map[string]any{
 		"collection": "Integration Collection", "description": "Zzyzx: three things at once",
 		"add_items": []any{"Leviathan Wakes"}, "remove_items": []any{"Second Foundation"},

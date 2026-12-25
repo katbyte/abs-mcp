@@ -12,8 +12,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// wholeWithFiles is a book fetched whole, holding the files named, each by
-// its path in the book's folder.
+// wholeWithFiles is a book fetched whole, holding the files named, each by its path in the book's folder.
 func wholeWithFiles(t *testing.T, id, title string, files ...string) string {
 	t.Helper()
 
@@ -47,8 +46,7 @@ func nameLists(f *fakeABS, authors, series, narrators string) {
 	f.json("GET /api/libraries/"+libID+"/narrators", `{"narrators":[`+narrators+`]}`)
 }
 
-// whitespaceRows reads audit_whitespace's rows keyed where|problem|what, what
-// being the value of a name row or the id of an item's.
+// whitespaceRows reads audit_whitespace's rows keyed where|problem|what, what being the value of a name row or the id of an item's.
 func whitespaceRows(t *testing.T, out map[string]any) (rows map[string]map[string]any, order []string) {
 	t.Helper()
 
@@ -67,10 +65,8 @@ func whitespaceRows(t *testing.T, out map[string]any) (rows map[string]map[strin
 	return rows, order
 }
 
-// The shapes the zbooks sort found on the real library: double spaces in
-// folders where a renamer dropped something, in audio file names, a space
-// before a look-alike colon and before the extension, a title with a double
-// space, and names read from the library's own lists, a comma in a name
+// The shapes the zbooks sort found on the real library: double spaces in folders where a renamer dropped something, in audio file names, a space
+// before a look-alike colon and before the extension, a title with a double space, and names read from the library's own lists, a comma in a name
 // kept whole. The ideographic space in a Japanese title is left alone.
 func TestAuditWhitespace(t *testing.T) {
 	t.Parallel()
@@ -87,8 +83,7 @@ func TestAuditWhitespace(t *testing.T) {
 		shelved("manager", "Camille Fournier/The Manager's Path", "The Manager's Path", "Camille Fournier", 3600, "", ""),
 		shelved("rascal", "Hajime Kamoshida/Rascal Does Not Dream of a Dreaming Girl", "Rascal Does Not Dream of, Vol. 06:  a Dreaming Girl", "Hajime Kamoshida", 3600, "", ""),
 		shelved("haruhi", "谷川流/"+haruhi, haruhi, "谷川流", 3600, "", ""),
-		// the listing joins names with ", ": read from it, these would be
-		// cut at the comma; the lists below carry them whole
+		// the listing joins names with ", ": read from it, these would be cut at the comma; the lists below carry them whole
 		shelved("sand1", "Brandon Sanderson/Mistborn - 01 - The Final Empire", "The Final Empire", "Brandon  Sanderson", 3600, `"narratorName":"Jane  Doe, Ph.D.","seriesName":"Chronicles  of Amber, The #1"`, ""),
 		`{"id":"eric","libraryId":"`+libID+`","mediaType":"book","relPath":"Discworld - 09 - Eric .m4b","isFile":true,"media":{"metadata":{"title":"Eric","authorName":"Terry Pratchett"},"duration":3600}}`,
 	)
@@ -212,8 +207,7 @@ func TestAuditWhitespace(t *testing.T) {
 		t.Errorf("title row fix = %v", row["fix"])
 	}
 
-	// audit_all counts the titles, names and folders, and the files only
-	// with deep
+	// audit_all counts the titles, names and folders, and the files only with deep
 	all, err := call("audit_all", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -244,9 +238,8 @@ func TestAuditWhitespace(t *testing.T) {
 	}
 }
 
-// What the review found: a suggestion that is already taken, files in a
-// disc folder, a record whose folder is gone, one folder name under two
-// library folders, a podcast's author, and a name with nothing left.
+// What the review found: a suggestion that is already taken, files in a disc folder, a record whose folder is gone, one folder name under two library
+// folders, a podcast's author, and a name with nothing left.
 func TestAuditWhitespaceTakenDiscsAndGone(t *testing.T) {
 	t.Parallel()
 
@@ -329,8 +322,7 @@ func TestAuditWhitespaceTakenDiscsAndGone(t *testing.T) {
 			t.Errorf("a record whose folder is gone gave a folder row: %v", folders[k])
 		}
 	}
-	// the disc folders are folders, each once, and their files are read
-	// by their path in the book
+	// the disc folders are folders, each once, and their files are read by their path in the book
 	for _, disc := range []string{"Disc 1 ", "Disc 2 "} {
 		if row := folders["Ken Follett/The Pillars of the Earth/"+disc+"|edge_space"]; row == nil || str(t, row["suggest"]) != strings.TrimSpace(disc) {
 			t.Errorf("disc folder %q = %v", disc, row)
@@ -343,8 +335,7 @@ func TestAuditWhitespaceTakenDiscsAndGone(t *testing.T) {
 	if examples := strs(t, ext["examples"]); !slices.Equal(examples, []string{"␣.m4b", "01 - Intro␣.mp3", "Chapter 1␣.mp3␣"}) {
 		t.Errorf("examples = %v, want the first three by their path in the book", examples)
 	}
-	// six files in three disc folders, two names each: six files, shown
-	// by their path, not two by their bare name
+	// six files in three disc folders, two names each: six files, shown by their path, not two by their bare name
 	if row := files["discs2|space_before_extension"]; row == nil || num(t, row["files"]) != 6 || str(t, row["text"]) != "Disc 1␣/Track 01␣.mp3" {
 		t.Errorf("files in disc folders = %v, want 6 of them, by their path", row)
 	}
@@ -387,8 +378,7 @@ func TestAuditWhitespacePodcastAuthor(t *testing.T) {
 	}
 }
 
-// One name at a time: which problems, the spaces made visible, the name put
-// right.
+// One name at a time: which problems, the spaces made visible, the name put right.
 func TestWhitespaceProblems(t *testing.T) {
 	t.Parallel()
 
@@ -431,8 +421,7 @@ func TestWhitespaceProblems(t *testing.T) {
 	}
 }
 
-// A name put right has nothing left to put right: every suggestion checked
-// again comes back clean.
+// A name put right has nothing left to put right: every suggestion checked again comes back clean.
 func TestWhitespaceFixedIsClean(t *testing.T) {
 	t.Parallel()
 
@@ -455,8 +444,7 @@ func TestWhitespaceFixedIsClean(t *testing.T) {
 	}
 }
 
-// A library that hides one-book series leaves them out of its series list:
-// the audit reads them from the books, fetched whole for the series record,
+// A library that hides one-book series leaves them out of its series list: the audit reads them from the books, fetched whole for the series record,
 // id and all.
 func TestAuditWhitespaceReadsSeriesTheListHides(t *testing.T) {
 	t.Parallel()
@@ -482,8 +470,7 @@ func TestAuditWhitespaceReadsSeriesTheListHides(t *testing.T) {
 	}
 }
 
-// Two books that are one file each, beside each other, put right to one
-// name: a plain rename of one then the other would overwrite the first.
+// Two books that are one file each, beside each other, put right to one name: a plain rename of one then the other would overwrite the first.
 func TestAuditWhitespaceSingleFilesPutRightToOneName(t *testing.T) {
 	t.Parallel()
 
@@ -515,8 +502,7 @@ func TestAuditWhitespaceSingleFilesPutRightToOneName(t *testing.T) {
 	}
 }
 
-// A folder or file name that starts with a dot once its spaces go is given
-// no suggestion: the server skips a name starting with a dot, and the book
+// A folder or file name that starts with a dot once its spaces go is given no suggestion: the server skips a name starting with a dot, and the book
 // would vanish. A title may start with one, ".hack//Sign".
 func TestWhitespaceFixedNeverHides(t *testing.T) {
 	t.Parallel()
@@ -534,9 +520,8 @@ func TestWhitespaceFixedNeverHides(t *testing.T) {
 	}
 }
 
-// A hidden one-book series spelled like a listed one but for a space is found
-// by the book, not missed because the listing trims its name; and a book read
-// whole for its files is not read again for its series.
+// A hidden one-book series spelled like a listed one but for a space is found by the book, not missed because the listing trims its name; and a book
+// read whole for its files is not read again for its series.
 func TestAuditWhitespaceHiddenSeriesBesideItsTwin(t *testing.T) {
 	t.Parallel()
 
@@ -568,8 +553,7 @@ func TestAuditWhitespaceHiddenSeriesBesideItsTwin(t *testing.T) {
 	}
 }
 
-// Only a book whose series, as the listing joins them, show a space out of
-// place is read whole for a hidden series: without deep the books are not
+// Only a book whose series, as the listing joins them, show a space out of place is read whole for a hidden series: without deep the books are not
 // read for their files, and a tidy hidden series needs no read at all.
 func TestAuditWhitespaceReadsOnlySpacedHiddenSeries(t *testing.T) {
 	t.Parallel()

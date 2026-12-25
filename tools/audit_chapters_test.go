@@ -9,8 +9,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// chaptered is a whole book with its chapters, each running to the next's
-// start and the last to end.
+// chaptered is a whole book with its chapters, each running to the next's start and the last to end.
 func chaptered(duration float64, starts ...float64) *abs.LibraryItemExpanded {
 	it := &abs.LibraryItemExpanded{Id: "b1", MediaType: "book", RelPath: "A/Book", Media: &abs.LibraryItemExpandedMedia{Duration: duration, Metadata: &abs.LibraryItemExpandedMediaMetadata{Title: "Book"}}}
 	for i, s := range starts {
@@ -23,8 +22,7 @@ func chaptered(duration float64, starts ...float64) *abs.LibraryItemExpanded {
 	return it
 }
 
-// Each problem has a case that trips it and one just inside its tolerance
-// that does not, so a threshold cannot drift into flagging every book or
+// Each problem has a case that trips it and one just inside its tolerance that does not, so a threshold cannot drift into flagging every book or
 // none.
 func TestChapterProblems(t *testing.T) {
 	t.Parallel()
@@ -108,8 +106,7 @@ func TestChapterProblems(t *testing.T) {
 	}
 }
 
-// audit_chapters fetches the books with chapters and no others, reports them
-// by problem, worst first, and audit_all counts what it reports.
+// audit_chapters fetches the books with chapters and no others, reports them by problem, worst first, and audit_all counts what it reports.
 func TestAuditChaptersFetchesOnlyChapteredBooks(t *testing.T) {
 	t.Parallel()
 
@@ -177,8 +174,7 @@ func TestAuditChaptersFetchesOnlyChapteredBooks(t *testing.T) {
 		t.Errorf("audit_all deep counts audit_chapters %d, want the 2 it reports: %v", found, all["audits"])
 	}
 
-	// without deep it reads nothing more than the listing: the one chapter over
-	// a long book is counted from that, and partial says what was left out
+	// without deep it reads nothing more than the listing: the one chapter over a long book is counted from that, and partial says what was left out
 	fetched = len(f.requests("/api/items/batch/get")) - fetched
 	before := len(f.requests("/api/items/batch/get"))
 	if all, err = call("audit_all", nil); err != nil {
@@ -196,9 +192,8 @@ func TestAuditChaptersFetchesOnlyChapteredBooks(t *testing.T) {
 	}
 }
 
-// fit keeps the book's own chapters: those past the end go, the last ends at
-// the end of the audio. It is refused beside a list or an asin, and on a list
-// out of order, before anything is sent.
+// fit keeps the book's own chapters: those past the end go, the last ends at the end of the audio. It is refused beside a list or an asin, and on a
+// list out of order, before anything is sent.
 func TestItemChaptersSetFit(t *testing.T) {
 	t.Parallel()
 

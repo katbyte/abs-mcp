@@ -14,8 +14,7 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// A podcast library's listing ignores the missing filters and answers with
-// every podcast, so a filtered count there was every podcast in it.
+// A podcast library's listing ignores the missing filters and answers with every podcast, so a filtered count there was every podcast in it.
 func TestAuditMissingSweepsAPodcastLibrary(t *testing.T) {
 	t.Parallel()
 
@@ -47,8 +46,7 @@ func TestAuditMissingSweepsAPodcastLibrary(t *testing.T) {
 	}
 }
 
-// norm kept only what it could fold to ASCII, so a Russian or Japanese name
-// was nothing at all: every such folder disagreed with its title, and two
+// norm kept only what it could fold to ASCII, so a Russian or Japanese name was nothing at all: every such folder disagreed with its title, and two
 // Japanese tags read as one.
 func TestNormKeepsOtherScripts(t *testing.T) {
 	t.Parallel()
@@ -72,8 +70,7 @@ func TestNormKeepsOtherScripts(t *testing.T) {
 	}
 }
 
-// lastEpisodeCheck is stamped on every check whatever it finds, so a show
-// that ended a year ago and is checked daily was never stale.
+// lastEpisodeCheck is stamped on every check whatever it finds, so a show that ended a year ago and is checked daily was never stale.
 func TestStaleFeedReadsTheNewestEpisode(t *testing.T) {
 	t.Parallel()
 
@@ -130,8 +127,7 @@ func TestStaleFeedReadsTheNewestEpisode(t *testing.T) {
 	}
 }
 
-// A description that opens with a credit is a credit line only when that is
-// about all it is.
+// A description that opens with a credit is a credit line only when that is about all it is.
 func TestStubDescriptionLongCredit(t *testing.T) {
 	t.Parallel()
 
@@ -143,8 +139,7 @@ func TestStubDescriptionLongCredit(t *testing.T) {
 	}
 }
 
-// Ties broke on map order, so two runs over the same library read
-// differently.
+// Ties broke on map order, so two runs over the same library read differently.
 func TestAuditOrderIsStable(t *testing.T) {
 	t.Parallel()
 
@@ -176,9 +171,8 @@ func TestAuditOrderIsStable(t *testing.T) {
 	}
 }
 
-// A rule to leave out is named as it is listed, give or take case and
-// spaces, and a name that is no rule stops the server: left on in silence, a
-// typo would look like a switch that does nothing.
+// A rule to leave out is named as it is listed, give or take case and spaces, and a name that is no rule stops the server: left on in silence, a typo
+// would look like a switch that does nothing.
 func TestAuditSkips(t *testing.T) {
 	t.Parallel()
 
@@ -242,8 +236,7 @@ func TestAuditDescriptionsSayWhatTheCodeDoes(t *testing.T) {
 	}
 }
 
-// audit_all called a book audit clean over podcasts, and the podcast audits
-// clean over books, and gave no reason for anything it left out.
+// audit_all called a book audit clean over podcasts, and the podcast audits clean over books, and gave no reason for anything it left out.
 func TestAuditAllSaysWhatDoesNotApply(t *testing.T) {
 	t.Parallel()
 
@@ -345,9 +338,8 @@ func TestAuditLimitIsCapped(t *testing.T) {
 	}
 }
 
-// A worklist stays at its limit across libraries, and the request for a
-// library whose findings are not wanted still asks for one row rather than
-// no limit at all, which the server reads as everything.
+// A worklist stays at its limit across libraries, and the request for a library whose findings are not wanted still asks for one row rather than no
+// limit at all, which the server reads as everything.
 func TestAuditMissingLimitHoldsAcrossLibraries(t *testing.T) {
 	t.Parallel()
 
@@ -367,8 +359,7 @@ func TestAuditMissingLimitHoldsAcrossLibraries(t *testing.T) {
 	if got := list(t, out["findings"]); len(got) != 1 {
 		t.Errorf("findings = %d, want the limit of 1", len(got))
 	}
-	// the second library is asked twice: once for its size, once filtered,
-	// and the filtered request carries the limit
+	// the second library is asked twice: once for its size, once filtered, and the filtered request carries the limit
 	var filtered []request
 	for _, r := range f.requests("/api/libraries/" + otherLibID + "/items") {
 		if strings.Contains(r.Query, "filter=") {
@@ -380,9 +371,8 @@ func TestAuditMissingLimitHoldsAcrossLibraries(t *testing.T) {
 	}
 }
 
-// audit_all agrees with the individual tools on the same library, covers the
-// cross-item audits too, and names the two it leaves out unless asked to go
-// deep.
+// audit_all agrees with the individual tools on the same library, covers the cross-item audits too, and names the two it leaves out unless asked to
+// go deep.
 func TestAuditAllMatchesTheAudits(t *testing.T) {
 	t.Parallel()
 
@@ -477,9 +467,8 @@ func TestAuditAllMatchesTheAudits(t *testing.T) {
 	}
 }
 
-// An audit the server can filter for reports the library's size as scanned,
-// not the number of hits, and a check that never fires for a podcast does not
-// ask a podcast library with a book filter it does not know.
+// An audit the server can filter for reports the library's size as scanned, not the number of hits, and a check that never fires for a podcast does
+// not ask a podcast library with a book filter it does not know.
 func TestNativeAuditCountsTheLibrary(t *testing.T) {
 	t.Parallel()
 
@@ -547,8 +536,7 @@ func TestStubDescription(t *testing.T) {
 	}
 }
 
-// Accented letters fold to their plain spelling rather than vanishing, so a
-// record and a biography that disagree only on an ø are the same name.
+// Accented letters fold to their plain spelling rather than vanishing, so a record and a biography that disagree only on an ø are the same name.
 func TestNormFoldsAccents(t *testing.T) {
 	t.Parallel()
 
@@ -588,8 +576,7 @@ func TestAuditChecks(t *testing.T) {
 	if _, bad := auditChecksByName["chapters"](book(abs.LibraryItemMinifiedMediaMetadata{}, abs.LibraryItemMinifiedMedia{Duration: 3600})); bad {
 		t.Error("chapters: short book flagged")
 	}
-	// one chapter across a long book is as unnavigable as none, and the
-	// chapters check treats any chapter count above zero as fine: audit_chapters
+	// one chapter across a long book is as unnavigable as none, and the chapters check treats any chapter count above zero as fine: audit_chapters
 	// reports it, from the whole book (TestChapterProblems)
 	if _, bad := auditChecksByName["chapters"](book(abs.LibraryItemMinifiedMediaMetadata{}, abs.LibraryItemMinifiedMedia{Duration: 3 * 3600, NumChapters: 1})); bad {
 		t.Error("chapters: a book with one chapter flagged as having none")
@@ -627,8 +614,7 @@ func TestAuditChecks(t *testing.T) {
 func TestSeriesSequences(t *testing.T) {
 	t.Parallel()
 
-	// items as a series-filtered query returns them: the series listing has no
-	// sequence numbers at all
+	// items as a series-filtered query returns them: the series listing has no sequence numbers at all
 	listed := func(series abs.SeriesID, seq string) abs.LibraryItemMinified {
 		return abs.LibraryItemMinified{Media: &abs.LibraryItemMinifiedMedia{Metadata: &abs.LibraryItemMinifiedMediaMetadata{Series: &abs.SeriesMinimal{Id: series, Sequence: seq}}}}
 	}
@@ -670,9 +656,8 @@ func TestSeriesSequences(t *testing.T) {
 	}
 }
 
-// norm and lastFirstMatch carry the folder-vs-metadata heuristic for the path
-// audit. They are pure string logic with real branching, and enumerating the
-// shapes here is far cheaper than staging folders on a real server.
+// norm and lastFirstMatch carry the folder-vs-metadata heuristic for the path audit. They are pure string logic with real branching, and enumerating
+// the shapes here is far cheaper than staging folders on a real server.
 func TestNorm(t *testing.T) {
 	t.Parallel()
 
@@ -714,9 +699,8 @@ func TestLastFirstMatch(t *testing.T) {
 	}
 }
 
-// Every audit must have a case that trips it and a case that does not, so a
-// predicate cannot silently degenerate into "flags everything" (which is how
-// audit_series_gaps shipped broken) or "flags nothing".
+// Every audit must have a case that trips it and a case that does not, so a predicate cannot silently degenerate into "flags everything" (which is
+// how audit_series_gaps shipped broken) or "flags nothing".
 func TestEveryAuditTripsAndClears(t *testing.T) {
 	t.Parallel()
 
@@ -819,8 +803,7 @@ func TestEveryAuditTripsAndClears(t *testing.T) {
 	}
 }
 
-// audit_all must cover every audit that has a per-item predicate, or a library
-// could look clean while an audit it never ran has findings.
+// audit_all must cover every audit that has a per-item predicate, or a library could look clean while an audit it never ran has findings.
 func TestAuditSpecsAreComplete(t *testing.T) {
 	t.Parallel()
 
@@ -843,8 +826,7 @@ func TestAuditSpecsAreComplete(t *testing.T) {
 		}
 		byCheck[field] = "audit_missing"
 	}
-	// the one per-item check that lives inside a wider audit rather than a
-	// spec of its own
+	// the one per-item check that lives inside a wider audit rather than a spec of its own
 	if prev, dup := byCheck["author_as_title"]; dup {
 		t.Errorf("check author_as_title is exposed by both %s and audit_authors", prev)
 	}
@@ -863,8 +845,7 @@ func TestAuditSpecsAreComplete(t *testing.T) {
 	}
 }
 
-// audit_all must name every audit, as run, skipped or not applicable. The
-// ones with no per-item predicate (audit_chapters needs the whole book) are
+// audit_all must name every audit, as run, skipped or not applicable. The ones with no per-item predicate (audit_chapters needs the whole book) are
 // listed in it by hand, and one left off would never be counted.
 func TestAuditAllNamesEveryAudit(t *testing.T) {
 	t.Parallel()

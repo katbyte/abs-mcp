@@ -34,8 +34,7 @@ func progressOf(p *abs.MediaProgress) *progressSummary {
 	}
 }
 
-// itemSummary is the trimmed view returned by list/search tools: enough to
-// identify a book or podcast and judge its metadata without the full payload
+// itemSummary is the trimmed view returned by list/search tools: enough to identify a book or podcast and judge its metadata without the full payload
 // (an expanded item carries every audio file, track and chapter).
 type itemSummary struct {
 	ID        string           `json:"id"`
@@ -110,8 +109,8 @@ func summarize(it *abs.LibraryItemMinified) itemSummary {
 	return s
 }
 
-// summarizeWhole is the summary of an item fetched whole: the list's summary, its counts taken from the files and episodes where the record
-// has none, and the API key user's progress in it.
+// summarizeWhole is the summary of an item fetched whole: the list's summary, its counts taken from the files and episodes where the record has none,
+// and the API key user's progress in it.
 func summarizeWhole(it *abs.LibraryItemExpanded) itemSummary {
 	filledExpanded(it)
 	m := it.Minified()

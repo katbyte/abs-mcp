@@ -1,5 +1,5 @@
-// Package cli implements the abs-mcp command line interface: the cobra commands, flag and
-// config handling, and the MCP server exposing Audiobookshelf library tools to AI clients.
+// Package cli implements the abs-mcp command line interface: the cobra commands, flag and config handling, and the MCP server exposing Audiobookshelf
+// library tools to AI clients.
 package cli
 
 import (

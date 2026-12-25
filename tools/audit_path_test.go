@@ -9,9 +9,8 @@ import (
 	"github.com/katbyte/abs-mcp/sdk/abs"
 )
 
-// Every row is a folder seen on a real library on 2026-09-13, with what the
-// metadata said. The first block was reported by the audit and was fine; the
-// second block is what the audit is for.
+// Every row is a folder seen on a real library on 2026-09-13, with what the metadata said. The first block was reported by the audit and was fine;
+// the second block is what the audit is for.
 func TestCheckPathStyles(t *testing.T) {
 	t.Parallel()
 
@@ -90,8 +89,7 @@ func TestCheckPathStyles(t *testing.T) {
 	}
 }
 
-// A folder's year is a first printing's or a recording's, and the book's year
-// is never earlier than either; later is what a first printing's folder
+// A folder's year is a first printing's or a recording's, and the book's year is never earlier than either; later is what a first printing's folder
 // looks like.
 func TestCheckPathYear(t *testing.T) {
 	t.Parallel()
@@ -139,10 +137,8 @@ func TestCheckPathYear(t *testing.T) {
 	}
 }
 
-// A book the record places in a series is in a path that says so, the book
-// the series is named after included. Most rows are folders seen on a real
-// library on 2026-10-09 with the series its records gave, written the way a
-// listing writes them.
+// A book the record places in a series is in a path that says so, the book the series is named after included. Most rows are folders seen on a real
+// library on 2026-10-09 with the series its records gave, written the way a listing writes them.
 func TestCheckPathSeries(t *testing.T) {
 	t.Parallel()
 
@@ -223,8 +219,7 @@ func TestCheckPathSeries(t *testing.T) {
 	}
 }
 
-// A server told to leave the series rule out reports none of it, and still
-// reports what is a mistake under any way of filing.
+// A server told to leave the series rule out reports none of it, and still reports what is a mistake under any way of filing.
 func TestPathRulesLeaveSeriesOut(t *testing.T) {
 	t.Parallel()
 
@@ -253,8 +248,7 @@ func TestPathRulesLeaveSeriesOut(t *testing.T) {
 	}
 }
 
-// The setting reaches both tools that run the check, and audit_path's own
-// account of itself.
+// The setting reaches both tools that run the check, and audit_path's own account of itself.
 func TestAuditPathSeriesRuleIsTheServers(t *testing.T) {
 	t.Parallel()
 
@@ -320,8 +314,7 @@ func TestAuditPathSeriesRuleIsTheServers(t *testing.T) {
 	}
 }
 
-// A listing writes a book's series on one line, and only the ones with a
-// place in them are wanted.
+// A listing writes a book's series on one line, and only the ones with a place in them are wanted.
 func TestPlacedSeries(t *testing.T) {
 	t.Parallel()
 
@@ -405,8 +398,7 @@ func TestCheckFiles(t *testing.T) {
 	}
 }
 
-// A book wrongly matched to "It" passed in a folder called "The Institute":
-// the letters are there, the word is not.
+// A book wrongly matched to "It" passed in a folder called "The Institute": the letters are there, the word is not.
 func TestPathAgreesWordForWord(t *testing.T) {
 	t.Parallel()
 

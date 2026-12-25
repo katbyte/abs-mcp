@@ -10,21 +10,15 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// audit_authors is everything wrong with authors, in three parts, the way
-// audit_narrators covers narrators.
+// audit_authors is everything wrong with authors, in three parts, the way audit_narrators covers narrators.
 //
-// Items: a book whose author field holds its title, the import mistake that
-// also creates a bogus author record.
+// Items: a book whose author field holds its title, the import mistake that also creates a bogus author record.
 //
-// Records: authors never matched to Audible (no asin), with no photo, with no
-// books (what a wrong match parked under a new name, or a narrator who was
-// once credited as an author, leaves behind), and whose biography reads as
-// someone else's. The last one is how a name lookup that tolerates a few
-// letters shows up after the fact: Sarah Diemer's record opened "Sarah Miller
-// began writing", Reba Buhr's "Reba Bale writes", and nothing said so.
+// Records: authors never matched to Audible (no asin), with no photo, with no books (what a wrong match parked under a new name, or a narrator who
+// was once credited as an author, leaves behind), and whose biography reads as someone else's. The last one is how a name lookup that tolerates a few
+// letters shows up after the fact: Sarah Diemer's record opened "Sarah Miller began writing", Reba Buhr's "Reba Bale writes", and nothing said so.
 //
-// Names: the spelling detectors over the author records themselves, since a
-// variant spelling of an author is a second record ("C Z Dunn" beside
+// Names: the spelling detectors over the author records themselves, since a variant spelling of an author is a second record ("C Z Dunn" beside
 // "Christian Dunn"), merged by renaming one onto the other.
 
 type authorItemFinding struct {
@@ -61,17 +55,14 @@ type authorsOut struct {
 	Names          []vocabGroup          `json:"names"           jsonschema:"author records that are one another spelled differently, cut short, or a typo apart: merge with author_edit name= or metadata_rename field=authors"`
 }
 
-// leadingName matches a description that opens with a person's name, the way
-// third-person biographies do ("Sarah Miller began writing").
+// leadingName matches a description that opens with a person's name, the way third-person biographies do ("Sarah Miller began writing").
 var leadingName = regexp.MustCompile(`^\s*\p{Lu}[\p{Ll}'\-]+(?: \p{Lu}\.?)* \p{Lu}[\p{Ll}'\-]+`)
 
 // possessive is the 's that makes "Foster's work" not contain the word foster.
 var possessive = regexp.MustCompile(`['’]s\b`)
 
-// bioNamesSomeoneElse reports whether an author's description reads as another
-// person's: it opens with a name, and the author's surname appears nowhere in
-// it. A first-person biography that names nobody is left alone, and so is one
-// that opens with a shouted tagline rather than a name.
+// bioNamesSomeoneElse reports whether an author's description reads as another person's: it opens with a name, and the author's surname appears
+// nowhere in it. A first-person biography that names nobody is left alone, and so is one that opens with a shouted tagline rather than a name.
 func bioNamesSomeoneElse(name, description string) bool {
 	d := plain(description)
 	if strings.TrimSpace(d) == "" || !leadingName.MatchString(d) {
@@ -96,8 +87,7 @@ func surname(name string) string {
 	return w[len(w)-1]
 }
 
-// authorRecords gathers one library's author records into out: the findings
-// and the name spellings. Podcast libraries have no authors.
+// authorRecords gathers one library's author records into out: the findings and the name spellings. Podcast libraries have no authors.
 func authorRecords(ctx context.Context, gen *abs.Client, lib *abs.Library, out *authorsOut, names spellingCounts) error {
 	if lib.IsPodcast() {
 		return nil

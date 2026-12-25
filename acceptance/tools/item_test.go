@@ -58,8 +58,7 @@ func TestItemGetUnknown(t *testing.T) {
 	}
 }
 
-// files are off by default and pulled in on request, because a real item's
-// track list is unbounded.
+// files are off by default and pulled in on request, because a real item's track list is unbounded.
 func TestItemGetFiles(t *testing.T) {
 	if bare := suite.Call(t, "item_get", map[string]any{"item": "Foundation"}); bare["track_list"] != nil {
 		t.Errorf("track_list = %v, want none unless asked for", bare["track_list"])
@@ -186,9 +185,8 @@ func TestItemRescan(t *testing.T) {
 	}
 }
 
-// no cover was ever set, so removing one is a no-op that must still succeed.
-// Removal has to be asked for: a call with nothing to set is refused rather
-// than read as "take the cover away".
+// no cover was ever set, so removing one is a no-op that must still succeed. Removal has to be asked for: a call with nothing to set is refused
+// rather than read as "take the cover away".
 func TestItemCoverRemove(t *testing.T) {
 	if msg := suite.CallErr(t, "item_cover_edit", map[string]any{"item": "A Brief History of Vice"}); msg == "" {
 		t.Error("item_cover_edit with neither url, file nor remove should be refused")
@@ -202,8 +200,7 @@ func TestItemCoverRemove(t *testing.T) {
 	}
 }
 
-// embedding rewrites the audio tags in the background; the tool waits for
-// it and reads the tags back (journey 11 follows one through a rescan).
+// embedding rewrites the audio tags in the background; the tool waits for it and reads the tags back (journey 11 follows one through a rescan).
 func TestItemEmbedMetadata(t *testing.T) {
 	keepAudioFiles(t, "A Brief History of Vice")
 	out := suite.Call(t, "item_embed_metadata", map[string]any{"item": "A Brief History of Vice", "backup": true})
@@ -223,9 +220,8 @@ func TestItemPodcastGuards(t *testing.T) {
 	}
 }
 
-// item_edit with items sends one payload per item under mediaPayload; a
-// flattened entry crashes the server outright rather than erroring, so this
-// is worth exercising against the real thing.
+// item_edit with items sends one payload per item under mediaPayload; a flattened entry crashes the server outright rather than erroring, so this is
+// worth exercising against the real thing.
 func TestItemEditMany(t *testing.T) {
 	titles := []any{"The Arms of Krupp", "A Brief History of Vice", "War Is a Racket"}
 
@@ -276,8 +272,7 @@ func TestItemEditManyValidation(t *testing.T) {
 	}
 }
 
-// One change on a book and two podcasts in a call: the shows change with the
-// book, each sent by the route an edit of one item uses, and a change they
+// One change on a book and two podcasts in a call: the shows change with the book, each sent by the route an edit of one item uses, and a change they
 // already have changes nothing.
 func TestItemEditManyWithPodcasts(t *testing.T) {
 	titles := []any{"Behind the Bastards", "War Is a Racket", "Well There's Your Problem"}
@@ -309,9 +304,8 @@ func TestItemEditManyWithPodcasts(t *testing.T) {
 	}
 }
 
-// item_get on a podcast takes three branches a book never does: the episode
-// listing, the per-episode audio files, and chapters that live on the episodes
-// rather than the item. None were covered.
+// item_get on a podcast takes three branches a book never does: the episode listing, the per-episode audio files, and chapters that live on the
+// episodes rather than the item. None were covered.
 func TestItemGetPodcast(t *testing.T) {
 	out := suite.Call(t, "item_get", map[string]any{"item": "Behind the Bastards", "files": true, "chapters": true})
 
@@ -326,8 +320,7 @@ func TestItemGetPodcast(t *testing.T) {
 		t.Errorf("episode_total = %d but %d episodes returned", total, len(episodes))
 	}
 
-	// files=true on a podcast lists the downloaded episodes' audio, which comes
-	// from a different field than a book's tracks
+	// files=true on a podcast lists the downloaded episodes' audio, which comes from a different field than a book's tracks
 	tracks := acctest.Rows(t, out["track_list"], "track_list")
 	if len(tracks) != len(episodes) {
 		t.Errorf("track_list = %d, want one per downloaded episode (%d)", len(tracks), len(episodes))
@@ -338,8 +331,7 @@ func TestItemGetPodcast(t *testing.T) {
 		}
 	}
 
-	// a podcast's chapters belong to its episodes, so the item's own list is
-	// empty rather than missing - the schema says where to look instead
+	// a podcast's chapters belong to its episodes, so the item's own list is empty rather than missing - the schema says where to look instead
 	chapters := out["chapter_list"]
 	if chapters == nil {
 		t.Error("chapter_list is absent even though chapters was asked for")
@@ -349,9 +341,8 @@ func TestItemGetPodcast(t *testing.T) {
 	}
 }
 
-// item_send_ebook lists the e-readers the key's account can send to and sends
-// the book's main ebook by the server's mail settings, which this container
-// has none of: the server's refusal is the answer.
+// item_send_ebook lists the e-readers the key's account can send to and sends the book's main ebook by the server's mail settings, which this
+// container has none of: the server's refusal is the answer.
 func TestItemSendEbook(t *testing.T) {
 	admin := adminClient(t)
 	settings, err := client.Record(admin.EmailGetSettings(ctx))

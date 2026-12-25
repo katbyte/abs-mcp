@@ -16,10 +16,8 @@ import (
 	"github.com/katbyte/pandorest/client"
 )
 
-// there is only the root account, which is also the account the API key acts
-// as. Omitting user and naming root are the same account, both read through
-// /api/me; the admin user record of someone else is the journeys' to check,
-// with accounts of their own.
+// there is only the root account, which is also the account the API key acts as. Omitting user and naming root are the same account, both read
+// through /api/me; the admin user record of someone else is the journeys' to check, with accounts of their own.
 
 func TestUserList(t *testing.T) {
 	users := acctest.Rows(t, suite.Call(t, "user_list", nil)["users"], "users")
@@ -180,8 +178,7 @@ func TestUserBookmarks(t *testing.T) {
 		t.Error("user_bookmarks with no item returned nothing")
 	}
 
-	// several in one call: one added, the one held renamed, then both removed;
-	// a removal of one that is not there changes nothing
+	// several in one call: one added, the one held renamed, then both removed; a removal of one that is not there changes nothing
 	several := suite.Call(t, "user_bookmark_edit", map[string]any{"item": "Leviathan Wakes", "add_bookmarks": []any{
 		map[string]any{"time_s": 0.5, "title": "Another bit"}, map[string]any{"time_s": 0.25, "title": "A better name"},
 	}})
@@ -203,8 +200,7 @@ func TestUserBookmarks(t *testing.T) {
 	}
 }
 
-// nothing has been played, so history and stats are the empty case - which
-// still has to decode as the right shape, by either path.
+// nothing has been played, so history and stats are the empty case - which still has to decode as the right shape, by either path.
 func TestUserHistoryAndStats(t *testing.T) {
 	for _, args := range []map[string]any{nil, {"user": "root"}} {
 		history := suite.Call(t, "user_history", args)
@@ -230,8 +226,7 @@ func TestUserHistoryAndStats(t *testing.T) {
 	}
 }
 
-// Audiobookshelf keeps a year in review only for the caller, and the caller
-// named by username is the caller: it was refused as someone else's. Asking
+// Audiobookshelf keeps a year in review only for the caller, and the caller named by username is the caller: it was refused as someone else's. Asking
 // for another account's is refused in the playback journey.
 func TestUserStatsYearByOwnName(t *testing.T) {
 	if year := suite.Call(t, "user_stats", map[string]any{"user": "root", "year": 2026}); year["user"] != "root" {
@@ -245,8 +240,7 @@ func TestUserUnknown(t *testing.T) {
 	}
 }
 
-// An account made for someone: active, with a password made for it that
-// signs in, opening only the library named; then changed - every library,
+// An account made for someone: active, with a password made for it that signs in, opening only the library named; then changed - every library,
 // upload allowed, and stopped from signing in - each change read back.
 func TestUserCreateAndEdit(t *testing.T) {
 	const name = "zzyzx-newcomer"
@@ -307,8 +301,7 @@ func TestUserCreateAndEdit(t *testing.T) {
 	}
 }
 
-// Sessions taken out of an account's history, one of the key's own and one
-// of another account's: previewed, removed, and gone from user_history.
+// Sessions taken out of an account's history, one of the key's own and one of another account's: previewed, removed, and gone from user_history.
 func TestUserHistoryRemove(t *testing.T) {
 	listener := newUser(t, "zzyzx-forgetful", abs.UserCreateRequest{})
 	lc, err := connect(listener.Token)
@@ -364,8 +357,7 @@ func TestUserHistoryRemove(t *testing.T) {
 	}
 }
 
-// A series taken off the Continue Series shelf and put back, as the account
-// then holds it.
+// A series taken off the Continue Series shelf and put back, as the account then holds it.
 func TestUserProgressSetSeries(t *testing.T) {
 	admin := adminClient(t)
 	hidden := func() bool {
@@ -390,8 +382,7 @@ func TestUserProgressSetSeries(t *testing.T) {
 	}
 }
 
-// The whole server's year, in the shape the server gives it: the seeded
-// books were all added this year.
+// The whole server's year, in the shape the server gives it: the seeded books were all added this year.
 func TestUserStatsServerYear(t *testing.T) {
 	out := suite.Call(t, "user_stats", map[string]any{"year": time.Now().Year(), "server": true})
 	if out["user"] != "every account" || acctest.DecimalOr0(out["books_added"]) < 10 || acctest.DecimalOr0(out["books"]) < acctest.DecimalOr0(out["books_added"]) || acctest.DecimalOr0(out["added_s"]) <= 0 {
@@ -402,10 +393,8 @@ func TestUserStatsServerYear(t *testing.T) {
 	}
 }
 
-// An account of another type that sees only some books: a guest kept to
-// the books carrying a tag, then kept from them, then shown every book
-// again, each as the account itself then finds the library; and made an
-// admin, which gives it no right to delete.
+// An account of another type that sees only some books: a guest kept to the books carrying a tag, then kept from them, then shown every book again,
+// each as the account itself then finds the library; and made an admin, which gives it no right to delete.
 func TestUserCreateTagsAndType(t *testing.T) {
 	const name = "zzyzx-guest"
 	admin := adminClient(t)

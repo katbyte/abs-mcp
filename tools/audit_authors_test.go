@@ -5,9 +5,8 @@ import (
 	"testing"
 )
 
-// Every author problem in one place: the item whose author is its title, the
-// records with no asin, no photo or no books, the biography that belongs to
-// someone else, and two records that are one name spelled two ways.
+// Every author problem in one place: the item whose author is its title, the records with no asin, no photo or no books, the biography that belongs
+// to someone else, and two records that are one name spelled two ways.
 func TestAuditAuthors(t *testing.T) {
 	t.Parallel()
 
@@ -55,8 +54,7 @@ func TestAuditAuthors(t *testing.T) {
 	}
 
 	records := list(t, out["records"])
-	// worst first: the wrong biography, the empty record, the unmatched one,
-	// then photos only, most books first
+	// worst first: the wrong biography, the empty record, the unmatched one, then photos only, most books first
 	wantOrder := []string{"Sarah Diemer", "Shayna Small", "Neuromancer", "Chris Wraight", "C Z Dunn"}
 	gotOrder := make([]string, 0, len(records))
 	for _, r := range records {

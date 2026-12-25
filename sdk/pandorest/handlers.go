@@ -40,8 +40,8 @@ func (a *answer) statuses() []int {
 	return slices.Compact(out)
 }
 
-// reqInfo is what one route was seen to read from its request: query parameters, body fields and uploaded files, and the records its
-// middleware attaches, such as req.libraryItem.
+// reqInfo is what one route was seen to read from its request: query parameters, body fields and uploaded files, and the records its middleware
+// attaches, such as req.libraryItem.
 type reqInfo struct {
 	query     []string
 	numbers   map[string]string   // the query parameters the code turns into numbers, each "integer" or "number"
@@ -56,8 +56,8 @@ type reqInfo struct {
 	reached    []reqUse
 }
 
-// reqUse is a function given the request, or its query, body or files on their own, under the name it gives it, read afterwards for
-// every parameter it takes.
+// reqUse is a function given the request, or its query, body or files on their own, under the name it gives it, read afterwards for every parameter
+// it takes.
 type reqUse struct {
 	body []js.IStmt
 	name string
@@ -107,8 +107,8 @@ func (e *evaluator) analyze(r *route) (*answer, *reqInfo) {
 	return ans, req
 }
 
-// readRequest finds every query parameter, body field and upload a function reads from the request, by reading its code rather than
-// running it, so a name read only on a path the run did not follow is still found.
+// readRequest finds every query parameter, body field and upload a function reads from the request, by reading its code rather than running it, so a
+// name read only on a path the run did not follow is still found.
 func readRequest(use reqUse, req *reqInfo) {
 	// names given the request's query or body whole, const payload = req.body, whose fields are the request's
 	aliases := map[string]string{}
@@ -136,8 +136,8 @@ func readRequest(use reqUse, req *reqInfo) {
 		}
 	}
 
-	// names given one value of the request, const { mediaItemType } = req.body or let orderKey = req.query.sort || 'updatedAt', by "query sort",
-	// and names given a list of text written out, for the values a check of the one against the other allows
+	// names given one value of the request, const { mediaItemType } = req.body or let orderKey = req.query.sort || 'updatedAt', by "query sort", and
+	// names given a list of text written out, for the values a check of the one against the other allows
 	reads := map[string]string{}
 	lists := map[string][]string{}
 
@@ -371,9 +371,9 @@ func queryName(x js.IExpr, from func(js.IExpr, string) bool) string {
 	return ""
 }
 
-// numberCall is the type of number a call of the function named makes of text: every number Audiobookshelf reads from a query is whole,
-// a page, a limit, a folder depth or a start time in seconds, and parseFloat, which it never uses, is the one way to ask for a fraction.
-// toNumber is its own helper.
+// numberCall is the type of number a call of the function named makes of text: every number Audiobookshelf reads from a query is whole, a page, a
+// limit, a folder depth or a start time in seconds, and parseFloat, which it never uses, is the one way to ask for a fraction. toNumber is its own
+// helper.
 func numberCall(name string) string {
 	switch name {
 	case "Number", "parseInt", "isNaN", "toNumber":

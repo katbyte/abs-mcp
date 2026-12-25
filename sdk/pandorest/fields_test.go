@@ -73,8 +73,8 @@ func TestApplyQueries(t *testing.T) {
 	}
 }
 
-// A route stated as text answers text at 200 whatever the scan found there, and leaves its other answers be; a route the document does not
-// have, or one with no 200, is reported.
+// A route stated as text answers text at 200 whatever the scan found there, and leaves its other answers be; a route the document does not have, or
+// one with no 200, is reported.
 func TestApplyText(t *testing.T) {
 	t.Parallel()
 
@@ -96,8 +96,7 @@ func TestApplyText(t *testing.T) {
 	}
 }
 
-// A ranged route gets a Range header once and a 206 carrying what its 200 does; a route the document does not have, or one with no 200, is
-// reported.
+// A ranged route gets a Range header once and a 206 carrying what its 200 does; a route the document does not have, or one with no 200, is reported.
 func TestApplyRanges(t *testing.T) {
 	t.Parallel()
 

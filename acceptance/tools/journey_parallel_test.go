@@ -1,9 +1,7 @@
 //go:build acceptance
 
-// Journey 13: calls made at once. A client sends one turn's tool calls
-// together and the MCP server runs them together, so two edits of one record
-// overlap: every change each call asked for has to be there afterwards, not
-// only the last one to land.
+// Journey 13: calls made at once. A client sends one turn's tool calls together and the MCP server runs them together, so two edits of one record
+// overlap: every change each call asked for has to be there afterwards, not only the last one to land.
 package tools_test
 
 import (

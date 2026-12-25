@@ -8,8 +8,7 @@ import (
 	"testing"
 )
 
-// user_create sends an active account with the permissions asked for and the
-// libraries named, makes a password when none is given, and reads the
+// user_create sends an active account with the permissions asked for and the libraries named, makes a password when none is given, and reads the
 // account back; the server makes one inactive unless told.
 func TestUserCreate(t *testing.T) {
 	t.Parallel()
@@ -51,8 +50,7 @@ func TestUserCreate(t *testing.T) {
 	}
 }
 
-// What the server did not keep is an error naming it, and what cannot be
-// asked for is refused before anything is sent.
+// What the server did not keep is an error naming it, and what cannot be asked for is refused before anything is sent.
 func TestUserCreateChecks(t *testing.T) {
 	t.Parallel()
 
@@ -83,8 +81,7 @@ func TestUserCreateChecks(t *testing.T) {
 	wantErr(t, "a permission not kept", err, "reader was made, but", "delete is false")
 }
 
-// user_edit sends only what is given, the libraries beside a permissions
-// object the server needs to take them, and holds the answer to it.
+// user_edit sends only what is given, the libraries beside a permissions object the server needs to take them, and holds the answer to it.
 func TestUserEdit(t *testing.T) {
 	t.Parallel()
 

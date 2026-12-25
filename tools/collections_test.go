@@ -11,8 +11,7 @@ import (
 	"testing"
 )
 
-// The same for collections, which the server does not delete when emptied,
-// and which refuse a book from another library or a podcast by name.
+// The same for collections, which the server does not delete when emptied, and which refuse a book from another library or a podcast by name.
 func TestCollectionEditReportsWhatChanged(t *testing.T) {
 	t.Parallel()
 
@@ -49,8 +48,7 @@ func TestCollectionEditReportsWhatChanged(t *testing.T) {
 	}
 }
 
-// Deleting a collection, which every account shares, or a playlist is a
-// delete: registered only with --enable-delete and marked destructive, in the
+// Deleting a collection, which every account shares, or a playlist is a delete: registered only with --enable-delete and marked destructive, in the
 // organise set with the rest of the grouping tools.
 func TestListDeletesAreDeleteTools(t *testing.T) {
 	t.Parallel()
@@ -75,8 +73,7 @@ func TestListDeletesAreDeleteTools(t *testing.T) {
 	}
 }
 
-// A delete is read back rather than trusted: gone from the list is deleted,
-// and one the server still lists is an error.
+// A delete is read back rather than trusted: gone from the list is deleted, and one the server still lists is an error.
 func TestListDeletesAreReadBack(t *testing.T) {
 	t.Parallel()
 
@@ -122,8 +119,7 @@ func TestListDeletesAreReadBack(t *testing.T) {
 	}
 }
 
-// A rename to spaces is refused: it would leave a collection or playlist no
-// name can reach. A name with spaces round it is sent trimmed.
+// A rename to spaces is refused: it would leave a collection or playlist no name can reach. A name with spaces round it is sent trimmed.
 func TestBlankNamesAreRefused(t *testing.T) {
 	t.Parallel()
 
@@ -167,9 +163,8 @@ func TestBlankNamesAreRefused(t *testing.T) {
 	}
 }
 
-// One call renames a collection, adds a book and takes one out, each by its
-// own route, and answers the collection as it then is. A book both added and
-// removed is refused before anything is sent.
+// One call renames a collection, adds a book and takes one out, each by its own route, and answers the collection as it then is. A book both added
+// and removed is refused before anything is sent.
 func TestCollectionEditDoesSeveralThingsAtOnce(t *testing.T) {
 	t.Parallel()
 

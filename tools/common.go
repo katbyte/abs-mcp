@@ -40,9 +40,8 @@ func fmtDuration(seconds float64) string {
 	}
 }
 
-// wholeSec rounds seconds for a length, position or total in an answer: the
-// server's fractions of a second there are noise. Chapter and bookmark times
-// stay as the server has them, since they are passed back and compared.
+// wholeSec rounds seconds for a length, position or total in an answer: the server's fractions of a second there are noise. Chapter and bookmark
+// times stay as the server has them, since they are passed back and compared.
 func wholeSec(seconds float64) int { return int(math.Round(seconds)) }
 
 // fmtTime is a time as RFC3339, in UTC, empty when unset.
@@ -87,8 +86,7 @@ func plain(s string) string {
 
 var uuidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
-// looksLikeID reports whether s is an Audiobookshelf uuid (or a legacy
-// "li_xxx" id).
+// looksLikeID reports whether s is an Audiobookshelf uuid (or a legacy "li_xxx" id).
 func looksLikeID(s string) bool {
 	return uuidRe.MatchString(s) || strings.HasPrefix(s, "li_")
 }
@@ -155,8 +153,8 @@ func resolveLibraries(ctx context.Context, gen *abs.Client, nameOrID string) ([]
 	return libs[i : i+1], nil
 }
 
-// pickLibrary finds one library by id or name. Audiobookshelf lets two libraries share a name, so a name more than one has is refused with
-// their ids, rather than settled by whichever the server lists first.
+// pickLibrary finds one library by id or name. Audiobookshelf lets two libraries share a name, so a name more than one has is refused with their ids,
+// rather than settled by whichever the server lists first.
 func pickLibrary(libs []abs.Library, nameOrID string) (int, error) {
 	nameOrID = strings.TrimSpace(nameOrID)
 	var named []int
@@ -192,16 +190,16 @@ func libraryNames(libs []abs.Library) string {
 	return strings.Join(names, ", ")
 }
 
-// resolveItem finds a library item by id, or by title searched across the library given, or every library when none is. A title must match
-// exactly one item, or be part of exactly one title when none matches whole; otherwise the candidates are listed in the error so the caller
-// can pick an id. It is for the tools that only read: see resolveItemToChange for the rest.
+// resolveItem finds a library item by id, or by title searched across the library given, or every library when none is. A title must match exactly
+// one item, or be part of exactly one title when none matches whole; otherwise the candidates are listed in the error so the caller can pick an id.
+// It is for the tools that only read: see resolveItemToChange for the rest.
 func resolveItem(ctx context.Context, gen *abs.Client, library, idOrTitle string) (*abs.LibraryItemExpanded, error) {
 	return findItem(ctx, gen, library, idOrTitle, false)
 }
 
-// resolveItemToChange is resolveItem for a tool that writes or deletes: a title must be the whole title of exactly one item. A title that is
-// only part of one would otherwise change the book it happens to be part of, "Foundation" deleting Foundation and Empire once Foundation
-// itself is gone, so that book is named in the refusal instead.
+// resolveItemToChange is resolveItem for a tool that writes or deletes: a title must be the whole title of exactly one item. A title that is only
+// part of one would otherwise change the book it happens to be part of, "Foundation" deleting Foundation and Empire once Foundation itself is gone,
+// so that book is named in the refusal instead.
 func resolveItemToChange(ctx context.Context, gen *abs.Client, library, idOrTitle string) (*abs.LibraryItemExpanded, error) {
 	return findItem(ctx, gen, library, idOrTitle, true)
 }
@@ -220,9 +218,9 @@ func findItem(ctx context.Context, gen *abs.Client, library, idOrTitle string, w
 		return nil, err
 	}
 
-	// the server searches more than the title (subtitle, asin and isbn, and on older servers authors and narrators too) and does not say which
-	// field matched, so the title is judged here: a hit whose title does not even contain the words asked for is not the item that was named,
-	// however alone it is
+	// the server searches more than the title (subtitle, asin and isbn, and on older servers authors and narrators too) and does not say which field
+	// matched, so the title is judged here: a hit whose title does not even contain the words asked for is not the item that was named, however alone
+	// it is
 	var exact, partial, other []abs.LibraryItemExpanded
 	for i := range libs {
 		found, err := client.Record(gen.LibrarySearch(ctx, libs[i].Id, abs.LibrarySearchOptions{Q: idOrTitle, Limit: new(10)}))
@@ -311,8 +309,8 @@ func itemsBatch(ctx context.Context, gen *abs.Client, ids []abs.LibraryItemID) (
 // errEnough stops reading a library once the caller has what it wants.
 var errEnough = errors.New("read as far as was wanted")
 
-// eachItem hands fn every item of a library as its list sends them, a page at a time, until fn returns false. Each item is read as it arrives
-// and let go once fn returns, so a page is never held whole.
+// eachItem hands fn every item of a library as its list sends them, a page at a time, until fn returns false. Each item is read as it arrives and let
+// go once fn returns, so a page is never held whole.
 func eachItem(ctx context.Context, gen *abs.Client, library abs.LibraryID, opts abs.LibraryGetLibraryItemsOptions, fn func(it *abs.LibraryItemMinified) bool) error {
 	opts.Limit, opts.Minified = new(sweepPageSize), "1"
 	for page := 0; ; page++ {
@@ -343,8 +341,8 @@ func eachItem(ctx context.Context, gen *abs.Client, library abs.LibraryID, opts 
 	}
 }
 
-// filledMinified and filledExpanded give an item its media and metadata, empty, where the server sent none, which it never does for an item
-// it has, so the tools read them without a guard.
+// filledMinified and filledExpanded give an item its media and metadata, empty, where the server sent none, which it never does for an item it has,
+// so the tools read them without a guard.
 func filledMinified(it *abs.LibraryItemMinified) {
 	if it.Media == nil {
 		it.Media = &abs.LibraryItemMinifiedMedia{}
@@ -363,10 +361,8 @@ func filledExpanded(it *abs.LibraryItemExpanded) {
 	}
 }
 
-// oneNamed picks the one record whose name is the one asked for, or says how
-// many there were: none, or several, listed by id. Collections and playlists
-// can share a name, and taking the first would act on whichever the server
-// happened to list first.
+// oneNamed picks the one record whose name is the one asked for, or says how many there were: none, or several, listed by id. Collections and
+// playlists can share a name, and taking the first would act on whichever the server happened to list first.
 func oneNamed[T any](kind, name string, all []T, nameOf, idOf func(*T) string) (*T, error) {
 	var matches []*T
 	names := make([]string, 0, len(all))
@@ -390,14 +386,12 @@ func oneNamed[T any](kind, name string, all []T, nameOf, idOf func(*T) string) (
 	return nil, fmt.Errorf("%d %ss are named %q; pass an id: %s", len(matches), kind, name, strings.Join(ids, ", "))
 }
 
-// titleContains reports whether a title carries the words asked for, the way
-// the server's own title search matches: anywhere, ignoring case.
+// titleContains reports whether a title carries the words asked for, the way the server's own title search matches: anywhere, ignoring case.
 func titleContains(title, query string) bool {
 	return strings.Contains(strings.ToLower(title), strings.ToLower(query))
 }
 
-// strPtr returns a pointer for non-empty strings so "unset" and "clear" can
-// both be expressed: callers pass clear=true to send an empty string.
+// strPtr returns a pointer for non-empty strings so "unset" and "clear" can both be expressed: callers pass clear=true to send an empty string.
 func strPtr(s string) *string {
 	if s == "" {
 		return nil

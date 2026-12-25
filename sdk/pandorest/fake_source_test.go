@@ -7,8 +7,8 @@ import (
 	"testing/fstest"
 )
 
-// fakeSource is a small Audiobookshelf checkout in the shapes the scan reads: a router built by the server with the server's managers, a
-// controller with middleware, a manager that answers for a handler, two records linked one to many, and routes written in place.
+// fakeSource is a small Audiobookshelf checkout in the shapes the scan reads: a router built by the server with the server's managers, a controller
+// with middleware, a manager that answers for a handler, two records linked one to many, and routes written in place.
 var fakeSource = fstest.MapFS{
 	"package.json": {Data: []byte(`{"name": "audiobookshelf", "version": "9.9.9"}`)},
 

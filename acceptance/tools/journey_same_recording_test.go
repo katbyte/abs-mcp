@@ -1,11 +1,8 @@
 //go:build acceptance
 
-// Is it the same recording? One made-up reading, four minutes of noise shaped
-// by a random run of syllables, laid out the ways a library collects copies
-// of one book - re-encoded at another bitrate and 2% faster, split into
-// three files - beside another reading of the same length under the same
-// title. item_compare_audio reads them from the server's file route through
-// its own proxy, as it would a real library, and audit_duplicates finds the
+// Is it the same recording? One made-up reading, four minutes of noise shaped by a random run of syllables, laid out the ways a library collects
+// copies of one book - re-encoded at another bitrate and 2% faster, split into three files - beside another reading of the same length under the same
+// title. item_compare_audio reads them from the server's file route through its own proxy, as it would a real library, and audit_duplicates finds the
 // copies its keys do not join.
 package tools_test
 
@@ -26,9 +23,8 @@ import (
 // voiceRate is the made-up readings' sample rate: speech's own, near enough.
 const voiceRate = 16000
 
-// voice writes a reading as raw 16-bit mono: noise whose loudness follows
-// syllables of 80-300 ms, the gaps between them and now and then the pause
-// at a sentence's end, all from seed. One seed is one recording.
+// voice writes a reading as raw 16-bit mono: noise whose loudness follows syllables of 80-300 ms, the gaps between them and now and then the pause at
+// a sentence's end, all from seed. One seed is one recording.
 func voice(t *testing.T, seed uint64, seconds int) string {
 	t.Helper()
 
@@ -58,8 +54,7 @@ func voice(t *testing.T, seed uint64, seconds int) string {
 	return raw
 }
 
-// encode has ffmpeg make an audio file from a raw reading: the arguments
-// before the input pick the stretch, those after the encoding.
+// encode has ffmpeg make an audio file from a raw reading: the arguments before the input pick the stretch, those after the encoding.
 func encode(t *testing.T, raw, out string, before, after []string) {
 	t.Helper()
 
@@ -72,14 +67,11 @@ func encode(t *testing.T, raw, out string, before, after []string) {
 	}
 }
 
-// Four copies of one title, three of them one recording: item_compare_audio
-// calls the re-encoded, faster copy and the split copy the same as the
-// original, and the other reading different; audit_duplicates offers the
-// copies as candidates and keeps the other reading out of both its groups and
-// its candidates, as the two name different readers. It would catch a sampler that cannot seek or cross a
-// file boundary on a real server, a key that never reached the file route,
-// a speed search that no longer absorbs a 2% faster copy, and candidates
-// that stop joining copies or start joining readings.
+// Four copies of one title, three of them one recording: item_compare_audio calls the re-encoded, faster copy and the split copy the same as the
+// original, and the other reading different; audit_duplicates offers the copies as candidates and keeps the other reading out of both its groups and
+// its candidates, as the two name different readers. It would catch a sampler that cannot seek or cross a file boundary on a real server, a key that
+// never reached the file route, a speed search that no longer absorbs a 2% faster copy, and candidates that stop joining copies or start joining
+// readings.
 func TestJourneySameRecording(t *testing.T) {
 	const author = "Zzyzx Voice Author"
 	const seconds = 240
@@ -137,9 +129,8 @@ func TestJourneySameRecording(t *testing.T) {
 
 	t.Run("audit_duplicates offers the copies and not the other reading", func(t *testing.T) {
 		out := suite.Call(t, "audit_duplicates", map[string]any{"library": s.name})
-		// the exact title and author do not make a group of two readings
-		// naming different narrators: those are two recordings of one book,
-		// kept on purpose, not one held twice
+		// the exact title and author do not make a group of two readings naming different narrators: those are two recordings of one book, kept on
+		// purpose, not one held twice
 		if groups := acctest.Rows(t, out["groups"], "groups"); len(groups) != 0 || acctest.Num(t, out["total_findings"], "total_findings") != 0 {
 			t.Fatalf("groups = %v, want none: the one pair sharing a title is two readings", groups)
 		}

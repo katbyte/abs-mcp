@@ -31,8 +31,7 @@ func TestFieldDiffs(t *testing.T) {
 		t.Errorf("difference on %s not reported", f)
 	}
 
-	// a provider that is silent on a field is not a difference, and neither
-	// is punctuation or case
+	// a provider that is silent on a field is not a difference, and neither is punctuation or case
 	hit = &abs.SearchFindBooksAnswer{Title: "MRS S MP3", Author: "k patrick"}
 	if diffs := fieldDiffs(m, m.SeriesDisplay(), hit); len(diffs) != 0 {
 		t.Errorf("silent provider reported differences: %+v", diffs)

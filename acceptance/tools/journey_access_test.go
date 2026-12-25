@@ -1,10 +1,8 @@
 //go:build acceptance
 
-// Accounts and their own lists: a book one account may not see, a listener's
-// own queue, lists deleted, and a listener's own listening read back. Each
-// journey acts as the account in question, over its own MCP session, and
-// reads the server back as the admin as well, because what a tool says it
-// did for one account is not proof of what another account now sees.
+// Accounts and their own lists: a book one account may not see, a listener's own queue, lists deleted, and a listener's own listening read back. Each
+// journey acts as the account in question, over its own MCP session, and reads the server back as the admin as well, because what a tool says it did
+// for one account is not proof of what another account now sees.
 package tools_test
 
 import (
@@ -35,8 +33,7 @@ func accessTitles(t *testing.T, out map[string]any, field string) []string {
 	return titles
 }
 
-// accessNarratorBooks is how many books narrator_list gives a narrator, or -1
-// when it does not list them.
+// accessNarratorBooks is how many books narrator_list gives a narrator, or -1 when it does not list them.
 func accessNarratorBooks(t *testing.T, out map[string]any, name string) int {
 	t.Helper()
 
@@ -49,21 +46,16 @@ func accessNarratorBooks(t *testing.T, out map[string]any, name string) int {
 	return -1
 }
 
-// A book marked explicit, and a listener whose account is not allowed
-// explicit content. Every tool that reads a library on their behalf leaves
-// the book out - the listing, the search, its series, its author, the
-// library's counts, the narrator list, what is new and the audits - and every
-// write that names it by id is refused. Once unmarked it is back everywhere.
-// A tool that answered from the server's whole-library caches, or that
-// resolved an id with more reach than the account has, would show the
-// listener a book the server keeps from them.
+// A book marked explicit, and a listener whose account is not allowed explicit content. Every tool that reads a library on their behalf leaves the
+// book out - the listing, the search, its series, its author, the library's counts, the narrator list, what is new and the audits - and every write
+// that names it by id is refused. Once unmarked it is back everywhere. A tool that answered from the server's whole-library caches, or that resolved
+// an id with more reach than the account has, would show the listener a book the server keeps from them.
 func TestJourneyAnExplicitBookKeptFromAnAccount(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
 	}
 
-	// the only Expanse book but one, and the only other book its author and
-	// narrator have, so every count it is in drops to one
+	// the only Expanse book but one, and the only other book its author and narrator have, so every count it is in drops to one
 	const book, series, author, narrator = "Abaddon's Gate", "The Expanse", "James S. A. Corey", "Jefferson Mays"
 	id := itemID(t, "Fiction", book)
 	t.Cleanup(func() { suite.Call(t, "item_edit", map[string]any{"item": id, "explicit": false}) })
@@ -172,14 +164,10 @@ func TestJourneyAnExplicitBookKeptFromAnAccount(t *testing.T) {
 	})
 }
 
-// A listener limited to books tagged cyberpunk builds their own queue from
-// the books they can see, and names one they cannot by its id - the one way
-// to reach a book no listing showed them. Adding it to the queue, alone or
-// beside a book they can see, setting progress on it and bookmarking it are
-// each refused, and the queue, their progress and their bookmarks read back
-// with none of it. A tool that looked the id up with more reach than the
-// account, or left the check to the server's batch add, would put a hidden
-// book in the queue.
+// A listener limited to books tagged cyberpunk builds their own queue from the books they can see, and names one they cannot by its id - the one way
+// to reach a book no listing showed them. Adding it to the queue, alone or beside a book they can see, setting progress on it and bookmarking it are
+// each refused, and the queue, their progress and their bookmarks read back with none of it. A tool that looked the id up with more reach than the
+// account, or left the check to the server's batch add, would put a hidden book in the queue.
 func TestJourneyATagLimitedListenersOwnQueue(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
@@ -204,8 +192,7 @@ func TestJourneyATagLimitedListenersOwnQueue(t *testing.T) {
 		return out
 	}
 
-	// a book they can see and one they cannot, in one call: refused whole,
-	// not the one added and the other dropped
+	// a book they can see and one they cannot, in one call: refused whole, not the one added and the other dropped
 	listener.callErr(t, "playlist_edit", map[string]any{"playlist": queue, "add_entries": []any{map[string]any{"item": "Sea of Silver Light"}, map[string]any{"item": hidden}}})
 	if got := entries(); !slices.Equal(got, []string{"City of Golden Shadow"}) {
 		t.Errorf("the queue after a refused add = %v, want City of Golden Shadow alone", got)
@@ -240,13 +227,10 @@ func TestJourneyATagLimitedListenersOwnQueue(t *testing.T) {
 // accessDeleteTools are the tools --enable-delete registers.
 var accessDeleteTools = []string{"author_delete", "collection_delete", "item_delete", "library_issues_merge", "library_issues_remove", "playlist_delete", "podcast_episode_delete"}
 
-// A collection and a playlist deleted, and each list read back to see them
-// gone and their books still there; a playlist emptied by removing its last
-// entry, which Audiobookshelf deletes. Then a session run without the delete
-// tools: it does not list them, and it is refused emptying its own playlist,
-// which would be a delete by another name. A delete that answered without
-// deleting, or a delete that slipped past --enable-delete, would pass a test
-// that only looked at the answer.
+// A collection and a playlist deleted, and each list read back to see them gone and their books still there; a playlist emptied by removing its last
+// entry, which Audiobookshelf deletes. Then a session run without the delete tools: it does not list them, and it is refused emptying its own
+// playlist, which would be a delete by another name. A delete that answered without deleting, or a delete that slipped past --enable-delete, would
+// pass a test that only looked at the answer.
 func TestJourneyListsDeletedAndReadBack(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
@@ -339,8 +323,7 @@ func TestJourneyListsDeletedAndReadBack(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// the account's own key, while it still has one: an admin may not
-		// delete someone else's playlist
+		// the account's own key, while it still has one: an admin may not delete someone else's playlist
 		t.Cleanup(func() { _, _ = own.PlaylistDelete(ctx, abs.PlaylistID(made)) })
 
 		// taking one of two out is an edit, and is allowed
@@ -394,10 +377,8 @@ func accessListen(t *testing.T, player *abs.Client, itemID string) string {
 	return s.Id
 }
 
-// accessYear is a year in review with its top lists in name order: the
-// server ranks them by whole seconds, and lists a tie in whatever order its
-// database hands the sessions back, which is not the same from one call to
-// the next.
+// accessYear is a year in review with its top lists in name order: the server ranks them by whole seconds, and lists a tie in whatever order its
+// database hands the sessions back, which is not the same from one call to the next.
 func accessYear(out map[string]any) map[string]any {
 	for _, key := range []string{"top_authors", "top_narrators", "top_genres", "finished"} {
 		if list, ok := out[key].([]any); ok {
@@ -419,14 +400,10 @@ func accessSessionIDs(t *testing.T, out map[string]any) []string {
 	return valuesIn(t, out["sessions"], "sessions", "id")
 }
 
-// A listener's own listening, read back through every argument the reads
-// take. They play one book, then another three times, and an app uploads a
-// session on the first book recorded offline a hundred days ago. The history
-// of the first book, asked by an admin naming them, has to be found behind
-// the newer sessions of the other and cut at the days asked for; the year in
-// review asked by their own name is their own; and their progress set by
-// position and hidden from the shelf reads back so from both sides. A history
-// that filtered only the newest page, or a name taken for someone else,
+// A listener's own listening, read back through every argument the reads take. They play one book, then another three times, and an app uploads a
+// session on the first book recorded offline a hundred days ago. The history of the first book, asked by an admin naming them, has to be found behind
+// the newer sessions of the other and cut at the days asked for; the year in review asked by their own name is their own; and their progress set by
+// position and hidden from the shelf reads back so from both sides. A history that filtered only the newest page, or a name taken for someone else,
 // would come back empty or refused.
 func TestJourneyAListenersOwnListeningReadBack(t *testing.T) {
 	if !suite.Ready {
@@ -468,8 +445,7 @@ func TestJourneyAListenersOwnListeningReadBack(t *testing.T) {
 		if n := acctest.Num(t, all["total_sessions"], "total_sessions"); n != 5 {
 			t.Errorf("total_sessions = %d, want all 5", n)
 		}
-		// the newest session is another book's, so a limit of one filtered
-		// after the fetch finds nothing
+		// the newest session is another book's, so a limit of one filtered after the fetch finds nothing
 		if got := accessSessionIDs(t, suite.Call(t, "user_history", named(map[string]any{"library": "Fiction", "item": first, "limit": 1}))); !slices.Equal(got, []string{recent}) {
 			t.Errorf("admin, item %s, limit 1 = %v, want the recent session %s", first, got, recent)
 		}
@@ -493,8 +469,7 @@ func TestJourneyAListenersOwnListeningReadBack(t *testing.T) {
 				t.Errorf("a row of the listener's history of %s: %v", first, s)
 			}
 		}
-		// how many sessions the book has is one answer, whoever asks and
-		// however far back the list goes
+		// how many sessions the book has is one answer, whoever asks and however far back the list goes
 		for _, days := range []int{0, 120} {
 			args := map[string]any{"library": "Fiction", "item": first}
 			if days > 0 {
@@ -610,10 +585,8 @@ func TestJourneyAListenersOwnListeningReadBack(t *testing.T) {
 	})
 }
 
-// accessLongBook makes a library of one thirty-second book, for progress that
-// has to stay short of the end: on every update the server marks a book
-// finished once fewer than ten seconds of it are left, which is all of a
-// one-second fixture. The library and its folder go afterwards.
+// accessLongBook makes a library of one thirty-second book, for progress that has to stay short of the end: on every update the server marks a book
+// finished once fewer than ten seconds of it are left, which is all of a one-second fixture. The library and its folder go afterwards.
 func accessLongBook(t *testing.T) (library, title, id string) {
 	t.Helper()
 
@@ -657,17 +630,15 @@ func accessLongBook(t *testing.T) (library, title, id string) {
 	return library, title, itemID(t, library, title)
 }
 
-// A backup made, and found by the list read afterwards: the one it made, by
-// id and file, where the list says backups are kept. The create's own answer
-// is the list the server returned, which is not proof the backup is there.
+// A backup made, and found by the list read afterwards: the one it made, by id and file, where the list says backups are kept. The create's own
+// answer is the list the server returned, which is not proof the backup is there.
 func TestJourneyABackupReadBack(t *testing.T) {
 	if !suite.Ready {
 		t.Skip(suite.NotReady)
 	}
 	admin := adminClient(t)
 
-	// the backup made is the one the tool names: the server names a backup by
-	// the minute it was made, so one made in the minute of another replaces
+	// the backup made is the one the tool names: the server names a backup by the minute it was made, so one made in the minute of another replaces
 	// it, and a count of new ids would read that as nothing made
 	created := object(suite.Call(t, "server_backup_create", nil)["created"])
 	id := acctest.Str(created["id"])

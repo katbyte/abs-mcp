@@ -28,8 +28,7 @@ func accounts(f *fakeABS) {
 	f.json("GET /api/users/"+readerID, `{"id":"`+readerID+`","username":"reader","type":"user"}`)
 }
 
-// The API key's own account named by its username or id is still its own: a
-// year in review, kept only for the caller, was refused as "not kt" to kt.
+// The API key's own account named by its username or id is still its own: a year in review, kept only for the caller, was refused as "not kt" to kt.
 func TestNamingYourOwnAccountIsYourOwn(t *testing.T) {
 	t.Parallel()
 
@@ -63,9 +62,8 @@ func TestNamingYourOwnAccountIsYourOwn(t *testing.T) {
 	}
 }
 
-// sessionsOn serves a user's sessions newest first, a page at a time, the way
-// the server does: n of them a minute apart, on bookB2 but for those at the
-// positions in on, which are on bookB1; from old on they are a year old.
+// sessionsOn serves a user's sessions newest first, a page at a time, the way the server does: n of them a minute apart, on bookB2 but for those at
+// the positions in on, which are on bookB1; from old on they are a year old.
 func sessionsOn(f *fakeABS, userID string, n, old int, on ...int) {
 	now := time.Now()
 	f.mux.HandleFunc("GET /api/users/"+userID+"/listening-sessions", func(w http.ResponseWriter, r *http.Request) {
@@ -86,8 +84,7 @@ func sessionsOn(f *fakeABS, userID string, n, old int, on ...int) {
 	})
 }
 
-// The route for someone else's sessions has no item filter, so the newest
-// limit of them - all on another book - held none of the item's: they are
+// The route for someone else's sessions has no item filter, so the newest limit of them - all on another book - held none of the item's: they are
 // paged through until limit are found or the window is passed.
 func TestUserHistoryForAnotherOnOneItem(t *testing.T) {
 	t.Parallel()
@@ -128,8 +125,7 @@ func TestUserHistoryForAnotherOnOneItem(t *testing.T) {
 		if got := list(t, out["sessions"]); len(got) != 1 || str(t, got[0]["id"]) != "s120" {
 			t.Errorf("limit 1: %v, want s120", got)
 		}
-		// the count is the book's sessions whatever the limit: it answered
-		// with every session they have, on anything
+		// the count is the book's sessions whatever the limit: it answered with every session they have, on anything
 		if n := num(t, out["total_sessions"]); n != 3 {
 			t.Errorf("limit 1: total_sessions = %d, want the book's 3, not all 1000", n)
 		}
@@ -157,8 +153,7 @@ func TestUserHistoryForAnotherOnOneItem(t *testing.T) {
 	})
 }
 
-// A percent outside 0-100, a position before the start, a percent of
-// something with no length, and progress on a podcast rather than one of its
+// A percent outside 0-100, a position before the start, a percent of something with no length, and progress on a podcast rather than one of its
 // episodes are refused before anything is sent.
 func TestUserProgressSetRefusesWhatCannotBe(t *testing.T) {
 	t.Parallel()
@@ -203,8 +198,7 @@ func TestUserProgressSetRefusesWhatCannotBe(t *testing.T) {
 	}
 }
 
-// An add, a rename and a removal each say which they were and name the
-// bookmark; removing one that is not there is refused, not sent.
+// An add, a rename and a removal each say which they were and name the bookmark; removing one that is not there is refused, not sent.
 func TestUserBookmarkEditSaysWhatChanged(t *testing.T) {
 	t.Parallel()
 
@@ -282,8 +276,7 @@ func TestUserBookmarkEditSaysWhatChanged(t *testing.T) {
 	}
 }
 
-// user_progress_set remove says whether there was progress to remove, and reads
-// the progress back rather than trusting the delete's answer.
+// user_progress_set remove says whether there was progress to remove, and reads the progress back rather than trusting the delete's answer.
 func TestUserProgressRemoveSaysWhatItRemoved(t *testing.T) {
 	t.Parallel()
 
@@ -318,9 +311,8 @@ func TestUserProgressRemoveSaysWhatItRemoved(t *testing.T) {
 	}
 }
 
-// A book the caller hid from continue listening is off their shelf, as it is
-// when an admin reads the shelf for them: the server's own shelf route keeps
-// it, and it took the one place a limit of one had.
+// A book the caller hid from continue listening is off their shelf, as it is when an admin reads the shelf for them: the server's own shelf route
+// keeps it, and it took the one place a limit of one had.
 func TestUserInProgressLeavesOutWhatWasHidden(t *testing.T) {
 	t.Parallel()
 
@@ -382,8 +374,7 @@ func TestBookmarksWhoseItemsCannotBeReadAreAnError(t *testing.T) {
 	_, err := call("user_bookmarks", nil)
 	wantErr(t, "the batch of bookmarked items failing", err, "reading the bookmarked items", "500")
 
-	// the batch leaves the item out, and reading it alone fails with
-	// something other than not found: not a deleted item
+	// the batch leaves the item out, and reading it alone fails with something other than not found: not a deleted item
 	f = newFakeABS(t)
 	f.json("GET /api/me", `{"id":"u1","username":"kt","type":"root"}`)
 	f.json("GET /api/me/bookmarks", marks)
@@ -422,8 +413,7 @@ func TestListeningStatsTheServerGarbledAreAnError(t *testing.T) {
 	}
 }
 
-// An add that fails, and the rename tried in case another client made it
-// meanwhile failing too, says both.
+// An add that fails, and the rename tried in case another client made it meanwhile failing too, says both.
 func TestABookmarkAddThatFailsSaysWhy(t *testing.T) {
 	t.Parallel()
 
@@ -443,8 +433,7 @@ func TestABookmarkAddThatFailsSaysWhy(t *testing.T) {
 	wantErr(t, "an add and a rename both failing", err, "adding the bookmark failed", "the add failed", "no such bookmark")
 }
 
-// A name looked up while the account list fails is an error, not a quiet
-// turn to the caller's own account; "me" is the caller whatever the list.
+// A name looked up while the account list fails is an error, not a quiet turn to the caller's own account; "me" is the caller whatever the list.
 func TestAUserLookupThatFailsIsAnError(t *testing.T) {
 	t.Parallel()
 
@@ -467,8 +456,7 @@ func TestAUserLookupThatFailsIsAnError(t *testing.T) {
 	}
 }
 
-// The continue-listening route for the API key's own account carries no
-// position or percent, so they come from the account's own progress.
+// The continue-listening route for the API key's own account carries no position or percent, so they come from the account's own progress.
 func TestUserInProgressHasTheCallersPosition(t *testing.T) {
 	t.Parallel()
 
@@ -491,8 +479,7 @@ func TestUserInProgressHasTheCallersPosition(t *testing.T) {
 	}
 }
 
-// user_get says what an account is kept from: libraries, tags and explicit
-// books. An account limited to no libraries is not reported as seeing all.
+// user_get says what an account is kept from: libraries, tags and explicit books. An account limited to no libraries is not reported as seeing all.
 func TestUserGetReportsRestrictions(t *testing.T) {
 	t.Parallel()
 
@@ -513,8 +500,7 @@ func TestUserGetReportsRestrictions(t *testing.T) {
 	}
 }
 
-// The server keeps a bookmark on a deleted item and will not remove it: it
-// reads as such, a removal says why it fails, and item_delete removes the
+// The server keeps a bookmark on a deleted item and will not remove it: it reads as such, a removal says why it fails, and item_delete removes the
 // caller's own first, once it knows the delete is allowed.
 func TestBookmarksOnADeletedItem(t *testing.T) {
 	t.Parallel()
@@ -647,8 +633,7 @@ func TestListeningTimesInSeconds(t *testing.T) {
 	}
 }
 
-// series takes a whole series off the Continue Series shelf or puts it back,
-// and the account is read back to say which it is.
+// series takes a whole series off the Continue Series shelf or puts it back, and the account is read back to say which it is.
 func TestUserProgressSetHidesASeries(t *testing.T) {
 	t.Parallel()
 
@@ -692,8 +677,7 @@ func TestUserProgressSetHidesASeries(t *testing.T) {
 	}
 }
 
-// With server, a year in review of the whole server: every account's
-// listening and what the library gained, in its own shape.
+// With server, a year in review of the whole server: every account's listening and what the library gained, in its own shape.
 func TestUserStatsForTheWholeServer(t *testing.T) {
 	t.Parallel()
 
@@ -722,8 +706,8 @@ func TestUserStatsForTheWholeServer(t *testing.T) {
 	wantErr(t, "server with a user", err, "omit user")
 }
 
-// user_history_remove finds each session in the account's own history before
-// anything goes, previews without confirm, and reads the history back after.
+// user_history_remove finds each session in the account's own history before anything goes, previews without confirm, and reads the history back
+// after.
 func TestUserHistoryRemove(t *testing.T) {
 	t.Parallel()
 
@@ -764,8 +748,7 @@ func TestUserHistoryRemove(t *testing.T) {
 	}
 }
 
-// remove takes the progress away and nothing else: beside something to set
-// it is refused, before anything is sent.
+// remove takes the progress away and nothing else: beside something to set it is refused, before anything is sent.
 func TestUserProgressSetRemoveStandsAlone(t *testing.T) {
 	t.Parallel()
 
@@ -784,9 +767,8 @@ func TestUserProgressSetRemoveStandsAlone(t *testing.T) {
 	}
 }
 
-// Several bookmarks in one call: the removals are checked before anything is
-// sent, so one that is not there changes nothing, and a position both added
-// and removed is refused.
+// Several bookmarks in one call: the removals are checked before anything is sent, so one that is not there changes nothing, and a position both
+// added and removed is refused.
 func TestUserBookmarkEditTakesSeveral(t *testing.T) {
 	t.Parallel()
 
