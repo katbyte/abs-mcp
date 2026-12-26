@@ -5,7 +5,7 @@
 ```go
 import "github.com/katbyte/abs-mcp/sdk/abs"
 
-c, err := abs.New("http://nas:13378", os.Getenv("ABS_TOKEN"))
+c, err := abs.New("https://nas:13378", os.Getenv("ABS_TOKEN"))
 for item, err := range c.LibraryGetLibraryItemsEach(ctx, abs.LibraryID(libraryID)) {
 	// every item of the library, a page at a time
 }

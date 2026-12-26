@@ -5,6 +5,8 @@ version: "2"
 
 run:
   timeout: 60m
+  # more than one checkout is linted at a time on one machine; without this a run fails while another is going
+  allow-parallel-runners: true
   modules-download-mode: vendor
   # every test file is linted: the two live suites (acceptance/abs, acceptance/tools) are behind the first
   # tag and the by-ear calibration (tools/calibration_test.go) behind the second, and a file behind a tag
@@ -29,6 +31,7 @@ linters:
     - containedctx              # detects context.Context contained in a struct (should be passed as parameter)
     - contextcheck              # checks whether a function uses a non-inherited context
     - copyloopvar               # detects range loop variables that are overwritten in the loop body
+    - deadcode                  # katbyte's dead code linter (module plugin): functions and types nothing reaches
     - dogsled                   # checks assignments with too many blank identifiers (e.g. x, _, _, _ := f())
     - decorder                  # check declaration order and count of types, constants, variables and functions.
     - durationcheck             # check for common mistakes when working with time.Duration
@@ -144,6 +147,13 @@ linters:
         type: module
         settings:
           enable: [AZG] # general Go style rules only; AZR/AZD/AZS are azure-provider specific
+      deadcode:
+        type: module
+        settings:
+          test: true       # tests reach code too, and a package with no main starts from them
+          tags: acceptance,calibration # the live suites, and the audio calibration tool and its test, are built behind these
+          types: true      # a type nothing left mentions is dead too
+          generated: false # generated code is the generator's to change
     dupword:
       ignore:
         - "Guards!" # Guards! Guards!, a book

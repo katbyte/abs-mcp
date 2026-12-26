@@ -25,7 +25,7 @@ Needs Audiobookshelf 2.26 or newer.
 Make an API key in Audiobookshelf under Settings → Users → API Keys. Then register the server with Claude Code:
 
 ```bash
-claude mcp add audiobookshelf -e ABS_SERVER=http://nas:13378 -e ABS_TOKEN=... -e ABS_TOOLSETS=curation -e ABS_ENABLE_WRITE=true -- abs-mcp serve
+claude mcp add audiobookshelf -e ABS_SERVER=https://nas:13378 -e ABS_TOKEN=... -e ABS_TOOLSETS=curation -e ABS_ENABLE_WRITE=true -- abs-mcp serve
 ```
 
 Ask the client to run `audit_all`. It shows where the library needs work.

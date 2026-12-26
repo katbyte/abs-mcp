@@ -620,6 +620,17 @@ func (s Service) AnswersPath(version string) string {
 	return filepath.Join(cmp.Or(s.Dir, DefaultDir), s.Name+"-answers-"+version+".json")
 }
 
+// AnswerNotes are what a sweep or a live suite notes the answers it hears in, by the service's AnswerRules. A Proxmox document's fields have dashes
+// in their names (prune-backups), so for one a dash marks no key unless the rules' NotField says it does.
+func (s Service) AnswerNotes() *shapes.Notes {
+	rules := s.AnswerRules
+	if rules.NotField == nil && s.Document == ProxmoxDocument {
+		rules.NotField = shapes.DashedNotField
+	}
+
+	return &shapes.Notes{Rules: rules}
+}
+
 // DefinitionsPath is where one version's definitions are checked in.
 func (s Service) DefinitionsPath(version string) string {
 	return filepath.Join(cmp.Or(s.Dir, DefaultDir), s.Name+"-"+version)

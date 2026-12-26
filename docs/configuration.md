@@ -4,8 +4,9 @@ Every setting can be a command-line flag, an environment variable or a line in a
 
 | Variable | Flag | What it does |
 |---|---|---|
-| `ABS_SERVER` | `--server`, `-s` | the Audiobookshelf address, such as `http://nas:13378` |
+| `ABS_SERVER` | `--server`, `-s` | the Audiobookshelf address, such as `https://nas:13378` |
 | `ABS_TOKEN` | `--token`, `-t` | an API key, from Settings → Users → API Keys |
+| `ABS_ALLOW_HTTP` | `--allow-http` | allow an Audiobookshelf over plain `http://`, which sends the API key where anyone on the way can read it; one on this machine needs nothing |
 | `ABS_ENABLE_WRITE` | `--enable-write` | load the tools that change something; without it every tool only reads |
 | `ABS_ENABLE_DELETE` | `--enable-delete` | load the tools that delete items, episodes, authors, collections and playlists; needs `--enable-write` |
 | `ABS_ASK` | `--ask` | ask the person at the client before each change or delete; needs `--enable-write` |
@@ -44,7 +45,7 @@ Put a `.abs-mcp` file in your home folder (`~/.abs-mcp`) to hold settings. `--co
 Keys are the environment variable names, with or without the `ABS_` prefix, in `env` format:
 
 ```env
-SERVER=http://nas:13378
+SERVER=https://nas:13378
 TOKEN=ey...
 ENABLE_WRITE=true
 ```
@@ -68,7 +69,7 @@ In `.mcp.json`:
       "command": "abs-mcp",
       "args": ["serve"],
       "env": {
-        "ABS_SERVER": "http://nas:13378",
+        "ABS_SERVER": "https://nas:13378",
         "ABS_TOKEN": "..."
       }
     }
@@ -79,7 +80,7 @@ In `.mcp.json`:
 Or from the shell:
 
 ```bash
-claude mcp add audiobookshelf -e ABS_SERVER=http://nas:13378 -e ABS_TOKEN=... -- abs-mcp serve
+claude mcp add audiobookshelf -e ABS_SERVER=https://nas:13378 -e ABS_TOKEN=... -- abs-mcp serve
 ```
 
 ## Running as a service over HTTP

@@ -1,17 +1,20 @@
 package cli
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/katbyte/pandorest/client"
 	"github.com/spf13/cobra"
 )
 
 const (
-	testServer  = "http://nas:13378"
+	testServer  = "https://nas:13378"
+	testKey     = "a-key"
 	testTool    = "item_get"
 	testSet     = "curation"
 	denyDeletes = "*_delete"
@@ -93,6 +96,7 @@ func TestEveryEnvironmentVariableReachesItsSetting(t *testing.T) {
 	}{
 		{"ABS_SERVER", testServer, func(f *FlagData) bool { return f.Server == testServer }},
 		{"ABS_TOKEN", "tok", func(f *FlagData) bool { return f.Token == "tok" }},
+		{"ABS_ALLOW_HTTP", on, func(f *FlagData) bool { return f.AllowHTTP }},
 		{"ABS_ENABLE_WRITE", on, func(f *FlagData) bool { return f.Tools.EnableWrite }},
 		{"ABS_ENABLE_DELETE", on, func(f *FlagData) bool { return f.Tools.EnableDelete }},
 		{"ABS_ASK", on, func(f *FlagData) bool { return f.Tools.Ask }},
@@ -165,5 +169,22 @@ func TestNewClientValidation(t *testing.T) {
 	}
 	if _, err := (&FlagData{Server: testServer, Token: "t"}).NewClient(); err != nil {
 		t.Errorf("a complete configuration was refused: %v", err)
+	}
+}
+
+// An Audiobookshelf reached over plain http is refused, as the API key would cross the network where anything on the way can read it, and the refusal
+// says how to allow it; one on this machine needs nothing said.
+func TestPlainHTTPIsRefusedUnlessAllowed(t *testing.T) {
+	t.Parallel()
+
+	_, err := (&FlagData{Server: "http://nas:13378", Token: testKey}).NewClient()
+	if !errors.Is(err, client.ErrPlainHTTP) || !strings.Contains(err.Error(), "--allow-http (ABS_ALLOW_HTTP=true)") || strings.Contains(err.Error(), testKey) {
+		t.Errorf("plain http = %v, want it refused, saying how to allow it", err)
+	}
+	if _, err := (&FlagData{Server: "http://nas:13378", Token: testKey, AllowHTTP: true}).NewClient(); err != nil {
+		t.Errorf("plain http with --allow-http = %v", err)
+	}
+	if _, err := (&FlagData{Server: "http://127.0.0.1:13378", Token: testKey}).NewClient(); err != nil {
+		t.Errorf("plain http on this machine = %v", err)
 	}
 }

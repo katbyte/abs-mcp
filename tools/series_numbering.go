@@ -29,7 +29,8 @@ type numberingFinding struct {
 }
 
 var (
-	folderMarker = regexp.MustCompile(`^(.*?)\s+[-–]\s+(\d+(?:\.\d+)?)\s+[-–]\s+`) // "Series - 03 - Title"
+	folderMarker = regexp.MustCompile(`^(.*?)\s+[-–]\s+(\d+(?:\.\d+)?)\s+[-–]\s+`)                                // "Series - 03 - Title"
+	folderComma  = regexp.MustCompile(`(?i)^(.*?\S),\s+(?:book|vol(?:ume)?\.?|part)\s*(\d+(?:\.\d+)?)\s+[-–]\s+`) // "Series, Book 7 - Title"
 	folderVolume = regexp.MustCompile(`(?i)\b(?:vol(?:ume)?|book|part|#)\.?\s*(\d+(?:\.\d+)?)\b`)
 	folderLead   = regexp.MustCompile(`^(\d{1,3})\s+[-–.]\s+`) // "03 - Title" inside a series folder
 )
@@ -41,6 +42,9 @@ func folderNumber(relPath string) (series, number string) {
 		folder = folder[i+1:]
 	}
 	if m := folderMarker.FindStringSubmatch(folder); m != nil {
+		return strings.TrimSpace(m[1]), m[2]
+	}
+	if m := folderComma.FindStringSubmatch(folder); m != nil {
 		return strings.TrimSpace(m[1]), m[2]
 	}
 	if m := folderLead.FindStringSubmatch(folder); m != nil {
@@ -91,13 +95,28 @@ func numberedOf(it *abs.LibraryItemMinified, series []abs.SeriesMinimal) numbere
 type numberingCollector struct {
 	items   []numberedItem
 	names   map[string]string           // series key -> a display name, from the items' own series
+	heads   map[string][]string         // key of a series name's part before its colon -> the keys of the series it opens
 	seqs    map[string]map[float64]bool // series key -> every number present, across every spelling of the key
 	widths  map[string]int              // series key -> how many digits it pads to, worked out once
 	pending []abs.LibraryItemID         // items whose series the listing cannot tell apart, for resolve
 }
 
 func newNumberingCollector() *numberingCollector {
-	return &numberingCollector{names: map[string]string{}, seqs: map[string]map[float64]bool{}, widths: map[string]int{}}
+	return &numberingCollector{names: map[string]string{}, heads: map[string][]string{}, seqs: map[string]map[float64]bool{}, widths: map[string]int{}}
+}
+
+// folderSeriesKey is the series a folder names: the one spelled so, else the one series whose name is it and a subtitle, as a folder saying "Siege of
+// Terra" means "Siege of Terra: The Horus Heresy". Two such series ("Discworld: Witches", "Discworld: Death") leave it unknown.
+func (c *numberingCollector) folderSeriesKey(name string) string {
+	k := seriesKey(name)
+	if _, ok := c.names[k]; ok {
+		return k
+	}
+	if keys := c.heads[k]; len(keys) == 1 {
+		return keys[0]
+	}
+
+	return k
 }
 
 // sequences is every number present under any of the series keys, sorted: what a series holds once its spellings are read as one.
@@ -213,6 +232,11 @@ func (c *numberingCollector) addRefs(n numberedItem) {
 			if _, ok := c.names[k]; !ok {
 				c.names[k] = s.Name
 			}
+			if head, rest, ok := strings.Cut(s.Name, ":"); ok && strings.TrimSpace(rest) != "" {
+				if hk := seriesKey(head); hk != "" && !slices.Contains(c.heads[hk], k) {
+					c.heads[hk] = append(c.heads[hk], k)
+				}
+			}
 			if f, ok := sequenceNumber(s.Sequence); ok {
 				if c.seqs[k] == nil {
 					c.seqs[k] = map[float64]bool{}
@@ -258,7 +282,7 @@ func (c *numberingCollector) findings() []numberingFinding {
 		if folderSeries == "" {
 			folderSeries = parentFolder(it.RelPath)
 		}
-		folderKey := seriesKey(folderSeries)
+		folderKey := c.folderSeriesKey(folderSeries)
 
 		for _, s := range it.Series {
 			if s.Sequence == "" {

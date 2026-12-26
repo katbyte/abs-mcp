@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -27,6 +28,7 @@ const (
 type FlagData struct {
 	Server      string
 	Token       string
+	AllowHTTP   bool
 	Providers   []string
 	AuditSkip   []string
 	ProviderTag string
@@ -44,8 +46,9 @@ func configureFlags(root *cobra.Command) *FlagData {
 	pflags := root.PersistentFlags()
 	f := &FlagData{Serve: server.Options{Name: toolName, EnvPrefix: envPrefix}, flags: pflags, from: settings.From{Prefix: envPrefix, File: "." + toolName}}
 
-	pflags.StringVarP(&f.Server, "server", "s", "", "the Audiobookshelf server url, e.g. http://nas:13378")
+	pflags.StringVarP(&f.Server, "server", "s", "", "the Audiobookshelf server url, e.g. https://nas:13378")
 	pflags.StringVarP(&f.Token, "token", "t", "", "an Audiobookshelf API key (consider exporting to ABS_TOKEN instead)")
+	pflags.BoolVar(&f.AllowHTTP, "allow-http", false, "talk to Audiobookshelf over plain http, which sends the API key where anything on the network can read it; one on this machine needs no flag")
 	pflags.StringSliceVar(&f.Providers, "providers", nil, "metadata providers to ask in order when a call names none, the store the books were bought from first: audible.ca,audible (default: the library's own provider)")
 	pflags.StringSliceVar(&f.AuditSkip, "audit-skip", nil, "audit rules to leave out, for a library filed another way: "+auditRulesHelp())
 	pflags.StringVar(&f.ProviderTag, "provider-tag", "zz-provider:", "prefix of the tag that records which store a match came from (zz-provider:audible.ca, sorted last in the tag list); off writes none")
@@ -79,7 +82,17 @@ func (f *FlagData) NewClient() (*abs.Client, error) {
 		return nil, errors.New("API key is required (--token / ABS_TOKEN)")
 	}
 
-	return abs.New(f.Server, f.Token, client.WithLog(clog.Log))
+	opts := []client.Option{client.WithLog(clog.Log)}
+	if f.AllowHTTP {
+		opts = append(opts, client.WithPlainHTTP())
+	}
+
+	c, err := abs.New(f.Server, f.Token, opts...)
+	if errors.Is(err, client.ErrPlainHTTP) {
+		return nil, fmt.Errorf("%w; --allow-http (ABS_ALLOW_HTTP=true) allows it, for an Audiobookshelf reached no other way", err)
+	}
+
+	return c, err
 }
 
 // DefaultToolsets is what the binary registers when neither --toolsets nor --allow-tools is given: enough to find things and read them, and nothing

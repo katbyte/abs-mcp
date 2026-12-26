@@ -282,7 +282,7 @@ func TestTheProxyServesOnlyWhatItWasAskedFor(t *testing.T) {
 func TestNoFFmpegIsNamed(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 
-	client, err := abs.New("http://abs.invalid", "k")
+	client, err := abs.New("https://abs.invalid", "k")
 	if err != nil {
 		t.Fatal(err)
 	}
