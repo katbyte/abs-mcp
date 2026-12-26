@@ -3,6 +3,11 @@
 ### Breaking
 
 - **Every tool only reads unless `--enable-write` is given.** Add `ABS_ENABLE_WRITE=true` to keep the writes; `--enable-delete` and `--ask` need it too.
+- **An Audiobookshelf over plain `http://` is refused** unless `--allow-http` says so, so the API key never crosses the network readable.
+
+### Changed
+
+- **Built with pandorest v0.20.0.**
 
 ### Fixed
 

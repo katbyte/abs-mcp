@@ -21,6 +21,7 @@ import (
 type FlagData struct {
 	Server       string   `mapstructure:"server"`
 	Token        string   `mapstructure:"token"`
+	AllowHTTP    bool     `mapstructure:"allow-http"`
 	ReadOnly     bool     `mapstructure:"read-only"`
 	EnableWrite  bool     `mapstructure:"enable-write"`
 	EnableDelete bool     `mapstructure:"enable-delete"`
@@ -39,8 +40,9 @@ type FlagData struct {
 func configureFlags(root *cobra.Command) error {
 	pflags := root.PersistentFlags()
 
-	pflags.StringP("server", "s", "", "the Audiobookshelf server url, e.g. http://nas:13378")
+	pflags.StringP("server", "s", "", "the Audiobookshelf server url, e.g. https://nas:13378")
 	pflags.StringP("token", "t", "", "an Audiobookshelf API key (consider exporting to ABS_TOKEN instead)")
+	pflags.Bool("allow-http", false, "talk to Audiobookshelf over plain http, which sends the API key where anything on the network can read it; one on this machine needs no flag")
 	pflags.Bool("enable-write", false, "register the tools that change something; without it every tool only reads")
 	pflags.Bool("enable-delete", false, "register the tools that delete items, episodes, authors, collections and playlists; needs --enable-write")
 	pflags.Bool("ask", false, "ask the person at the client before each call of a tool that changes or deletes, refusing a client that cannot ask; needs --enable-write")
@@ -59,6 +61,7 @@ func configureFlags(root *cobra.Command) error {
 	m := map[string]string{ //nolint:gosec // G101: these are env var names, not credentials
 		"server":        "ABS_SERVER",
 		"token":         "ABS_TOKEN",
+		"allow-http":    "ABS_ALLOW_HTTP",
 		"read-only":     "ABS_READ_ONLY",
 		"enable-write":  "ABS_ENABLE_WRITE",
 		"enable-delete": "ABS_ENABLE_DELETE",
@@ -157,7 +160,17 @@ func (f *FlagData) NewClient() (*abs.Client, error) {
 		return nil, errors.New("API key is required (--token / ABS_TOKEN)")
 	}
 
-	return abs.New(f.Server, f.Token, client.WithLog(clog.Log))
+	opts := []client.Option{client.WithLog(clog.Log)}
+	if f.AllowHTTP {
+		opts = append(opts, client.WithPlainHTTP())
+	}
+
+	c, err := abs.New(f.Server, f.Token, opts...)
+	if errors.Is(err, client.ErrPlainHTTP) {
+		return nil, fmt.Errorf("%w; --allow-http (ABS_ALLOW_HTTP=true) allows it, for an Audiobookshelf reached no other way", err)
+	}
+
+	return c, err
 }
 
 // DefaultToolsets is what the binary registers when neither --toolsets nor --allow-tools is given: enough to find things and read them, and nothing

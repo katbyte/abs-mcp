@@ -1,3 +1,9 @@
+## v0.20.0 (2026-12-24)
+
+- **Breaking: a plain `http` server is refused,** unless it is on this machine. `client.WithPlainHTTP()` allows one; `errors.Is(err, client.ErrPlainHTTP)` finds the refusal.
+- **Fixed: a number seen only as 0 was learned as whole,** so a later fraction failed the read. It is now a decimal.
+- **Fixed: a Proxmox field with a dash in its name was learned as a key.** Make the notes with `cfg.AnswerNotes()`.
+
 ## v0.19.0 (2026-12-23)
 
 - **A list's total may be a 64-bit count in the answer,** as UniFi sends, and the list still gets its pagers.

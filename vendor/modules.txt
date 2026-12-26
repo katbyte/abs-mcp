@@ -34,7 +34,7 @@ github.com/katbyte/go-kt/test/replayproxy
 github.com/katbyte/go-kt/text
 github.com/katbyte/go-kt/version
 github.com/katbyte/go-kt/whitespace
-# github.com/katbyte/pandorest v0.19.0
+# github.com/katbyte/pandorest v0.20.0
 ## explicit; go 1.27.0
 github.com/katbyte/pandorest
 github.com/katbyte/pandorest/client
