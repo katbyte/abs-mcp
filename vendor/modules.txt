@@ -94,6 +94,12 @@ github.com/xo/terminfo
 github.com/yosida95/uritemplate/v3
 # go.yaml.in/yaml/v3 v3.0.6
 ## explicit; go 1.16
+# golang.org/x/image v0.49.0
+## explicit; go 1.26.0
+golang.org/x/image/riff
+golang.org/x/image/vp8
+golang.org/x/image/vp8l
+golang.org/x/image/webp
 # golang.org/x/oauth2 v0.38.0
 ## explicit; go 1.26.0
 golang.org/x/oauth2

@@ -1,3 +1,9 @@
+## Unreleased
+
+### Fixed
+
+- **`audit_covers` and `item_cover_upgrade` read webp covers,** which Audiobookshelf 3.0 takes beside JPEG and PNG.
+
 ## 0.9.1 (2026-12-26)
 
 ### Added

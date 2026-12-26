@@ -18,6 +18,7 @@ import (
 
 	"github.com/katbyte/abs-mcp/sdk/abs"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	_ "golang.org/x/image/webp" // the third kind of cover Audiobookshelf takes, which Go's own library cannot read
 )
 
 // audit_covers is everything wrong with cover art, in five parts. Three come from the library alone: a book with no cover, a cover that is not square
@@ -77,7 +78,7 @@ type coverCounts struct {
 type coversOut struct {
 	Scanned    int         `json:"items_scanned"           jsonschema:"books looked at: every book on the library-wide checks, or past offset 0 the matched books compared"`
 	Checked    int         `json:"covers_checked"`
-	Skipped    int         `json:"skipped,omitempty"       jsonschema:"covers that could not be judged: a format Go cannot read (webp), or a fetch that failed, the store's included; each such book is also a skipped row saying why. A cover the listing names whose file is gone is missing, not skipped"`
+	Skipped    int         `json:"skipped,omitempty"       jsonschema:"covers that could not be judged: a format Go cannot read (avif), or a fetch that failed, the store's included; each such book is also a skipped row saying why. A cover the listing names whose file is gone is missing, not skipped"`
 	Store      int         `json:"store_checked,omitempty" jsonschema:"matched books compared with their store: this call's window"`
 	Found      int         `json:"total_findings"          jsonschema:"the library-wide findings (at offset 0 only) plus the upgrades and differs in this window; a store ratio row adds the store's art to a ratio finding already counted"`
 	Counts     coverCounts `json:"counts"`
@@ -255,7 +256,7 @@ func libraryCoverImage(ctx context.Context, gen *abs.Client, itemID abs.LibraryI
 // errNoCover is a book with no cover file: none named, or the one named gone from disk.
 var errNoCover = errors.New("item has no cover")
 
-// errCoverUnreadable is a cover the server sent whole that cannot be decoded: a format Go does not read (webp, avif), or a damaged file. The file's
+// errCoverUnreadable is a cover the server sent whole that cannot be decoded: a format Go does not read (avif), or a damaged file. The file's
 // problem, not the server's.
 var errCoverUnreadable = errors.New("the cover image cannot be decoded")
 

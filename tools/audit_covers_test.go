@@ -1,6 +1,7 @@
 package tools
 
 import (
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"image"
@@ -533,9 +534,9 @@ func TestAnUndecodableCoverIsSkippedNotAnError(t *testing.T) {
 
 	f := newFakeABS(t)
 	oneLibrary(f)
-	f.json("GET /api/libraries/"+libID+"/items", page(item("li_webp", "Webp", "", `"coverPath":"/c.webp"`)))
+	f.json("GET /api/libraries/"+libID+"/items", page(item("li_avif", "Avif", "", `"coverPath":"/c.avif"`)))
 	f.mux.HandleFunc("GET /api/items/{id}/cover", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = io.WriteString(w, "RIFF....WEBPVP8 not an image Go reads")
+		_, _ = io.WriteString(w, "\x00\x00\x00\x1cftypavif not an image Go reads")
 	})
 	call := toolCaller(t, f)
 
@@ -545,7 +546,34 @@ func TestAnUndecodableCoverIsSkippedNotAnError(t *testing.T) {
 	}
 	rows := list(t, out["findings"])
 	if num(t, out["skipped"]) != 1 || len(rows) != 1 || !strings.Contains(str(t, rows[0]["why"]), "cannot be decoded") {
-		t.Errorf("a webp cover = %v, want one skipped row saying it cannot be decoded", out)
+		t.Errorf("an avif cover = %v, want one skipped row saying it cannot be decoded", out)
+	}
+}
+
+// A webp cover, which Audiobookshelf 3.0 takes beside JPEG and PNG, is measured like any other.
+func TestAWebpCoverIsMeasured(t *testing.T) {
+	t.Parallel()
+
+	webp, err := base64.StdEncoding.DecodeString("UklGRiQAAABXRUJQVlA4IBgAAABQAQCdASoBAAEAAsBMJaQABHQAAORAAAA=") // 1x1
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	f := newFakeABS(t)
+	oneLibrary(f)
+	f.json("GET /api/libraries/"+libID+"/items", page(item("li_webp", "Webp", "", `"coverPath":"/c.webp"`)))
+	f.mux.HandleFunc("GET /api/items/{id}/cover", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write(webp)
+	})
+	call := toolCaller(t, f)
+
+	out, err := call("audit_covers", map[string]any{"library": "Books"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := list(t, out["findings"])
+	if num(t, out["covers_checked"]) != 1 || len(rows) != 1 || str(t, rows[0]["problem"]) != "small" || num(t, rows[0]["width"]) != 1 {
+		t.Errorf("a 1x1 webp cover = %v, want it measured and found small", out)
 	}
 }
 
