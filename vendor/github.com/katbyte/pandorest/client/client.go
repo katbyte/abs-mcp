@@ -272,16 +272,25 @@ type settings struct {
 	secrets   []string
 	misfits   func(where string, places []string)
 	plainHTTP bool
+	plainFor  []string
+	userAgent string
 }
 
 // ErrPlainHTTP is why New refuses a server url that is plain http, and why a redirect down to one is not followed: errors.Is finds it, so an
-// application can add the name of its own switch to the refusal. WithPlainHTTP allows such a server.
+// application can add the name of its own switch to the refusal. WithPlainHTTP allows such a server, and WithPlainHTTPFor only those it names.
 var ErrPlainHTTP = errors.New("plain http would send the key or token across the network, where anything on the way can read it: use https")
 
 // WithPlainHTTP lets the client talk to a server over plain http, for one that offers nothing else on a network its user trusts. Without it only
 // a server on this machine may be plain http, since nothing on the way can read that.
 func WithPlainHTTP() Option {
 	return func(c *settings) { c.plainHTTP = true }
+}
+
+// WithPlainHTTPFor lets the client talk over plain http to the servers at these addresses and to no other: the narrower WithPlainHTTP, for a
+// program that reaches one plain server and should still refuse the rest. Each is a server url, or a host and port, and is matched by its host
+// and port; one that is not a plain http address fails New.
+func WithPlainHTTPFor(addresses ...string) Option {
+	return func(c *settings) { c.plainFor = append(c.plainFor, addresses...) }
 }
 
 // thisMachine reports whether a host is this machine: localhost, or an address that never leaves it (127.0.0.1, ::1).
@@ -295,15 +304,55 @@ func thisMachine(host string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
-// overNetwork reports whether an address is plain http on another machine, which only WithPlainHTTP allows.
-func overNetwork(u *url.URL) bool {
-	return u.Scheme == "http" && !thisMachine(u.Hostname())
+// The schemes of an address nothing hides: a server's, and a socket's.
+const (
+	schemeHTTP   = "http"
+	schemeSocket = "ws"
+)
+
+// OverNetwork reports whether an address is plain, http or a socket's ws, on another machine than this one: what New refuses with ErrPlainHTTP.
+// A program that opens a connection of its own, such as a websocket, keeps the same rule by asking it.
+func OverNetwork(u *url.URL) bool {
+	return (u.Scheme == schemeHTTP || u.Scheme == schemeSocket) && !thisMachine(u.Hostname())
 }
 
-// httpsOnly is a redirect rule that refuses a redirect to plain http on another machine and otherwise asks the rule it is given.
-func httpsOnly(next func(req *http.Request, via []*http.Request) error) func(req *http.Request, via []*http.Request) error {
+// PlainHTTPFor reports whether an address is one of those listed, as WithPlainHTTPFor reads them: the same host and port, whatever the path.
+// A listed address that is not a plain one matches nothing.
+func PlainHTTPFor(u *url.URL, addresses ...string) bool {
+	at := hostAndPort(u)
+	for _, address := range addresses {
+		if listed, err := plainPlace(address); err == nil && listed == at {
+			return true
+		}
+	}
+
+	return false
+}
+
+// plainPlace is the host and port of an address plain http is allowed for: a server url, or a host and port.
+func plainPlace(address string) (string, error) {
+	if !strings.Contains(address, "://") {
+		address = schemeHTTP + "://" + address
+	}
+
+	u, err := url.Parse(address)
+	if err != nil || (u.Scheme != schemeHTTP && u.Scheme != schemeSocket) || u.Hostname() == "" || u.User != nil {
+		return "", fmt.Errorf("plain http is allowed for %q, which is not a plain http address: give a server url that starts http://, or a host and port", httpc.RedactURL(address))
+	}
+
+	return hostAndPort(u), nil
+}
+
+// hostAndPort is where a plain address is, its port the one a browser would use when it names none.
+func hostAndPort(u *url.URL) string {
+	return net.JoinHostPort(strings.ToLower(u.Hostname()), cmp.Or(u.Port(), "80"))
+}
+
+// httpsOnly is a redirect rule that refuses a redirect to plain http on another machine, unless it is one allowed, and otherwise asks the rule
+// it is given.
+func httpsOnly(next func(req *http.Request, via []*http.Request) error, allowed func(u *url.URL) bool) func(req *http.Request, via []*http.Request) error {
 	return func(req *http.Request, via []*http.Request) error {
-		if overNetwork(req.URL) {
+		if !allowed(req.URL) {
 			return fmt.Errorf("redirected to %s: %w", httpc.RedactURL(req.URL.String()), ErrPlainHTTP)
 		}
 
@@ -341,6 +390,12 @@ func WithRetry(retry httpc.Retry) Option {
 // server that also takes a session it gives on login.
 func WithCookies(jar http.CookieJar) Option {
 	return func(c *settings) { c.cookies = jar }
+}
+
+// WithUserAgent sends agent with every request in place of the Service's UserAgent, for a program built on a server's package that wants its
+// own name and version in the server's log. Empty keeps the Service's.
+func WithUserAgent(agent string) Option {
+	return func(c *settings) { c.userAgent = agent }
 }
 
 // Client sends requests to one server.
@@ -384,7 +439,7 @@ func New(baseURL string, authorizer Authorizer, opts ...Option) (*Client, error)
 // New returns a client for the service at baseURL: scheme and host, and a
 // path when the server is set up under one, such as https://nas:7878/radarr.
 // A plain http address is refused with ErrPlainHTTP unless it is this
-// machine's or WithPlainHTTP is given.
+// machine's, WithPlainHTTP is given, or WithPlainHTTPFor names it.
 func (s Service) New(baseURL string, authorizer Authorizer, opts ...Option) (*Client, error) {
 	if baseURL == "" {
 		return nil, errors.New("a server url is required")
@@ -401,7 +456,7 @@ func (s Service) New(baseURL string, authorizer Authorizer, opts ...Option) (*Cl
 	if u.User != nil {
 		return nil, errors.New("the server url must not contain credentials: they are passed separately, not as a user and password in the address")
 	}
-	if (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+	if (u.Scheme != schemeHTTP && u.Scheme != "https") || u.Host == "" {
 		return nil, fmt.Errorf("server url %q must be the address %s answers on, with its scheme and host%s", httpc.RedactURL(baseURL), s.name(), s.example())
 	}
 	if u.RawQuery != "" || u.Fragment != "" {
@@ -413,16 +468,26 @@ func (s Service) New(baseURL string, authorizer Authorizer, opts ...Option) (*Cl
 		opt(&cfg)
 	}
 
-	if overNetwork(u) && !cfg.plainHTTP {
+	for _, address := range cfg.plainFor {
+		if _, err := plainPlace(address); err != nil {
+			return nil, err
+		}
+	}
+
+	allowed := func(to *url.URL) bool { return !OverNetwork(to) || cfg.plainHTTP || PlainHTTPFor(to, cfg.plainFor...) }
+	if !allowed(u) {
 		return nil, fmt.Errorf("server url %q: %w", httpc.RedactURL(baseURL), ErrPlainHTTP)
 	}
+
+	service := s
+	service.UserAgent = cmp.Or(cfg.userAgent, s.UserAgent)
 
 	retries := httpc.New(cfg.http)
 	retries.Timeout = s.timeout()
 	retries.Jar = cfg.cookies
 	follow := httpc.KeepCredentialsOnHost(s.secretHeaders()...)
 	if !cfg.plainHTTP {
-		follow = httpsOnly(follow)
+		follow = httpsOnly(follow, allowed)
 	}
 
 	retries.CheckRedirect = httpc.RefuseRedirects(cmp.Or(s.RedirectAdvice, defaultAdvice))
@@ -435,7 +500,7 @@ func (s Service) New(baseURL string, authorizer Authorizer, opts ...Option) (*Cl
 		secrets = append(secrets, holder.Secrets()...)
 	}
 
-	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), HTTPClient: retries.Client, Authorizer: authorizer, service: s, calls: cfg.calls, misfits: cfg.misfits, secrets: secrets, retries: retries, retry: cfg.http.Retry, redirects: retries.CheckRedirect, follow: follow}, nil
+	return &Client{BaseURL: strings.TrimRight(baseURL, "/"), HTTPClient: retries.Client, Authorizer: authorizer, service: service, calls: cfg.calls, misfits: cfg.misfits, secrets: secrets, retries: retries, retry: cfg.http.Retry, redirects: retries.CheckRedirect, follow: follow}, nil
 }
 
 // AnswersIn is the service reading every answer from inside the member named, as AnswerIn says; a generated New calls it for a service

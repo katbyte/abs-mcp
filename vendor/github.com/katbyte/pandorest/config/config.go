@@ -416,6 +416,10 @@ type Service struct {
 	// an answer is a client.Flag, which reads 1 and 0 as well as true and false: a bool underneath, written as true or false. An
 	// option stays a plain bool and is sent as 1 or 0.
 	Flags bool
+	// Int64 holds every whole number the document gives no size as an int64, where it would be an int: for a server whose sizes and
+	// counts pass two billion, which an int cannot hold on a 32-bit machine. A Proxmox document's are so without it. The options a list
+	// pages by stay an int.
+	Int64 bool
 	// OptionsByName gives each options struct Names and With, which set an option by the name it is sent as, from text: for a caller
 	// that holds names and text, as a record's fields or a server's settings come (Technitium), and would otherwise find the Go field
 	// for each by hand.

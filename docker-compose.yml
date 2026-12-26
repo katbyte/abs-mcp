@@ -30,7 +30,7 @@ services:
     environment:
       - "TZ=America/Vancouver"
       - "ABS_SERVER=https://nas:13378"
-      # - "ABS_ALLOW_HTTP=true"           # for an Audiobookshelf that serves only plain http, which sends the API key readable
+      # - "ABS_ALLOW_HTTP_FOR=nas:13378"  # for an Audiobookshelf that serves only plain http, which sends the API key readable
       - "ABS_LISTEN=:8080"
       - "ABS_LOG=INFO"
       # - "ABS_ENABLE_WRITE=true"  # register the tools that change something; every tool only reads without it

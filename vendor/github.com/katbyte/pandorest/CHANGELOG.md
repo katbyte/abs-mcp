@@ -1,3 +1,28 @@
+## v0.21.2 (2026-12-26)
+
+- **Fixed: generated tests opened a connection for every canned answer,** thousands a run, which could use up a machine's ports. They now open none.
+- **Built with go-kt v0.12.1,** so a server that takes this release moves to it too.
+
+## v0.21.1 (2026-12-26)
+
+- **Plain http can be allowed for named servers only.** `client.WithPlainHTTPFor("http://nas:8989")` allows those and still refuses the rest.
+- **A program can hold its own connections to the plain http rule,** such as a websocket: `client.OverNetwork` and `client.PlainHTTPFor`.
+
+## v0.21.0 (2026-12-25)
+
+- **Breaking: built with go-kt v0.11.0,** so a server that takes this release moves to it, and to its `EnableWrite`.
+- **A program built on a server's package can send its own name,** so the server's log says who called: `client.WithUserAgent`.
+- **Fixed: a generated `Is…` check for empty text was true for null.**
+
+## v0.20.2 (2026-12-25)
+
+- **Breaking: a Proxmox document's whole numbers are `int64`,** so sizes over 2 GB read on 32-bit machines. `Int64` does the same for any service.
+
+## v0.20.1 (2026-12-24)
+
+- **A long list read item by item is about a third faster,** and makes less work for memory: each item is read once.
+- **Fixed: a `NumbersAsText` name ending `*` missed a field that was only learned.** One that starts so is now read from text too.
+
 ## v0.20.0 (2026-12-24)
 
 - **Breaking: a plain `http` server is refused,** unless it is on this machine. `client.WithPlainHTTP()` allows one; `errors.Is(err, client.ErrPlainHTTP)` finds the refusal.

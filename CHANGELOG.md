@@ -1,3 +1,13 @@
+## Unreleased
+
+### Added
+
+- **`--allow-http-for` allows plain `http://` to the servers it names,** where `--allow-http` allows any.
+
+### Changed
+
+- **Built with pandorest v0.21.2.**
+
 ## 0.9.0 (2026-12-26)
 
 ### Breaking

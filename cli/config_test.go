@@ -96,7 +96,8 @@ func TestEveryEnvironmentVariableReachesItsSetting(t *testing.T) {
 	}{
 		{"ABS_SERVER", testServer, func(f *FlagData) bool { return f.Server == testServer }},
 		{"ABS_TOKEN", "tok", func(f *FlagData) bool { return f.Token == "tok" }},
-		{"ABS_ALLOW_HTTP", on, func(f *FlagData) bool { return f.AllowHTTP }},
+		{"ABS_ALLOW_HTTP", on, func(f *FlagData) bool { return f.Plain.Allow }},
+		{"ABS_ALLOW_HTTP_FOR", "nas:13378,nas:80", func(f *FlagData) bool { return slices.Equal(f.Plain.For, []string{"nas:13378", "nas:80"}) }},
 		{"ABS_ENABLE_WRITE", on, func(f *FlagData) bool { return f.Tools.EnableWrite }},
 		{"ABS_ENABLE_DELETE", on, func(f *FlagData) bool { return f.Tools.EnableDelete }},
 		{"ABS_ASK", on, func(f *FlagData) bool { return f.Tools.Ask }},
@@ -154,6 +155,44 @@ func TestTheSettingsFile(t *testing.T) {
 	}
 }
 
+// An Audiobookshelf reached over plain http is refused, as the API key would cross the network where anything on the way can read it, and the refusal
+// says how to allow it: for that server alone with --allow-http-for, or any with --allow-http. One on this machine needs nothing said.
+func TestPlainHTTPIsRefusedUnlessAllowed(t *testing.T) {
+	t.Parallel()
+
+	const plain, place, secret = "http://nas:13378", "nas:13378", testKey
+	connect := func(env map[string]string, server string, args ...string) error {
+		f, err := load(t, t.TempDir(), env, append([]string{"--server", server, "--token", secret}, args...)...)
+		if err != nil {
+			return err
+		}
+		_, err = f.NewClient()
+
+		return err
+	}
+
+	if err := connect(nil, plain); !errors.Is(err, client.ErrPlainHTTP) || !strings.Contains(err.Error(), "--allow-http-for "+place+" (ABS_ALLOW_HTTP_FOR)") || strings.Contains(err.Error(), secret) {
+		t.Errorf("plain http = %v, want it refused, saying how to allow it", err)
+	}
+	for _, allowed := range [][]string{{"--allow-http"}, {"--allow-http-for", place}, {"--allow-http-for", "http://elsewhere:9,http://" + place + "/"}} {
+		if err := connect(nil, plain, allowed...); err != nil {
+			t.Errorf("plain http with %q = %v", allowed, err)
+		}
+	}
+	if err := connect(map[string]string{"ABS_ALLOW_HTTP_FOR": "elsewhere:9," + place}, plain); err != nil {
+		t.Errorf("plain http with ABS_ALLOW_HTTP_FOR naming it = %v", err)
+	}
+	if err := connect(nil, plain, "--allow-http-for", "nas:13379"); !errors.Is(err, client.ErrPlainHTTP) {
+		t.Errorf("plain http with --allow-http-for naming another = %v, want it refused", err)
+	}
+	if err := connect(nil, plain, "--allow-http", "--allow-http-for", place); err == nil || !strings.Contains(err.Error(), "narrows nothing") {
+		t.Errorf("--allow-http beside --allow-http-for = %v, want it refused", err)
+	}
+	if err := connect(nil, "http://127.0.0.1:9"); err != nil {
+		t.Errorf("plain http on this machine = %v", err)
+	}
+}
+
 // NewClient is where a missing server or token is caught, before anything tries to talk to Audiobookshelf.
 func TestNewClientValidation(t *testing.T) {
 	t.Parallel()
@@ -169,22 +208,5 @@ func TestNewClientValidation(t *testing.T) {
 	}
 	if _, err := (&FlagData{Server: testServer, Token: "t"}).NewClient(); err != nil {
 		t.Errorf("a complete configuration was refused: %v", err)
-	}
-}
-
-// An Audiobookshelf reached over plain http is refused, as the API key would cross the network where anything on the way can read it, and the refusal
-// says how to allow it; one on this machine needs nothing said.
-func TestPlainHTTPIsRefusedUnlessAllowed(t *testing.T) {
-	t.Parallel()
-
-	_, err := (&FlagData{Server: "http://nas:13378", Token: testKey}).NewClient()
-	if !errors.Is(err, client.ErrPlainHTTP) || !strings.Contains(err.Error(), "--allow-http (ABS_ALLOW_HTTP=true)") || strings.Contains(err.Error(), testKey) {
-		t.Errorf("plain http = %v, want it refused, saying how to allow it", err)
-	}
-	if _, err := (&FlagData{Server: "http://nas:13378", Token: testKey, AllowHTTP: true}).NewClient(); err != nil {
-		t.Errorf("plain http with --allow-http = %v", err)
-	}
-	if _, err := (&FlagData{Server: "http://127.0.0.1:13378", Token: testKey}).NewClient(); err != nil {
-		t.Errorf("plain http on this machine = %v", err)
 	}
 }
