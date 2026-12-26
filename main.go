@@ -10,9 +10,6 @@ import (
 )
 
 func main() {
-	// the log level comes from ABS_LOG; read it once here, before anything logs
-	clog.SetLevelFromEnv("ABS_LOG")
-
 	if err := cli.Make().Execute(); err != nil {
 		clog.Log.Error(color.Sprintf("<red>abs-mcp:</> %v", err))
 
