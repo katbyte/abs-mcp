@@ -542,7 +542,9 @@ func TestAuditSeriesNumbering(t *testing.T) {
 
 	for _, tc := range []struct{ path, series, number string }{
 		{"Douglas Adams/The Hitchhiker's Guide to the Galaxy - 1 - Title", "The Hitchhiker's Guide to the Galaxy", "1"},
-		{"Series/Series, Vol. 02 - Title", "", "02"},
+		{"Series/Series, Vol. 02 - Title", "Series", "02"},
+		{"Warhammer 40k - Siege of Terra/Siege of Terra, Book 7 - Echoes of Eternity", "Siege of Terra", "7"},
+		{"Light Novel/Light Novel, Vol. 03", "", "03"},
 		{"Series/03 - Title", "", "03"},
 		{"Series/Book 12: Title", "", "12"},
 		{"Author/Plain Title", "", ""},

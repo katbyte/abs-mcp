@@ -4,6 +4,10 @@
 
 - **Every tool only reads unless `--enable-write` is given.** Add `ABS_ENABLE_WRITE=true` to keep the writes; `--enable-delete` and `--ask` need it too.
 
+### Fixed
+
+- **`audit_series` checks books against a folder that names the series without its subtitle**, such as "Siege of Terra, Book 7 - Echoes of Eternity".
+
 ## 0.8.1 (2026-12-25)
 
 ### Added

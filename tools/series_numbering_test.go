@@ -72,6 +72,44 @@ func TestNumberingReadsANestedSeriesFolder(t *testing.T) {
 	}
 }
 
+// "Siege of Terra, Book 7 - Echoes of Eternity" sat in no series beside books of "Siege of Terra: The Horus Heresy" in folders written the same way,
+// and nothing was reported: the folder names the series without its subtitle.
+func TestNumberingReadsAFolderNamingTheSeriesWithoutItsSubtitle(t *testing.T) {
+	t.Parallel()
+
+	c := newNumberingCollector()
+	c.add(numbered("s1", "Warhammer 40k - Siege of Terra/Siege of Terra, Book 1 - Solar War", "Siege of Terra: The Horus Heresy", "1"))
+	c.add(numbered("s2", "Warhammer 40k - Siege of Terra/Siege of Terra, Book 2 - The Lost and the Damned", "Siege of Terra: The Horus Heresy", "3"))
+	unlinked := numbered("s7", "Warhammer 40k - Siege of Terra/Siege of Terra, Book 7 - Echoes of Eternity", "", "")
+	unlinked.Media.Metadata.Series = nil
+	c.add(unlinked)
+
+	// two series open with Discworld, so a folder saying Discworld alone names neither
+	c.add(numbered("w", "Terry Pratchett/Discworld: Witches - 1 - Equal Rites", "Discworld: Witches", "1"))
+	c.add(numbered("d", "Terry Pratchett/Discworld: Death - 1 - Mort", "Discworld: Death", "1"))
+	loose := numbered("x", "Terry Pratchett/Discworld, Book 2 - The Light Fantastic", "", "")
+	loose.Media.Metadata.Series = nil
+	c.add(loose)
+
+	got := map[string]string{}
+	for _, f := range c.findings() {
+		got[f.ID] = f.Problem + " " + f.Suggest
+	}
+	want := map[string]string{
+		"s2": "folder_disagrees Siege of Terra: The Horus Heresy #2",
+		"s7": "unlinked Siege of Terra: The Horus Heresy #7",
+	}
+	for id, s := range want {
+		if got[id] != s {
+			t.Errorf("%s: %q, want %q", id, got[id], s)
+		}
+		delete(got, id)
+	}
+	for id, s := range got {
+		t.Errorf("%s reported (%s), should not be", id, s)
+	}
+}
+
 func TestSeriesKeySetsAsideArticleAndWord(t *testing.T) {
 	t.Parallel()
 
