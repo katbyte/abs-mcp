@@ -15,7 +15,7 @@ Every setting can be a command-line flag, an environment variable or a line in a
 | `ABS_PROVIDERS` | `--providers` | metadata providers to ask, in order, when a call names none |
 | `ABS_PROVIDER_TAG` | `--provider-tag` | start of the tag that records which store a match came from |
 | `ABS_AUDIT_SKIP` | `--audit-skip` | audit rules to leave out |
-| `ABS_LOG` | | log level; `WARN` by default |
+| `ABS_LOG` | `--log` | log level; `WARN` by default |
 | `ABS_LISTEN` | `--listen` | serve MCP over HTTP on this address, such as `:8080`, instead of stdio |
 | `ABS_AUTH_TOKEN` | `--auth-token` | the bearer token the HTTP endpoint requires |
 | `ABS_ALLOW_NO_AUTH` | `--allow-no-auth` | serve HTTP with no bearer token at all |
