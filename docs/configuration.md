@@ -9,7 +9,6 @@ Every setting can be a command-line flag, an environment variable or a line in a
 | `ABS_ENABLE_WRITE` | `--enable-write` | load the tools that change something; without it every tool only reads |
 | `ABS_ENABLE_DELETE` | `--enable-delete` | load the tools that delete items, episodes, authors, collections and playlists; needs `--enable-write` |
 | `ABS_ASK` | `--ask` | ask the person at the client before each change or delete; needs `--enable-write` |
-| `ABS_READ_ONLY` | `--read-only` | load only tools that never change the server: the default, said out loud, and refused beside `--enable-write` or `--ask` |
 | `ABS_TOOLSETS` | `--toolsets` | groups of tools to load; `core` by default. See [toolsets.md](toolsets.md) |
 | `ABS_ALLOW_TOOLS` | `--allow-tools` | load these tools as well as the toolsets, or only these when no toolset is named |
 | `ABS_DENY_TOOLS` | `--deny-tools` | never load these tools, whatever asked for them |
@@ -20,6 +19,7 @@ Every setting can be a command-line flag, an environment variable or a line in a
 | `ABS_LISTEN` | `--listen` | serve MCP over HTTP on this address, such as `:8080`, instead of stdio |
 | `ABS_AUTH_TOKEN` | `--auth-token` | the bearer token the HTTP endpoint requires |
 | `ABS_ALLOW_NO_AUTH` | `--allow-no-auth` | serve HTTP with no bearer token at all |
+| `ABS_CONFIG` | `--config` | read settings from this file, in place of `~/.abs-mcp` |
 
 ## Notes on some settings
 
@@ -39,7 +39,7 @@ An API key acts as exactly one Audiobookshelf user and has that user's permissio
 
 ## Configuration file
 
-Put a `.abs-mcp` file in your home folder (`~/.abs-mcp`) for global settings, and one in the current folder (`./.abs-mcp`) for a project's own. Both are read, the project's over the home one, so a project file needs only the settings it changes.
+Put a `.abs-mcp` file in your home folder (`~/.abs-mcp`) to hold settings. `--config` names another file to read in its place, and no file in the current folder is read. A name in the file that is no setting stops the start, and says which.
 
 Keys are the environment variable names, with or without the `ABS_` prefix, in `env` format:
 
@@ -49,7 +49,7 @@ TOKEN=ey...
 ENABLE_WRITE=true
 ```
 
-A flag or an environment variable beats either file.
+A flag or an environment variable beats the file.
 
 ## Registering with a client
 

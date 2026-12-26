@@ -253,12 +253,6 @@ func TestBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 			unwanted: []string{"item_edit", "item_delete", "collection_create", "user_progress_set"},
 		},
 		{
-			name:     "--read-only says the default out loud",
-			args:     []string{"--toolsets", "all", "--read-only"},
-			want:     []string{"library_list", "audit_all"},
-			unwanted: []string{"item_edit", "item_delete", "collection_create", "user_progress_set"},
-		},
-		{
 			name:     "delete tools need --enable-delete",
 			args:     []string{"--toolsets", "all", "--enable-write"},
 			want:     []string{"item_edit"},
@@ -312,8 +306,8 @@ func TestBinaryRegistersWhatTheFlagsAsk(t *testing.T) {
 	}
 }
 
-// A .abs-mcp in the working directory is how a project configures the binary without putting a key in .mcp.json, and viper reads it before $HOME's.
-func TestBinaryReadsTheConfigFileInTheWorkingDirectory(t *testing.T) {
+// A .abs-mcp in the home folder configures the binary without putting a key in .mcp.json. One in the folder it is started in is not read.
+func TestBinaryReadsTheSettingsFileInTheHomeFolder(t *testing.T) {
 	dir := t.TempDir()
 	config := fmt.Sprintf("server=%s\ntoken=%s\ntoolsets=curation\n", os.Getenv("ABS_SERVER"), os.Getenv("ABS_TOKEN"))
 	if err := os.WriteFile(filepath.Join(dir, ".abs-mcp"), []byte(config), 0o600); err != nil {
@@ -321,13 +315,13 @@ func TestBinaryReadsTheConfigFileInTheWorkingDirectory(t *testing.T) {
 	}
 
 	// nothing in the environment: the file is all it has
-	session, _, _ := stdio(t, dir, []string{"PATH=" + os.Getenv("PATH"), "HOME=" + t.TempDir()})
+	session, _, _ := stdio(t, t.TempDir(), []string{"PATH=" + os.Getenv("PATH"), "HOME=" + dir})
 
 	if names := toolNamesOf(t, session); !slices.Contains(names, "audit_all") {
-		t.Errorf("the toolset in the config file was not used: %v", names)
+		t.Errorf("the toolset in the settings file was not used: %v", names)
 	}
 	if libs := librariesThrough(t, session); !slices.Contains(libs, "Fiction") {
-		t.Errorf("the server and token in the config file did not reach the client: %v", libs)
+		t.Errorf("the server and token in the settings file did not reach the client: %v", libs)
 	}
 }
 
@@ -534,9 +528,9 @@ func TestBinaryRefusesAStartItCannotMake(t *testing.T) {
 			says: "--enable-delete needs --enable-write",
 		},
 		{
-			name: "told to only read and to write",
-			args: []string{"--read-only", "--enable-write"},
-			says: "contradict each other",
+			name: "a setting long gone",
+			args: []string{"--read-only"},
+			says: "unknown flag: --read-only",
 		},
 		{
 			name: "a toolset that does not exist",

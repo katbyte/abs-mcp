@@ -73,7 +73,7 @@ The journeys, like everything else, drive `tools.RegisterAll` in process. That i
 So `acceptance/tools/binary_test.go` builds the real binary and speaks to it the way a client does:
 
 - `serve` over stdio at the most verbose log level, with every line it writes to stdout checked for being a protocol message and nothing else
-- the flags, the environment and a `.abs-mcp` in the working directory, each changing what a client lists
+- the flags, the environment and a `.abs-mcp` in the home folder, each changing what a client lists
 - `--listen` serving `/mcp` behind the bearer check, with `/healthz` open beside it, and shutting down on SIGTERM
 - a start that cannot work failing with a message that names the problem, not hanging: no server, no token, `--listen` with no auth token, a toolset that does not exist
 

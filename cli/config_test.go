@@ -1,18 +1,15 @@
 package cli
 
 import (
-	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
-	"github.com/katbyte/go-kt/clog"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
-// viper is global, so none of these can run in parallel and each resets it.
 const (
 	testServer  = "http://nas:13378"
 	testTool    = "item_get"
@@ -27,123 +24,129 @@ const (
 	tagOff     = "off"
 )
 
-// load drives the real flag wiring against a temporary home and working directory.
-func load(t *testing.T, home, wd string) *FlagData {
-	t.Helper()
-
-	viper.Reset()
-	t.Cleanup(viper.Reset)
-	t.Setenv("HOME", home)
-	t.Chdir(wd)
-
-	if err := configureFlags(&cobra.Command{Use: appName}); err != nil {
-		t.Fatalf("configureFlags: %v", err)
-	}
-
-	return GetFlags()
-}
-
-func write(t *testing.T, dir, body string) {
-	t.Helper()
-
-	if err := os.WriteFile(filepath.Join(dir, ".abs-mcp"), []byte(body), 0o600); err != nil {
-		t.Fatal(err)
-	}
-}
-
-// on is how a boolean is switched on from the environment.
+// on is how a boolean is switched on from the environment or a file.
 const on = "true"
 
-// A .abs-mcp in the working directory is documented as per-project settings, which it only is if it is found before the one in $HOME. viper reads the
-// first file it finds, and $HOME used to be on the search path first, so a project config was silently ignored for anyone who had a global one.
-//
-//nolint:paralleltest // viper is global state; these mutate it
-func TestConfigFilePrecedence(t *testing.T) {
-	home, project := t.TempDir(), t.TempDir()
+// load reads a command line as the binary does and fills the rest of the settings from the environment given and the settings file in home.
+// Reading the settings is go-kt's and tested there; what is tested here is that every setting of this tool is read that way.
+func load(t *testing.T, home string, env map[string]string, args ...string) (*FlagData, error) {
+	t.Helper()
 
-	t.Run("project wins over home", func(t *testing.T) {
-		write(t, home, "SERVER=http://from-home\n")
-		write(t, project, "SERVER=http://from-project\n")
-		if got := load(t, home, project).Server; got != "http://from-project" {
-			t.Errorf("server = %q, want the project config", got)
-		}
-	})
+	root := &cobra.Command{Use: toolName}
+	f := configureFlags(root)
+	f.from.Home = home
+	f.from.Getenv = func(name string) (string, bool) {
+		value, set := env[name]
 
-	t.Run("home is used when there is no project config", func(t *testing.T) {
-		empty := t.TempDir()
-		if got := load(t, home, empty).Server; got != "http://from-home" {
-			t.Errorf("server = %q, want the home config", got)
-		}
-	})
+		return value, set
+	}
+	if err := root.ParseFlags(args); err != nil {
+		t.Fatalf("ParseFlags: %v", err)
+	}
+	err := f.load(root)
 
-	t.Run("a project file changes what it names and keeps the rest", func(t *testing.T) {
-		layered := t.TempDir()
-		write(t, home, "SERVER=http://from-home\nTOKEN=from-home\n")
-		write(t, layered, "TOOLSETS=curation\n")
-		f := load(t, home, layered)
-		if f.Server != "http://from-home" || f.Token != "from-home" {
-			t.Errorf("server, token = %q, %q: the project file threw away the home one", f.Server, f.Token)
-		}
-		if len(f.Toolsets) != 1 || f.Toolsets[0] != testSet {
-			t.Errorf("toolsets = %v, want the project's", f.Toolsets)
-		}
-	})
-
-	t.Run("no config at all is not an error", func(t *testing.T) {
-		if got := load(t, t.TempDir(), t.TempDir()).Server; got != "" {
-			t.Errorf("server = %q, want empty", got)
-		}
-	})
+	return f, err
 }
 
-// The environment beats a config file, so a container can override what is baked into an image.
-func TestEnvironmentOverridesConfigFile(t *testing.T) {
+func write(t *testing.T, dir, name, body string) string {
+	t.Helper()
+
+	path := filepath.Join(dir, name)
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	return path
+}
+
+// A flag beats the environment, and the environment the settings file, so a container can override what is baked into an image.
+func TestSettingsComeFromFlagsTheEnvironmentAndTheHomeFile(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
-	write(t, home, "SERVER=http://from-home\nTOKEN=from-home\n")
+	write(t, home, ".abs-mcp", "SERVER=http://from-home\nTOKEN=from-home\nENABLE_WRITE=true\nABS_ENABLE_DELETE=true\nDENY_TOOLS="+denyDeletes+"\nPROVIDER_TAG="+tagOff+"\nLISTEN=:1\n")
 
-	t.Setenv("ABS_SERVER", "http://from-env")
-	f := load(t, home, t.TempDir())
-
-	if f.Server != "http://from-env" {
-		t.Errorf("server = %q, want the environment", f.Server)
+	f, err := load(t, home, map[string]string{"ABS_SERVER": "http://from-env", "ABS_PROVIDER_TAG": "zz-store:"}, "--provider-tag", "zz-typed:")
+	if err != nil {
+		t.Fatal(err)
 	}
-	// and a key the environment did not set still comes from the file
-	if f.Token != "from-home" {
-		t.Errorf("token = %q, want the config file", f.Token)
+	if f.ProviderTag != "zz-typed:" || f.Server != "http://from-env" || f.Token != "from-home" {
+		t.Errorf("tag %q, server %q, token from the file %t: want the flag, the environment, and the file for the rest", f.ProviderTag, f.Server, f.Token == "from-home")
+	}
+	if !f.Tools.EnableWrite || !f.Tools.EnableDelete || !slices.Equal(f.Tools.Deny, []string{denyDeletes}) || f.Serve.Listen != ":1" || f.Serve.Name != toolName || f.Serve.EnvPrefix != envPrefix {
+		t.Errorf("the settings every server shares: %+v, %+v", f.Tools, f.Serve)
+	}
+
+	// with nothing anywhere, nothing is set but the tag's own default: the tool only reads, over stdio
+	if f, err := load(t, t.TempDir(), nil); err != nil || f.Server != "" || f.Token != "" || f.ProviderTag != "zz-provider:" || f.Tools.EnableWrite || f.Serve.Listen != "" {
+		t.Errorf("with nothing given = %+v, %v", f, err)
 	}
 }
 
-// Every documented ABS_* variable has to actually reach its field; a typo in the binding map is invisible until someone sets the variable and nothing
-// happens.
-//
-//nolint:paralleltest // viper is global state; these mutate it
-func TestEnvironmentBindings(t *testing.T) {
-	dir := t.TempDir()
+// Every documented ABS_* variable has to reach its setting: one that does not is invisible until someone sets it and nothing happens.
+func TestEveryEnvironmentVariableReachesItsSetting(t *testing.T) {
+	t.Parallel()
+
 	for _, env := range []struct {
 		key, value string
 		check      func(*FlagData) bool
 	}{
 		{"ABS_SERVER", testServer, func(f *FlagData) bool { return f.Server == testServer }},
 		{"ABS_TOKEN", "tok", func(f *FlagData) bool { return f.Token == "tok" }},
-		{"ABS_READ_ONLY", on, func(f *FlagData) bool { return f.ReadOnly }},
-		{"ABS_ENABLE_WRITE", on, func(f *FlagData) bool { return f.EnableWrite }},
-		{"ABS_ENABLE_DELETE", on, func(f *FlagData) bool { return f.EnableDelete }},
-		{"ABS_ASK", on, func(f *FlagData) bool { return f.Ask }},
-		{"ABS_LISTEN", ":8080", func(f *FlagData) bool { return f.Listen == ":8080" }},
-		{"ABS_AUTH_TOKEN", "bearer", func(f *FlagData) bool { return f.AuthToken == "bearer" }},
-		{"ABS_ALLOW_NO_AUTH", on, func(f *FlagData) bool { return f.AllowNoAuth }},
-		{"ABS_TOOLSETS", testSet, func(f *FlagData) bool { return len(f.Toolsets) == 1 && f.Toolsets[0] == testSet }},
-		{"ABS_ALLOW_TOOLS", testTool, func(f *FlagData) bool { return len(f.AllowTools) == 1 && f.AllowTools[0] == testTool }},
-		{"ABS_DENY_TOOLS", denyDeletes, func(f *FlagData) bool { return len(f.DenyTools) == 1 && f.DenyTools[0] == denyDeletes }},
-		{"ABS_PROVIDERS", "audible.ca,audible", func(f *FlagData) bool { return len(f.Providers) == 2 && f.Providers[0] == "audible.ca" }},
+		{"ABS_ENABLE_WRITE", on, func(f *FlagData) bool { return f.Tools.EnableWrite }},
+		{"ABS_ENABLE_DELETE", on, func(f *FlagData) bool { return f.Tools.EnableDelete }},
+		{"ABS_ASK", on, func(f *FlagData) bool { return f.Tools.Ask }},
+		{"ABS_LISTEN", ":8080", func(f *FlagData) bool { return f.Serve.Listen == ":8080" }},
+		{"ABS_AUTH_TOKEN", "bearer", func(f *FlagData) bool { return f.Serve.AuthToken == "bearer" }},
+		{"ABS_ALLOW_NO_AUTH", on, func(f *FlagData) bool { return f.Serve.AllowNoAuth }},
+		{"ABS_TOOLSETS", testSet, func(f *FlagData) bool { return slices.Equal(f.Tools.Toolsets, []string{testSet}) }},
+		{"ABS_ALLOW_TOOLS", testTool, func(f *FlagData) bool { return slices.Equal(f.Tools.Allow, []string{testTool}) }},
+		{"ABS_DENY_TOOLS", denyDeletes, func(f *FlagData) bool { return slices.Equal(f.Tools.Deny, []string{denyDeletes}) }},
+		{"ABS_PROVIDERS", "audible.ca,audible", func(f *FlagData) bool { return slices.Equal(f.Providers, []string{"audible.ca", "audible"}) }},
 		{"ABS_PROVIDER_TAG", tagOff, func(f *FlagData) bool { return f.ProviderTag == tagOff }},
-		{"ABS_AUDIT_SKIP", "path-series", func(f *FlagData) bool { return len(f.AuditSkip) == 1 && f.AuditSkip[0] == "path-series" }},
+		{"ABS_AUDIT_SKIP", "path-series", func(f *FlagData) bool { return slices.Equal(f.AuditSkip, []string{"path-series"}) }},
 	} {
-		t.Setenv(env.key, env.value)
-		if f := load(t, dir, dir); !env.check(f) {
-			t.Errorf("%s=%s did not reach its field: %+v", env.key, env.value, f)
+		if f, err := load(t, t.TempDir(), map[string]string{env.key: env.value}); err != nil || !env.check(f) {
+			t.Errorf("%s=%s did not reach its setting: %v", env.key, env.value, err)
 		}
-		_ = os.Unsetenv(env.key)
+	}
+}
+
+// --config names a settings file to read in place of the one in home, and a name in either that is no setting stops the start. --read-only was a
+// setting once: a file that still holds it is told so, and not quietly left to do nothing.
+func TestTheSettingsFile(t *testing.T) {
+	t.Parallel()
+
+	home, elsewhere := t.TempDir(), t.TempDir()
+	write(t, home, ".abs-mcp", "SERVER=http://from-home\nTOKEN=from-home\n")
+	named := write(t, elsewhere, "work", "SERVER=http://from-named\n")
+
+	for name, how := range map[string]struct {
+		env  map[string]string
+		args []string
+	}{
+		"the flag":     {nil, []string{"--config", named}},
+		"the variable": {map[string]string{"ABS_CONFIG": named}, nil},
+	} {
+		if f, err := load(t, home, how.env, how.args...); err != nil || f.Server != "http://from-named" || f.Token != "" {
+			t.Errorf("a file named by %s: server %q, token set %t, %v; want the named file alone", name, f.Server, f.Token != "", err)
+		}
+	}
+
+	const key = "a-key-no-error-may-hold"
+	for name, body := range map[string]string{"READ_ONLY": "SERVER=" + testServer + "\nREAD_ONLY=true\n", "ENABLE_WRITES": "ENABLE_WRITES=true\nTOKEN=" + key + "\n"} {
+		wrong := t.TempDir()
+		path := write(t, wrong, ".abs-mcp", body)
+		if _, err := load(t, wrong, nil); err == nil || !strings.Contains(err.Error(), name+" in "+path+" names no setting") || strings.Contains(err.Error(), key) {
+			t.Errorf("a file holding %s: %v, want the start stopped naming it and the file", name, err)
+		}
+	}
+
+	// a line that cannot be read is said to be wrong without being repeated: it may be the one holding the API key
+	bad := t.TempDir()
+	path := write(t, bad, ".abs-mcp", "SERVER="+testServer+"\n"+key+"\n")
+	if _, err := load(t, bad, nil); err == nil || !strings.Contains(err.Error(), "line 2 of "+path) || !strings.Contains(err.Error(), "each line is NAME=value") || strings.Contains(err.Error(), key) {
+		t.Errorf("a line that cannot be read: %v", err)
 	}
 }
 
@@ -162,46 +165,5 @@ func TestNewClientValidation(t *testing.T) {
 	}
 	if _, err := (&FlagData{Server: testServer, Token: "t"}).NewClient(); err != nil {
 		t.Errorf("a complete configuration was refused: %v", err)
-	}
-}
-
-// A config file spells a setting the way the environment does, with or without the prefix. viper matched only the flag's own spelling, so every
-// two-word setting in a file - ENABLE_WRITE, DENY_TOOLS - was ignored without a word.
-func TestConfigFileTwoWordSettings(t *testing.T) {
-	home := t.TempDir()
-	write(t, home, "SERVER=http://from-home\nENABLE_WRITE=true\nABS_ENABLE_DELETE=true\nDENY_TOOLS=*_delete\nPROVIDER_TAG=off\nALLOW_NO_AUTH=true\n")
-
-	f := load(t, home, t.TempDir())
-	if !f.EnableWrite || !f.EnableDelete || !f.AllowNoAuth {
-		t.Errorf("enable-write, enable-delete, allow-no-auth = %v, %v, %v: the file's two-word settings were ignored", f.EnableWrite, f.EnableDelete, f.AllowNoAuth)
-	}
-	if len(f.DenyTools) != 1 || f.DenyTools[0] != denyDeletes || f.ProviderTag != tagOff {
-		t.Errorf("deny-tools, provider-tag = %v, %q", f.DenyTools, f.ProviderTag)
-	}
-
-	// and the environment still beats the file
-	t.Setenv("ABS_PROVIDER_TAG", "zz-store:")
-	if f := load(t, home, t.TempDir()); f.ProviderTag != "zz-store:" {
-		t.Errorf("provider-tag = %q, want the environment over the file", f.ProviderTag)
-	}
-}
-
-// A line the config file's reader cannot read is said to be wrong without being repeated: it may be the one holding the API key.
-//
-//nolint:paralleltest // viper is global state, and so is the log
-func TestABadConfigLineIsNotRepeated(t *testing.T) {
-	const key = "Q_CFNjTuj7aj-not-a-real-token"
-
-	var logged bytes.Buffer
-	was := clog.Log.Out
-	clog.Log.SetOutput(&logged)
-	t.Cleanup(func() { clog.Log.SetOutput(was) })
-
-	home := t.TempDir()
-	write(t, home, "SERVER="+testServer+"\nauth-token="+key+"\n")
-	load(t, home, t.TempDir())
-
-	if said := logged.String(); !strings.Contains(said, filepath.Join(home, ".abs-mcp")) || !strings.Contains(said, "each line is NAME=value") || strings.Contains(said, key) {
-		t.Errorf("logged %q", said)
 	}
 }

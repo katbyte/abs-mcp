@@ -11,26 +11,25 @@ import (
 	"github.com/katbyte/go-kt/text"
 	"github.com/katbyte/go-kt/version"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
-func ValidateParams(params []string) func(cmd *cobra.Command, args []string) error {
-	return func(_ *cobra.Command, _ []string) error {
-		for _, p := range params {
-			if viper.GetString(p) != "" {
-				continue
-			}
-			return errors.New(p + " parameter can't be empty")
-		}
-
-		return nil
+// connection fills the settings, then refuses to start a command that talks to the server without an address and a key, before anything is asked.
+func (f *FlagData) connection(cmd *cobra.Command) error {
+	if err := f.load(cmd); err != nil {
+		return err
 	}
+
+	if f.Server == "" {
+		return errors.New("server parameter can't be empty")
+	}
+	if f.Token == "" {
+		return errors.New("token parameter can't be empty")
+	}
+
+	return nil
 }
 
-// connectionParams are the flags every command that talks to the media server needs.
-var connectionParams = []string{"server", "token"}
-
-func Make() (*cobra.Command, error) {
+func Make() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "abs-mcp [command]",
 		Short: "abs-mcp is an MCP server and CLI for curating an Audiobookshelf library",
@@ -43,6 +42,8 @@ Complete documentation is available at https://github.com/katbyte/abs-mcp`,
 			return nil
 		},
 	}
+
+	f := configureFlags(root)
 
 	root.AddCommand(&cobra.Command{
 		Use:           "version",
@@ -70,18 +71,18 @@ Needs no server: it reports what would be registered, not what a server accepts.
   abs-mcp tools --toolsets all --enable-write --ask  # each write asked about first
   abs-mcp tools -q                                   # names only`,
 		Args:          cobra.NoArgs,
+		PreRunE:       func(cmd *cobra.Command, _ []string) error { return f.load(cmd) },
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cmd.SilenceUsage = true
 			out := cmd.OutOrStdout()
 			quiet, _ := cmd.Flags().GetBool("quiet")
 
-			f := GetFlags()
-			if err := f.check(); err != nil {
+			opts, err := f.ToolOptions()
+			if err != nil {
 				return err
 			}
-
-			list, err := tools.Describe(f.ToolOptions())
+			list, err := tools.Describe(opts)
 			if err != nil {
 				return err
 			}
@@ -133,9 +134,9 @@ Needs no server: it reports what would be registered, not what a server accepts.
 				_, _ = fmt.Fprintf(out, "%d ask the person at the client before each call (--ask)\n", asks)
 			}
 			switch {
-			case !f.EnableWrite:
+			case !opts.EnableWrite:
 				_, _ = fmt.Fprintln(out, "tools that write or delete are hidden; --enable-write registers the writes, and --enable-delete beside it the deletes")
-			case !f.EnableDelete:
+			case !opts.EnableDelete:
 				_, _ = fmt.Fprintln(out, "delete tools are hidden; --enable-delete registers them")
 			}
 			_, _ = fmt.Fprintf(out, "\ntoolsets: all, %s\n", strings.Join(tools.ToolsetNames(), ", "))
@@ -155,13 +156,13 @@ Needs no server: it reports what would be registered, not what a server accepts.
 		Short:         "Check connectivity and print server info",
 		Long:          `Connects to the configured Audiobookshelf server and prints its version, the API key's user, and the libraries visible to it.`,
 		Args:          cobra.NoArgs,
-		PreRunE:       ValidateParams(connectionParams),
+		PreRunE:       func(cmd *cobra.Command, _ []string) error { return f.connection(cmd) },
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cmd.SilenceUsage = true
 			out := cmd.OutOrStdout()
 
-			gen, err := GetFlags().NewClient()
+			gen, err := f.NewClient()
 			if err != nil {
 				return err
 			}
@@ -201,11 +202,7 @@ Needs no server: it reports what would be registered, not what a server accepts.
 		},
 	})
 
-	root.AddCommand(serveCmd())
+	root.AddCommand(serveCmd(f))
 
-	if err := configureFlags(root); err != nil {
-		return nil, fmt.Errorf("unable to configure flags: %w", err)
-	}
-
-	return root, nil
+	return root
 }

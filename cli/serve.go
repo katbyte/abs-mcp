@@ -9,7 +9,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func serveCmd() *cobra.Command {
+func serveCmd(f *FlagData) *cobra.Command {
 	return &cobra.Command{
 		Use:   "serve",
 		Short: "Run the MCP server (stdio by default, HTTP with --listen)",
@@ -29,16 +29,15 @@ tools that delete need --enable-delete as well.
 With --ask (ABS_ASK=true), each call of a tool that changes or deletes asks the person
 at the client first. It loads no tool the other flags leave out, so it needs --enable-write.`,
 		Args:          cobra.NoArgs,
-		PreRunE:       ValidateParams(connectionParams),
+		PreRunE:       func(cmd *cobra.Command, _ []string) error { return f.connection(cmd) },
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cmd.SilenceUsage = true
 
-			f := GetFlags()
-			if err := f.check(); err != nil {
+			opts, err := f.ToolOptions()
+			if err != nil {
 				return err
 			}
-
 			gen, err := f.NewClient()
 			if err != nil {
 				return err
@@ -50,25 +49,13 @@ at the client first. It loads no tool the other flags leave out, so it needs --e
 				Version: version.Version,
 			}, &mcp.ServerOptions{Capabilities: server.FixedTools(), SchemaCache: mcp.NewSchemaCache()})
 
-			registered, err := tools.RegisterAll(srv, gen, f.ToolOptions())
+			registered, err := tools.RegisterAll(srv, gen, opts)
 			if err != nil {
 				return err
 			}
 			clog.Log.Infof("registered %d tools", len(registered))
 
-			return server.Run(cmd.Context(), srv, f.serveOptions())
+			return server.Run(cmd.Context(), srv, f.Serve)
 		},
-	}
-}
-
-// serveOptions is how this tool serves: stdio, or HTTP at --listen behind --auth-token, with the health probe a container asks outside the check. The
-// serving itself is go-kt's.
-func (f *FlagData) serveOptions() server.Options {
-	return server.Options{
-		Listen:      f.Listen,
-		AuthToken:   f.AuthToken,
-		AllowNoAuth: f.AllowNoAuth,
-		Name:        "abs-mcp",
-		EnvPrefix:   "ABS",
 	}
 }
