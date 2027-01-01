@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"slices"
 	"strconv"
@@ -549,10 +550,65 @@ func TestAuditSeriesNumbering(t *testing.T) {
 		{"Series/Book 12: Title", "", "12"},
 		{"Author/Plain Title", "", ""},
 		{"Warhammer 40k - The Horus Heresy/The Horus Heresy - 25 - Mark of Calth", "The Horus Heresy", "25"},
+		{"Stephen King/Dark Tower 1 - The Gunslinger", "Dark Tower", "1"},
+		{"Stephen King/Dark Tower 4.5 - The Wind Through the Keyhole (Stephen King)", "Dark Tower", "4.5"},
+		{"Philip K. Dick/Blade Runner 2049 - The Novel", "", ""},
 	} {
 		series, number := folderNumber(tc.path)
 		if series != tc.series || number != tc.number {
 			t.Errorf("folderNumber(%q) = %q, %q; want %q, %q", tc.path, series, number, tc.series, tc.number)
 		}
+	}
+}
+
+// A folder written "Series 3 - Title" names its series too, and folders side by side that name one series no book is in yet are found as unlinked: the
+// Dark Tower sat on the shelf whole, in no series, and nothing said so. One such folder alone is a title that closes on a number.
+func TestAuditSeriesReadsASeriesNoBookIsInYet(t *testing.T) {
+	t.Parallel()
+
+	book := func(id, title, relPath, series string) string {
+		return `{"id":"` + id + `","libraryId":"` + libID + `","mediaType":"book","relPath":"` + relPath + `","media":{"metadata":{"title":"` + title + `","seriesName":"` + series + `"}}}`
+	}
+	f := newFakeABS(t)
+	oneLibrary(f)
+	f.json("GET /api/libraries/"+libID+"/series", `{"results":[],"total":0}`)
+	f.json("GET /api/libraries/"+libID+"/items", page(
+		book("d1", "Dark Tower 1 - The Gunslinger", "Stephen King/Dark Tower 1 - The Gunslinger", ""),
+		book("d2", "The Drawing of the Three", "Stephen King/Dark Tower 2 - The Drawing of the Three", ""),
+		book("d3", "The wind through the keyhole", "Stephen King/Dark Tower 4.5 - The Wind Through the Keyhole (Stephen King)", ""),
+		// a title and its author, not a series: nothing beside it says otherwise
+		book("c1", "Catch 22", "Joseph Heller/Catch 22 - Joseph Heller", ""),
+		// a series a book is in, named by one folder in the new style
+		book("k1", "Truckers", "Terry Pratchett/Bromeliad 1 - Truckers", ""),
+		book("k2", "Diggers", "Terry Pratchett/Bromeliad - 2 - Diggers", "Bromeliad #2"),
+		// a volume is what such a book is rightly titled by
+		book("v1", "Spice and Wolf, Vol. 4", "Isuna Hasekura/Spice and Wolf, Vol. 04 - The Town of Strife", "Spice and Wolf #4"),
+		// books in a series their folders shorten are left to it
+		book("s1", "The Way of Kings", "Brandon Sanderson/Stormlight 1 - The Way of Kings", "The Stormlight Archive #1"),
+		book("s2", "Words of Radiance", "Brandon Sanderson/Stormlight 2 - Words of Radiance", "The Stormlight Archive #2"),
+	))
+	call := toolCaller(t, f)
+
+	out, err := call("audit_series", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	unlinked := map[string]string{}
+	for _, row := range list(t, out["numbering"]) {
+		if str(t, row["problem"]) == "unlinked" {
+			unlinked[str(t, row["id"])] = str(t, row["suggest"])
+		}
+	}
+	if want := map[string]string{"d1": "Dark Tower #1", "d2": "Dark Tower #2", "d3": "Dark Tower #4.5", "k1": "Bromeliad #1"}; !maps.Equal(unlinked, want) {
+		t.Errorf("unlinked = %v, want %v", unlinked, want)
+	}
+
+	titles := map[string]string{}
+	for _, row := range list(t, out["titles"]) {
+		titles[str(t, row["id"])] = str(t, row["problem"]) + ": " + str(t, row["suggest"])
+	}
+	if want := map[string]string{"d1": "series_in_title: The Gunslinger"}; !maps.Equal(titles, want) {
+		t.Errorf("titles = %v, want %v", titles, want)
 	}
 }

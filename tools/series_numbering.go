@@ -14,7 +14,8 @@ import (
 // The numbering section of audit_series: does each book's series number agree with the number in its own folder, and is it in the series its folder
 // says? A collector's folders are the ground truth they typed by hand: "The Hitchhiker's Guide to the Galaxy - 1 - The Hitchhiker's Guide to the
 // Galaxy" sat at #4 in the series, and "The Executioner and Her Way of Life, Vol. 02" sat in no series at all, and the gaps audit, which only looks
-// for numbers that are absent, saw a gap at #2 and nothing else.
+// for numbers that are absent, saw a gap at #2 and nothing else. Eight folders from "Dark Tower 1 - The Gunslinger" on sat in no series either, and
+// as no book was in one by that name nothing was seen at all.
 
 type numberingFinding struct {
 	ID           string `json:"id"`
@@ -32,7 +33,8 @@ var (
 	folderMarker = regexp.MustCompile(`^(.*?)\s+[-–]\s+(\d+(?:\.\d+)?)\s+[-–]\s+`)                                // "Series - 03 - Title"
 	folderComma  = regexp.MustCompile(`(?i)^(.*?\S),\s+(?:book|vol(?:ume)?\.?|part)\s*(\d+(?:\.\d+)?)\s+[-–]\s+`) // "Series, Book 7 - Title"
 	folderVolume = regexp.MustCompile(`(?i)\b(?:vol(?:ume)?|book|part|#)\.?\s*(\d+(?:\.\d+)?)\b`)
-	folderLead   = regexp.MustCompile(`^(\d{1,3})\s+[-–.]\s+`) // "03 - Title" inside a series folder
+	folderLead   = regexp.MustCompile(`^(\d{1,3})\s+[-–.]\s+`)                    // "03 - Title" inside a series folder
+	folderPlaced = regexp.MustCompile(`^(.*?\S)\s+(\d{1,3}(?:\.\d+)?)\s+[-–]\s+`) // "Series 3 - Title"
 )
 
 // folderNumber reads the sequence a folder name carries, and the series name when the folder spells it out before the number.
@@ -52,6 +54,10 @@ func folderNumber(relPath string) (series, number string) {
 	}
 	if m := folderVolume.FindStringSubmatch(folder); m != nil {
 		return "", m[1]
+	}
+	// last, as a title may close on a number of its own: "Catch 22 - Joseph Heller" names a series only where one is known by that name
+	if m := folderPlaced.FindStringSubmatch(folder); m != nil {
+		return strings.TrimSpace(m[1]), m[2]
 	}
 	return "", ""
 }
@@ -146,27 +152,38 @@ func (c *numberingCollector) padWidth(seriesKey string) int {
 	kept, _ := splitOutliers(c.sequences(seriesKey))
 	w := 1
 	if len(kept) > 0 {
-		switch top := kept[len(kept)-1]; {
-		case top >= 100:
-			w = 3
-		case top >= 10:
-			w = 2
-		}
+		w = digitsFor(kept[len(kept)-1])
 	}
 	c.widths[seriesKey] = w
 	return w
 }
 
+// digitsFor is how many digits a series whose highest number is top writes its whole numbers in.
+func digitsFor(top float64) int {
+	switch {
+	case top >= 100:
+		return 3
+	case top >= 10:
+		return 2
+	}
+	return 1
+}
+
 // styleNumber writes a number the way the series writes its numbers: "2" becomes "02" beside "12", and "02" becomes "2" beside "9". A fraction keeps
 // its fraction, "2.5" beside "12" is "02.5", and a number that is not a number is left alone.
 func (c *numberingCollector) styleNumber(seriesKey, number string) string {
+	return styledNumber(number, func() int { return c.padWidth(seriesKey) })
+}
+
+// styledNumber writes a number in the digits width answers, which is asked only for a number that is one.
+func styledNumber(number string, width func() int) string {
 	number = strings.TrimSpace(number)
 	f, ok := sequenceNumber(number)
 	if !ok || f < 0 {
 		return number
 	}
 	whole := strconv.FormatInt(int64(f), 10)
-	if w := c.padWidth(seriesKey); len(whole) < w {
+	if w := width(); len(whole) < w {
 		whole = strings.Repeat("0", w-len(whole)) + whole
 	}
 	if i := strings.IndexByte(number, '.'); i >= 0 {
@@ -271,6 +288,46 @@ func (c *numberingCollector) resolve(ctx context.Context, gen *abs.Client) error
 	return nil
 }
 
+// placedBook is a book in no series whose folder names one no book is in, and its place there: "Dark Tower 3 - The Waste Lands".
+type placedBook struct {
+	it             numberedItem
+	series, number string
+}
+
+// newSeries are the series no book is in yet that folders side by side name, as "Dark Tower 1 - The Gunslinger" beside "Dark Tower 2 - The Drawing
+// of the Three" do. One folder alone is not taken for a series, as "Catch 22 - Joseph Heller" is a title, and a book already in a series is left to
+// it.
+func (c *numberingCollector) newSeries() [][]placedBook {
+	shelves := map[string][]placedBook{}
+	var order []string
+	for _, it := range c.items {
+		series, number := folderNumber(it.RelPath)
+		if series == "" || len(it.Series) > 0 {
+			continue
+		}
+		key := c.folderSeriesKey(series)
+		if _, known := c.names[key]; known || key == "" {
+			continue
+		}
+
+		shelf := it.LibraryID + "\x00" + path.Dir(strings.Trim(it.RelPath, "/")) + "\x00" + key
+		if _, ok := shelves[shelf]; !ok {
+			order = append(order, shelf)
+		}
+		shelves[shelf] = append(shelves[shelf], placedBook{it: it, series: series, number: number})
+	}
+
+	var out [][]placedBook
+	for _, shelf := range order {
+		books := shelves[shelf]
+		if slices.ContainsFunc(books, func(b placedBook) bool { return !sameNumber(b.number, books[0].number) }) {
+			out = append(out, books)
+		}
+	}
+
+	return out
+}
+
 // findings runs the three checks over what was gathered.
 func (c *numberingCollector) findings() []numberingFinding {
 	var out []numberingFinding
@@ -341,6 +398,19 @@ func (c *numberingCollector) findings() []numberingFinding {
 				}
 				out = append(out, numberingFinding{ID: slots[i].id, Title: c.titleOf(slots[i].id), Path: c.pathOf(slots[i].id), Series: c.names[k], Sequence: num, Problem: "duplicate_sequence", Suggest: "same number as " + c.titleOf(slots[0].id)})
 			}
+		}
+	}
+
+	for _, books := range c.newSeries() {
+		var top float64
+		for _, b := range books {
+			if f, ok := sequenceNumber(b.number); ok {
+				top = max(top, f)
+			}
+		}
+		for _, b := range books {
+			name := books[0].series
+			out = append(out, numberingFinding{ID: b.it.ID, Title: b.it.Title, Path: b.it.RelPath, Series: name, FolderNumber: b.number, Problem: "unlinked", Suggest: name + " #" + styledNumber(b.number, func() int { return digitsFor(top) })})
 		}
 	}
 

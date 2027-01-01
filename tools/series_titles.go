@@ -11,7 +11,7 @@ import (
 // called "Harry Hole - 01 - The Bat" does name "Harry Hole 1" when the whole folder is allowed as a name (which "Spice and Wolf, Vol. 4" needs). The
 // series a book is linked to is the tell: a title that is the series name with a number, or carries the series name and a number inside it, is not
 // the title. The folder's own title segment, "The Bat", is the collector's record of what is, so only the "Series - 03 - Title" layout is judged, and
-// the segment is the suggestion. No provider is asked.
+// "Series 3 - Title" where the series is a real one, and the segment is the suggestion. No provider is asked.
 
 type titleFinding struct {
 	ID      string `json:"id"`
@@ -77,13 +77,18 @@ func seriesShapedTitle(title string, seriesNames []string, shapes seriesShapes) 
 	return ""
 }
 
-// folderTitle is the title segment of a "Series - 03 - Title" folder, or "".
-func folderTitle(relPath string) string {
+// folderTitle is the title segment of a "Series - 03 - Title" folder, or "". With placed, a "Series 3 - Title" folder is read too: for the caller to
+// ask only where the series is a real one, as "Catch 22 - Joseph Heller" is a title and its author.
+func folderTitle(relPath string, placed bool) string {
 	folder := relPath
 	if i := strings.LastIndex(folder, "/"); i >= 0 {
 		folder = folder[i+1:]
 	}
 	m := folderMarker.FindStringIndex(folder)
+	// not "Spice and Wolf, Vol. 4 - Title", whose book is rightly titled by its volume
+	if m == nil && placed && !folderComma.MatchString(folder) && !folderLead.MatchString(folder) && !folderVolume.MatchString(folder) {
+		m = folderPlaced.FindStringIndex(folder)
+	}
 	if m == nil {
 		return ""
 	}
@@ -94,8 +99,18 @@ func folderTitle(relPath string) string {
 func (c *numberingCollector) titleFindings() []titleFinding {
 	var out []titleFinding
 	shapes := seriesShapes{}
+	// the books whose folders name a series no book is in yet, side by side
+	fresh := map[string]bool{}
+	for _, books := range c.newSeries() {
+		for _, b := range books {
+			fresh[b.it.ID] = true
+		}
+	}
+
 	for _, it := range c.items {
-		suggest := folderTitle(it.RelPath)
+		folderSeries, _ := folderNumber(it.RelPath)
+		_, known := c.names[c.folderSeriesKey(folderSeries)]
+		suggest := folderTitle(it.RelPath, folderSeries != "" && (known || fresh[it.ID]))
 		if suggest == "" || pathWords(suggest) == pathWords(it.Title) {
 			continue
 		}
@@ -103,7 +118,7 @@ func (c *numberingCollector) titleFindings() []titleFinding {
 		for _, s := range it.Series {
 			names = append(names, s.Name)
 		}
-		if folderSeries, _ := folderNumber(it.RelPath); folderSeries != "" {
+		if folderSeries != "" {
 			names = append(names, folderSeries)
 		}
 		problem := seriesShapedTitle(it.Title, names, shapes)

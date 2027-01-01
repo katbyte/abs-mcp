@@ -1,3 +1,9 @@
+## Unreleased
+
+### Added
+
+- **`audit_series` reads `Series 3 - Title` folders,** and finds a series no book is in yet where folders side by side name it.
+
 ## 0.9.2 (2026-12-26)
 
 ### Fixed

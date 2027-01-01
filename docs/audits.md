@@ -110,7 +110,7 @@ Everything wrong with series.
 
 - **Gaps.** A book missing between the lowest and highest number the library has. Interior gaps only. Each comes with the unlinked book on the shelf that fills it, when there is one, and with what is still missing once two spellings are read as one series.
 - **Two spellings.** Two series that are one series spelled two ways, `The Chronicles of Amber` and `Chronicles of Amber`, each with its author. Fix with `series_merge`.
-- **Numbers.** A book whose folder says ` - 1 - ` while its series says #4, a book whose folder puts it in a series it is not linked to, or two titles at one number.
+- **Numbers.** A book whose folder says ` - 1 - ` while its series says #4, a book whose folder puts it in a series it is not linked to, or two titles at one number. Folders side by side that name a series no book is in yet are found too, as `Dark Tower 1 - The Gunslinger` beside `Dark Tower 2 - The Drawing of the Three`.
 - **Names.** Names that are not series names: ending in the word Series, called what the author is called, carrying a book number, or with a stray ™ or a space before a colon.
 - **Titles.** Titles that are the series name with a number, or that carry it beside the real title, where the folder says what the title is.
 - **Folders.** One series' folders written two ways on disk: `Pandora's Star` beside `Commonwealth Saga - 02 - Judas Unchained`, a double space, `- 3 -` beside `- 03 -`. Each comes with the folder name that would match.
