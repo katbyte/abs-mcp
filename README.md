@@ -19,6 +19,13 @@ go install github.com/katbyte/abs-mcp@latest
 
 Needs Audiobookshelf 2.26 or newer.
 
+Every release is signed with cosign and carries a record of how it was built. To check a download, or the image:
+
+```bash
+gh attestation verify abs-mcp_*_linux_amd64.tar.gz --repo katbyte/abs-mcp
+gh attestation verify oci://ghcr.io/katbyte/abs-mcp:latest --repo katbyte/abs-mcp
+```
+
 ## Quick start
 
 Make an API key in Audiobookshelf under Settings → Users → API Keys. Then register the server with Claude Code:

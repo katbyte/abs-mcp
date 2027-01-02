@@ -3,6 +3,11 @@
 ### Added
 
 - **`audit_series` reads `Series 3 - Title` folders,** and finds a series no book is in yet where folders side by side name it.
+- **Signed releases**, each with a record of how it was built. `gh attestation verify` checks a download.
+
+### Changed
+
+- **A release needs a signed tag.** One made without `git tag -s` stops before anything is built.
 
 ## 0.9.2 (2026-12-26)
 

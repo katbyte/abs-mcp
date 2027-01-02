@@ -47,3 +47,5 @@ sur = "sur"
 # linter names
 decorder = "decorder"
 importas = "importas"
+# the file a release's build record is published in
+intoto = "intoto"
